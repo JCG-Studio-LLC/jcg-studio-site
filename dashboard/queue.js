@@ -220,8 +220,8 @@
         b.mine && b.amount ? line('Price', '$' + b.amount.toLocaleString('en-US') + ' per month') : null,
         b.mine && b.next && !ended ? line(b.status === 'cancelling at period end' ? 'Membership ends' : 'Next billing date', date(b.next)) : null),
       portal ? [h('p', {}, h('a', { class: 'btn', href: CFG.billingPortal, target: '_blank', rel: 'noopener' }, 'Manage billing')),
-        h('p', { class: 'note', text: 'Stripe opens in a new tab. Sign in with ' + b.contact + ' and the code Stripe sends you.' }),
-        mailto('To pause your membership, email me at ', '.')] : null,
+        h('p', { class: 'note', text: 'Stripe opens in a new tab. Sign in with ' + b.contact + ' and the link Stripe sends you.' }),
+        mailto('To change your plan or pause, email me at ', '.')] : null,
       !b.mine && b.contact ? h('p', { class: 'note', text: b.contact + ' manages billing for this membership.' }) : null,
       !portal && (b.mine || !b.contact) ? mailto('Email me at ', ' to change your plan, pause or cancel.') : null);
   }
