@@ -1,9 +1,10 @@
-// The nav's sign-in status. Signed out: "Login". Signed in: "Your queue" and "Logout".
+// The nav's sign-in status. Signed out: "Login". Signed in: "Dashboard" and "Logout".
 // Reads only whether this browser holds an unexpired session; the server checks every request to the queue itself.
 // Loaded by site-menu.js before it builds the menu, so the links added here behave like the rest.
 
-const KEY = 'jcgq.session';                                   // same key as login/queue.js
+const KEY = 'jcgq.session';                                   // same key as login/login.js
 const LOGIN = new URL('../../login/', import.meta.url).href;
+const DASHBOARD = new URL('../../dashboard/', import.meta.url).href;
 
 function signedIn() {
   try {
@@ -38,7 +39,7 @@ for (const hud of document.querySelectorAll('.hud-actions')) {
 
 function render() {
   const on = signedIn();
-  entries.forEach((a) => { a.textContent = on ? 'Your queue' : 'Login'; });
+  entries.forEach((a) => { a.textContent = on ? 'Dashboard' : 'Login'; a.href = on ? DASHBOARD : LOGIN; });
   exits.forEach((a) => { a.hidden = !on; });
 }
 

@@ -82,46 +82,19 @@
     if (document.body.classList.contains('busy') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 
-  /* ---------- sign in ---------- */
+  /* ---------- signed in or not: signing in happens on /login/ ---------- */
   function signOut(msg) {
     session = ''; localStorage.removeItem(KEY); state = null;
-    showSignIn(); $('status').textContent = ''; if (msg) $('linknote').textContent = msg;
+    if (msg) sessionStorage.setItem('jcgq.msg', msg);
+    location.replace('../login/');
   }
-  function showSignIn() {
-    ['client', 'admin'].forEach(id => { $(id).hidden = true; $(id).replaceChildren(); });
-    $('signout').hidden = true; $('who').textContent = '';
-    $('signin').hidden = false;
-    if (CFG.googleClientId && !showSignIn.g) {
-      showSignIn.g = true;
-      const s = h('script', { src: 'https://accounts.google.com/gsi/client', async: true });
-      s.onload = () => {
-        google.accounts.id.initialize({ client_id: CFG.googleClientId, callback: r => finish(api('google', { credential: r.credential })) });
-        google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: Math.min(400, document.getElementById('gbtn').clientWidth || 300) });
-      };
-      document.head.append(s);
-    }
-  }
-  async function finish(promise) {
-    try {
-      const out = await promise;
-      if (out.error) { showSignIn(); $('linknote').textContent = out.error; return; }
-      session = out.session; localStorage.setItem(KEY, session); load();
-    } catch (e) { showSignIn(); $('linknote').textContent = e.message; }
-  }
-  $('linkform').addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = e.target.querySelector('button'); btn.disabled = true;
-    try { const out = await api('link', { email: $('email').value }); $('linknote').textContent = out.message || out.error || ''; }
-    catch (err) { $('linknote').textContent = err.message; }
-    btn.disabled = false;
-  });
   $('signout').addEventListener('click', () => signOut());
   addEventListener('storage', e => { if (e.key === KEY && !e.newValue && session) signOut(); });   // logged out in another tab
+  addEventListener('pageshow', e => { if (e.persisted && !localStorage.getItem(KEY)) signOut(); });   // back button after logging out
 
   /* ---------- load ---------- */
   async function load() {
-    $('signin').hidden = true;
-    $('status').textContent = 'Loading…';
+    $('status').textContent = 'Loading…'; document.body.classList.add('loading');
     try {
       const me = await api('me');
       if (me.error) throw new Error(me.error);
@@ -133,7 +106,8 @@
         state = await api('list', { clientId: pick }); state.mine = me.clients; renderClient();
       }
       $('status').textContent = '';
-    } catch (e) { if (!$('signin').hidden) $('status').textContent = ''; else $('status').textContent = e.message; }
+    } catch (e) { if (session) $('status').textContent = e.message; }
+    if (session) document.body.classList.remove('loading');
   }
 
   /* ---------- client view ---------- */
@@ -677,10 +651,5 @@
   }
 
   /* ---------- start ---------- */
-  const hash = location.hash.match(/^#t=([A-Za-z0-9]+)$/);
-  if (hash) {
-    history.replaceState(null, '', location.pathname + location.search);
-    finish(api('redeem', { token: hash[1] }));
-  } else if (session) load();
-  else showSignIn();
+  if (session) load(); else location.replace('../login/' + location.hash);
 })();

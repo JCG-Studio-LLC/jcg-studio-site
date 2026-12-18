@@ -30,7 +30,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .bar .brand { margin-right: 12px; padding-right: 22px; border-right: 1px solid var(--line); min-height: 28px; }
 /* saving: a signal line runs along the top bar and the page holds still until Google answers */
 .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--signal), transparent) 0 0 / 40% 100% no-repeat; opacity: 0; }
-body.busy .bar::after { opacity: 1; animation: saving 1.1s linear infinite; }
+body.busy .bar::after, body.loading .bar::after, body.signing-in .bar::after { opacity: 1; animation: saving 1.1s linear infinite; }
 @keyframes saving { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 body.busy main, body.busy dialog { cursor: progress; } body.busy main .btn, body.busy dialog .btn, body.busy .card, body.busy .grip { opacity: .55; }
 main { padding: clamp(24px, 4vw, 56px) var(--pad) 80px; }
@@ -57,6 +57,7 @@ main { padding: clamp(24px, 4vw, 56px) var(--pad) 80px; }
   opacity: 0; animation: rise .7s var(--ease) .25s forwards; }
 .panel .mid { font-size: clamp(32px, 4vw, 48px); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.choices { display: grid; gap: 28px; }
 .gbtn { min-height: 44px; }
 .linkform { display: grid; gap: 10px; } .linkform .hud { color: var(--dim); }
 .row-in { display: flex; gap: 8px; }
