@@ -31,6 +31,26 @@
     kids.flat().forEach(c => { if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c))); });
     return el;
   }
+  /** Typed text with its web addresses as links. Text and nodes only, never HTML, and only http(s) addresses.
+   *  Without https:// or www. it needs a common ending and a path (dropbox.com/s/…), so "and/or" or "logo.ai" stay text. */
+  const URLS = /(?:https?:\/\/|www\.)[^\s<>"“”]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|co|app|studio|design|dev|me|ly|be|gl|us|uk|ca)\/[^\s<>"“”]+/gi;
+  function linked(text) {
+    text = String(text == null ? '' : text);
+    const out = []; let at = 0;
+    for (const m of text.matchAll(URLS)) {
+      let u = m[0];
+      if (m.index && /[\w@.\/-]/.test(text[m.index - 1])) continue;                 // the tail of an email address or a longer word
+      for (;;) {                                                                  // the sentence's own punctuation isn't part of the address
+        const end = u.slice(-1);
+        if (/[.,;:!?'’*_]/.test(end) || (end === ')' && u.split(')').length > u.split('(').length) || (end === ']' && !u.includes('['))) u = u.slice(0, -1); else break;
+      }
+      let url; try { url = new URL(/^https?:/i.test(u) ? u : 'https://' + u); } catch (e) { continue; }
+      if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) continue;
+      out.push(text.slice(at, m.index), h('a', { class: 'lk', href: url.href, target: '_blank', rel: 'noopener noreferrer', onclick: e => e.stopPropagation() }, u));
+      at = m.index + u.length;
+    }
+    return out.concat(text.slice(at)).filter(x => x !== '');
+  }
   // plan load as cells: one per active slot, filled while in use, signal when over
   function meter(used, limit) {
     const n = Math.max(limit || 1, used);
@@ -390,8 +410,8 @@
     const head = h('div', { class: 'req-h' }, h('p', { class: 'hud' }, h('span', { class: 'pill hud ' + CLS[r.status], text: r.status }), h('span', { text: r.id })), close);
     const body = h('div', { class: 'req-b' });
     const view = () => fill(body,
-      h('h2', { class: 'mid', text: r.title }),
-      r.details ? h('p', { class: 'det', text: r.details }) : null,
+      h('h2', { class: 'mid' }, linked(r.title)),
+      r.details ? h('p', { class: 'det' }, linked(r.details)) : null,
       r.waiting ? h('p', { class: 'wait hud', text: 'Waiting on you' }) : null,
       r.folder || r.theirLink ? h('div', { class: 'links' },
         r.folder ? h('a', { class: 'btn btn--sm', href: r.folder, target: '_blank', rel: 'noopener' }, 'Open files') : null,
@@ -476,7 +496,7 @@
     return h('div', { class: 'thread' }, h('p', { class: 'hud', text: 'Activity' }), msgs.map(m => m.event ? eventRow(m) : msgRow(m, {
       jc: m.jc, seed: m.who, name: m.name || m.who,
       label: [m.mine ? 'You' : (m.jc ? m.name || 'JCG Studio' : m.name || m.who), srcWord(m.source)].filter(Boolean).join(' · '),
-      body: m.file ? h('p', { class: 'file', text: m.file }) : h('pre', { text: m.text }),
+      body: m.file ? h('p', { class: 'file', text: m.file }) : h('pre', {}, linked(m.text)),
     })));
   }
   function composer(r) {
@@ -552,7 +572,7 @@
         h('span', { class: 'hud t', text: l.when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) }),
         h('div', { class: 'b' },
           h('p', { class: 'hud h' }, h('span', { class: 'tag', text: l.tag }), h('span', { text: l.head })),
-          h('pre', { text: l.body, title: 'Click to show all', onclick: e => e.currentTarget.classList.toggle('open') }),
+          h('pre', { title: 'Click to show all', onclick: e => e.currentTarget.classList.toggle('open') }, linked(l.body)),
           x.link ? h('a', { class: 'ev-link hud', href: x.link, target: '_blank', rel: 'noopener', text: x.kind === 'message' ? 'Open file' : 'Open original' }) : null)));
     });
     el.replaceChildren(bar, list.length ? h('div', { class: 'log-list' }, items) : h('p', { class: 'note', text: 'Nothing yet.' }));
@@ -670,7 +690,7 @@
     box.replaceChildren(h('p', { class: 'hud', text: 'Activity' }), ...list.map(m => m.event ? eventRow(m) : msgRow(m, {
       jc: m.role === 'jc', seed: m.from, name: m.name || m.from,
       label: [m.role === 'jc' ? 'You, to the client' : m.name || m.from, srcWord(m.source)].filter(Boolean).join(' · '),
-      body: m.file ? h('a', { class: 'file', href: m.file, target: '_blank', rel: 'noopener', text: m.text.replace(/^Attached:\s*/, '') }) : h('pre', { text: m.text }),
+      body: m.file ? h('a', { class: 'file', href: m.file, target: '_blank', rel: 'noopener', text: m.text.replace(/^Attached:\s*/, '') }) : h('pre', {}, linked(m.text)),
     })));
   }
   /** File something said elsewhere (a text, a call, a meeting) onto this card, credited to whoever said it. */
