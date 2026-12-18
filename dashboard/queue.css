@@ -80,6 +80,8 @@ textarea { min-height: 120px; resize: vertical; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); background: var(--card); }
 .row .id { flex: none; font-variant-numeric: tabular-nums; color: var(--dim); }
 .row .main { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 8px 0; }
+.row .meta { color: var(--dim); } .row .meta.err { color: #b3261e; } .row .acts { flex: none; display: flex; gap: 8px; }
+.row.is-pending { cursor: default; } .row.is-pending .tt { opacity: .6; }
 .row .tt { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .row a.tt { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .pill { flex: none; min-width: 6.6em; padding: .25em .7em; border: 1px solid var(--c, var(--line)); border-radius: 1em; text-align: center; background: color-mix(in srgb, var(--c, transparent) 14%, transparent); }
@@ -149,7 +151,7 @@ dialog label { display: grid; gap: 6px; } dialog label > .hud { color: var(--dim
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--r); background: var(--ink); color: var(--bg); }
 
 @media (max-width: 560px) {
-  .row { gap: 8px; } .pill { min-width: 0; padding: .25em .55em; }
+  .row { gap: 8px; } .row.is-pending { flex-wrap: wrap; } .row.is-pending .acts { width: 100%; padding-bottom: 12px; } .pill { min-width: 0; padding: .25em .55em; }
   .row-in { flex-direction: column; }
   .board { grid-auto-columns: 86vw; }
   .bar .hud { visibility: hidden; } .bar .brand { border-right: 0; }

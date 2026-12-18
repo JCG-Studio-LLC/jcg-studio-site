@@ -12,6 +12,7 @@
   let mine = null;         // who is signed in: name, photo, email choices, billing
   let filter = '';         // admin client filter
   let tab = 'queue';       // admin tab
+  let pending = [];        // new requests still being saved: {clientId, title, details, files, key, note, failed}
   let logOrder = 'old';    // admin log: oldest first ('old') or newest first ('new')
   const SRC = { Queue: 'on the queue', Email: 'by email', Slack: 'in Slack', Text: 'by text', Call: 'on a call', Meeting: 'in a meeting' };
   const srcWord = s => SRC[s] || s || '';
@@ -230,6 +231,8 @@
   function renderClient() {
     const root = $('client'); root.hidden = false; $('admin').hidden = true;
     const c = state.client, reqs = state.requests;
+    // the form stays as it is when the list redraws, so a second request can be typed while the first one saves
+    const slot = $('addslot') || h('div', { id: 'addslot' }), typing = slot.contains(document.activeElement) ? document.activeElement : null;
     const active = reqs.filter(r => r.status === 'Active').length;
     const head = h('div', { class: 'q-head' },
       h('div', {}, h('h1', { class: 'mid', text: c.name }),
@@ -240,28 +243,46 @@
     const win = h('div', { class: 'win' });
     ['Active', 'Your review', 'Up next', 'New', 'Delivered'].forEach(st => {
       const rows = reqs.filter(r => r.status === st);
-      if (!rows.length && st !== 'Up next') return;
+      const saving = st === 'New' ? pending.filter(p => !p.key && p.clientId === c.id) : [];
+      if (!rows.length && !saving.length && st !== 'Up next') return;
       const canDrag = st === 'Up next' && !c.readOnly && rows.length > 1;
       const list = h('ul', { class: 'list', 'data-list': st });
       rows.forEach(r => list.append(clientRow(r, canDrag)));
-      if (!rows.length) list.append(h('li', { class: 'empty', text: 'Nothing up next.' }));
+      saving.forEach(p => list.append(pendingRow(p)));
+      if (!rows.length && !saving.length) list.append(h('li', { class: 'empty', text: 'Nothing up next.' }));
       win.append(h('div', { class: 'grp ' + CLS[st] }, h('p', { class: 'hud' }, h('span', { class: 'st', text: st }), canDrag ? h('span', { text: 'Drag to reorder' }) : null), list));
       if (canDrag) sortable([list], { onEnd: () => saveClientOrder(list) });
     });
     root.replaceChildren(h('div', { class: 'q' }, head,
       c.readOnly ? h('p', { class: 'ro', text: 'Your membership ended. You can still view your queue and open delivered files.' }) : null,
-      h('div', { id: 'addslot' }), win,
+      slot, win,
       h('p', { class: 'note ways', text: 'Requests by email or text appear here too.' })));
+    if (typing && root.contains(typing)) typing.focus();
     root.querySelectorAll('.row').forEach((r, i) => r.style.setProperty('--i', i));
     settle(root);
   }
+  const many = (n, one, word) => (n ? (n === 1 ? one : n + word) : '');
+  const counted = r => [many(r.files, '1\u00a0file', '\u00a0files'), many(r.comments, '1\u00a0comment', '\u00a0comments')];
+  const added = s => (!s ? '' : new Date(s).toDateString() === new Date().toDateString() ? 'Added today' : 'Added ' + day(s));
+  /** A request still on its way: shown at once, so nobody waits for Google. */
+  function pendingRow(p) {
+    const drop = () => { pending = pending.filter(x => x !== p); renderClient(); };
+    return h('li', { class: 'row is-pending', 'aria-busy': String(!p.failed) },
+      h('span', { class: 'main' }, h('span', { class: 'tt', text: p.title }),
+        h('span', { class: 'meta hud' + (p.failed ? ' err' : ''), role: 'status', text: p.failed ? ('Request not saved. ' + p.why).trim() : 'Saving…' })),
+      p.failed ? h('span', { class: 'acts' },
+        h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: drop }, 'Discard'),
+        h('button', { class: 'btn btn--sm', type: 'button', onclick: () => saveNew(p) }, 'Try again')) : h('span', { class: 'pill hud s-new', text: 'New' }));
+  }
   function clientRow(r, canDrag) {
+    const up = pending.find(p => p.key === r.key);      // saved, files still uploading
     const title = h('span', { class: 'tt', title: r.title, text: r.title });
     const open = e => { if (!e.target.closest('.grip')) openRequest(r.key); };
     return h('li', { class: 'row', 'data-key': r.key, tabindex: 0, role: 'button', 'aria-label': r.id + ' ' + r.title + ', ' + r.status,
                      onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } },
       h('span', { class: 'id hud', text: r.id }),
-      h('span', { class: 'main' }, title, r.waiting ? h('span', { class: 'wait hud', text: 'Waiting on you' }) : null),
+      h('span', { class: 'main' }, title, h('span', { class: 'meta hud', title: when(r.created), text: up && up.note || [added(r.created)].concat(counted(r)).filter(Boolean).join(' · ') }),
+        r.waiting ? h('span', { class: 'wait hud', text: 'Waiting on you' }) : null),
       h('span', { class: 'pill hud ' + CLS[r.status], text: r.status === 'Delivered' && r.delivered ? 'Delivered ' + day(r.delivered) : r.status }),
       canDrag ? h('button', { class: 'grip', 'aria-label': 'Move ' + r.id + ' (arrow keys)', onkeydown: keyMove }) : null);
   }
@@ -290,23 +311,44 @@
     const t = h('input', { placeholder: 'What do you need?', maxlength: 140, required: true });
     const d = h('textarea', { placeholder: 'Details, links, deadline (optional)', maxlength: 5000 });
     const files = fileInput();
-    const f = h('form', { class: 'add', onsubmit: async e => {
-      e.preventDefault(); busy(true);
-      try {
-        const out = await api('add', { clientId: state.client.id, title: t.value, details: d.value });
-        if (out.error) toast(out.error);
-        else {
-          const mine = state.mine; state = out; state.mine = mine; renderClient();
-          const bad = out.added ? await uploadAll(out.added, files.input.files) : [];
-          toast(bad.length ? 'Added. ' + bad.join(' ') : 'Added to your queue.', bad.length ? 8000 : 3000);
-        }
-      } catch (err) { toast(err.message); }
-      busy(false);
+    const f = h('form', { class: 'add', onsubmit: e => {
+      e.preventDefault(); if (!t.value.trim()) return;
+      slot.replaceChildren();
+      saveNew({ clientId: state.client.id, title: t.value.trim(), details: d.value, files: [...files.input.files] });
     } }, t, d, files.el, h('div', { class: 'acts' },
       h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => slot.replaceChildren() }, 'Cancel'),
       h('button', { class: 'btn', type: 'submit' }, 'Add to queue')));
     slot.replaceChildren(f); t.focus();
   }
+
+  /** Saves a new request behind the scenes, one at a time, then its files. The row says how it's going. */
+  let lane = Promise.resolve();
+  function saveNew(p) {
+    p.failed = false;
+    if (!pending.includes(p)) pending.push(p);
+    renderClient();
+    lane = lane.then(async () => {
+      let out;
+      try { out = await api('add', { clientId: p.clientId, title: p.title, details: p.details }); } catch (e) { out = { error: 'connection' }; }
+      if (!session) return;                                      // signed out meanwhile
+      if (out.error) { p.failed = true; p.why = out.error === 'connection' ? '' : out.error; return redraw(); }   // a browser's own network message helps nobody
+      p.key = out.added;
+      if (state.client.id === p.clientId) { const mine = state.mine; state = out; state.mine = mine; }
+      if (!p.files.length) { pending = pending.filter(x => x !== p); toast('Added to your queue.', 3000); return redraw(); }
+      const bad = await uploadAll(p.key, p.files, (i, n) => { p.note = 'Uploading ' + i + ' of ' + n + '…'; redraw(); });
+      pending = pending.filter(x => x !== p);
+      const r = state && state.requests.find(x => x.key === p.key);
+      if (r) r.files = Math.max(r.files || 0, p.files.length - bad.length);
+      toast(bad.length ? 'Added. ' + bad.join(' ') : 'Added to your queue.', bad.length ? 8000 : 3000);
+      return redraw();
+    });
+  }
+  /** Redraw, but never under someone's finger mid-drag. */
+  async function redraw() {
+    while (document.body.classList.contains('dragging')) await new Promise(ok => setTimeout(ok, 150));
+    if (state && state.client) renderClient();
+  }
+  addEventListener('beforeunload', e => { if (pending.length && session) e.preventDefault(); });   // the browser asks before losing one
 
   /* ---------- one request, client side ---------- */
   const fill = (el, ...kids) => el.replaceChildren(...kids.flat(2).filter(Boolean));   // replaceChildren would print null as text
@@ -321,9 +363,10 @@
     return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(file); });
   }
   /** One file per call (Google caps a call's size); returns the problems, if any. */
-  async function uploadAll(key, list) {
-    const bad = []; let last = null;
-    for (const f of [...(list || [])]) {
+  async function uploadAll(key, list, each) {
+    const bad = [], all = [...(list || [])]; let last = null;
+    for (const f of all) {
+      if (each) each(all.indexOf(f) + 1, all.length);
       if (f.size > MAX_MB * 1048576) { bad.push(f.name + ' is over ' + MAX_MB + ' MB; paste a link to it instead.'); continue; }
       try { const out = await api('attach', { key, name: f.name, mime: f.type, data: await readB64(f) }); if (out.error) bad.push(out.error); else last = out; }
       catch (e) { bad.push(f.name + ': ' + e.message); }
@@ -549,7 +592,7 @@
                           onkeydown: e => { if (e.key === 'Enter') openCard(r); } },
       h('p', { class: 'hud who' + (over ? ' over' : ''), title: r.id + ' · ' + clientName(r.clientId), text: (over ? 'Over limit · ' : '') + r.id + ' · ' + clientName(r.clientId) }),
       h('p', { class: 'tt', text: r.title }),
-      h('p', { class: 'meta hud', text: [r.source, ago(r.created), r.waiting ? 'waiting on them' : ''].filter(Boolean).join(' · ') }),
+      h('p', { class: 'meta hud', text: [r.source, ago(r.created)].concat(counted(r), r.waiting ? 'waiting on them' : '').filter(Boolean).join(' · ') }),
       h('button', { class: 'grip', 'aria-label': 'Drag ' + r.id }));
   }
   function deliveredToast(d) {
