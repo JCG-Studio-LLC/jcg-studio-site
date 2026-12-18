@@ -116,6 +116,7 @@
     btn.disabled = false;
   });
   $('signout').addEventListener('click', () => signOut());
+  addEventListener('storage', e => { if (e.key === KEY && !e.newValue && session) signOut(); });   // logged out in another tab
 
   /* ---------- load ---------- */
   async function load() {
@@ -124,6 +125,7 @@
     try {
       const me = await api('me');
       if (me.error) throw new Error(me.error);
+      if (me.renew && localStorage.getItem(KEY)) { session = me.renew; localStorage.setItem(KEY, session); }   // each visit keeps you signed in longer
       $('who').textContent = me.email; $('signout').hidden = false;
       if (me.admin) { state = await api('admin.list'); renderAdmin(); }
       else {

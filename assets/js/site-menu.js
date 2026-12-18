@@ -4,6 +4,7 @@
 // No-JS: native <details> dropdown in base.css still works.
 
 import './nav-mark.js';
+import './account.js';                                 // Login / Your queue / Logout: must run before the menu is built
 import './play.js';                                    // the play layer: blocks, the menu's Play section, keycaps, the field
 import { initSplitFlap } from './splitflap.js';
 

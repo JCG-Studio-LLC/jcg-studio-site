@@ -2,55 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; img-src 'self' data: https:; font-src 'self'">
 <title>Your queue · JCG Studio</title>
-<link rel="icon" href="../assets/mark/jcg-favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../assets/mark/jcg-touch-180.png">
-<link rel="stylesheet" href="queue.css">
+<!-- The queue moved to /login/ (12-18). Keeps the part after "#", so sign-in links already emailed still work. -->
+<script>location.replace('../login/' + location.search + location.hash);</script>
 </head>
-<body>
-<header class="bar">
-  <a class="brand" href="/" aria-label="JCG Studio — home"><span class="brand-mark brand-pixel" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 180" width="450" height="180" aria-hidden="true" focusable="false"><path d="M153 60L195 60L195 120L153 120C143.06 120 135 111.94 135 102L135 78C135 68.06 143.06 60 153 60ZM213 0L237 0C246.94 0 255 8.06 255 18L255 42C255 51.94 246.94 60 237 60L195 60L195 18C195 8.06 203.06 0 213 0ZM195 120L237 120C246.94 120 255 128.06 255 138L255 162C255 171.94 246.94 180 237 180L213 180C203.06 180 195 171.94 195 162L195 120ZM60 60L120 60L120 102C120 111.94 111.94 120 102 120L60 120L60 60ZM288 60L330 60L330 120L288 120C278.06 120 270 111.94 270 102L270 78C270 68.06 278.06 60 288 60ZM78 0L102 0C111.94 0 120 8.06 120 18L120 60L60 60L60 18C60 8.06 68.06 0 78 0ZM348 0L372 0C381.94 0 390 8.06 390 18L390 42C390 51.94 381.94 60 372 60L330 60L330 18C330 8.06 338.06 0 348 0ZM330 120L390 120L390 162C390 171.94 381.94 180 372 180L348 180C338.06 180 330 171.94 330 162L330 120ZM18 120L60 120L60 162C60 171.94 51.94 180 42 180L18 180C8.06 180 0 171.94 0 162L0 138C0 128.06 8.06 120 18 120ZM405 90L435 90C443.28 90 450 96.72 450 105L450 105C450 113.28 443.28 120 435 120L390 120L390 105C390 96.72 396.72 90 405 90Z"/></svg></span><span class="brand-word" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 8" width="67.5" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="butt"><g transform="translate(0 0)" stroke-linejoin="round"><path d="M4.5 2V1.75A1.25 1.25 0 0 0 3.25 0.5H1.75A1.25 1.25 0 0 0 0.5 1.75V2.25A1.25 1.25 0 0 0 1.75 3.5H3.25A1.25 1.25 0 0 1 4.5 4.75V6.25A1.25 1.25 0 0 1 3.25 7.5H1.75A1.25 1.25 0 0 1 0.5 6.25V6"/></g><g transform="translate(8 0)" stroke-linejoin="miter"><path d="M0 .5H5M2.5 .5V8"/></g><g transform="translate(16 0)" stroke-linejoin="round"><path d="M.5 0V6.25A1.25 1.25 0 0 0 1.75 7.5H3.25A1.25 1.25 0 0 0 4.5 6.25V0"/></g><g transform="translate(24 0)" stroke-linejoin="miter"><path d="M.5 .5H3.25A1.25 1.25 0 0 1 4.5 1.75V6.25A1.25 1.25 0 0 1 3.25 7.5H.5Z"/></g><g transform="translate(32 0)" stroke-linejoin="miter"><path d="M0 .5H5M2.5 .5V7.5M0 7.5H5"/></g><g transform="translate(40 0)" stroke-linejoin="round"><path d="M1.75 .5H3.25A1.25 1.25 0 0 1 4.5 1.75V6.25A1.25 1.25 0 0 1 3.25 7.5H1.75A1.25 1.25 0 0 1 0.5 6.25V1.75A1.25 1.25 0 0 1 1.75 0.5Z"/></g></svg></span></a>
-  <p class="hud" id="who"></p>
-  <button class="btn btn--ghost btn--sm" id="signout" hidden>Sign out</button>
-</header>
-
-<main id="app" aria-live="polite">
-  <section id="signin" class="signin" hidden>
-    <div class="ghost" aria-hidden="true">
-      <p class="g s-act"><i>R-014</i><b style="--w:62%"></b><em></em></p>
-      <p class="g s-nxt"><i>R-015</i><b style="--w:48%"></b><em></em></p>
-      <p class="g s-nxt"><i>R-016</i><b style="--w:70%"></b><em></em></p>
-      <p class="g s-new"><i>R-017</i><b style="--w:40%"></b><em></em></p>
-      <p class="g s-new"><i>R-018</i><b style="--w:56%"></b><em></em></p>
-    </div>
-    <div class="panel ticks">
-    <h1 class="mid">Your queue</h1>
-    <div id="gbtn" class="gbtn"></div>
-    <form id="linkform" class="linkform">
-      <label class="hud" for="email">Or sign in by email</label>
-      <div class="row-in">
-        <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required>
-        <button class="btn" type="submit">Send link</button>
-      </div>
-      <p class="note" id="linknote"></p>
-    </form>
-    <p class="note"><a href="../privacy/">Privacy</a></p>
-    </div>
-  </section>
-
-  <section id="client" hidden></section>
-  <section id="admin" hidden></section>
-  <p class="note center" id="status"></p>
-</main>
-
-<dialog id="dlg"></dialog>
-<p id="toast" class="toast" role="status" hidden></p>
-
-<script src="config.js"></script>
-<script src="queue.js"></script>
-</body>
+<body><p><a href="../login/">Your queue</a></p></body>
 </html>
