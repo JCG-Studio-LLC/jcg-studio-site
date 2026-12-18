@@ -9,6 +9,7 @@
   const $ = id => document.getElementById(id);
   let session = localStorage.getItem(KEY) || '';
   let state = null;        // last response
+  let mine = null;         // who is signed in: name, photo, email choices, billing
   let filter = '';         // admin client filter
   let tab = 'queue';       // admin tab
   let logOrder = 'old';    // admin log: oldest first ('old') or newest first ('new')
@@ -84,12 +85,15 @@
 
   /* ---------- signed in or not: signing in happens on /login/ ---------- */
   function signOut(msg) {
-    session = ''; localStorage.removeItem(KEY); state = null;
+    if (localStorage.getItem(KEY) === session) localStorage.removeItem(KEY);   // never a newer session another tab just saved
+    session = ''; state = null;
     if (msg) sessionStorage.setItem('jcgq.msg', msg);
     location.replace('../login/');
   }
-  $('signout').addEventListener('click', () => signOut());
-  addEventListener('storage', e => { if (e.key === KEY && !e.newValue && session) signOut(); });   // logged out in another tab
+  addEventListener('storage', e => {
+    if (e.key !== KEY || !session) return;
+    if (e.newValue) session = e.newValue; else signOut();   // renewed, or logged out, in another tab
+  });
   addEventListener('pageshow', e => { if (e.persisted && !localStorage.getItem(KEY)) signOut(); });   // back button after logging out
 
   /* ---------- load ---------- */
@@ -99,7 +103,7 @@
       const me = await api('me');
       if (me.error) throw new Error(me.error);
       if (me.renew && localStorage.getItem(KEY)) { session = me.renew; localStorage.setItem(KEY, session); }   // each visit keeps you signed in longer
-      $('who').textContent = me.email; $('signout').hidden = false;
+      mine = me; renderMe();
       if (me.admin) { state = await api('admin.list'); renderAdmin(); }
       else {
         const pick = me.clients.some(c => c.id === localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : me.clients[0].id;
@@ -108,6 +112,118 @@
       $('status').textContent = '';
     } catch (e) { if (session) $('status').textContent = e.message; }
     if (session) document.body.classList.remove('loading');
+  }
+
+  /* ---------- the person signed in: photo, menu, account, subscription ---------- */
+  const myClient = () => mine.clients.filter(c => state && state.client && c.id === state.client.id)[0] || mine.clients[0];
+  function renderMe() {
+    const box = $('me'), admin = mine.admin, face = () => avatar(mine.name || mine.email, admin && CFG.jcPhoto ? CFG.jcPhoto : mine.pic, mine.email);
+    const item = (text, go) => h('button', { type: 'button', role: 'menuitem', tabindex: -1, onclick: () => { shut(); go(); } }, text);
+    const items = [admin ? null : item('Account', openAccount), admin ? null : item('Subscription', openSubscription), item('Logout', () => signOut())].filter(Boolean);
+    const menu = h('div', { class: 'menu ticks', id: 'memenu', hidden: true },
+      h('p', { class: 'who' }, mine.name ? h('b', { text: mine.name }) : null, h('span', { text: mine.email })),
+      h('div', { role: 'menu', 'aria-label': 'Account menu' }, items));
+    const btn = h('button', { class: 'face', type: 'button', 'aria-label': 'Account menu', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'memenu',
+      onclick: e => (menu.hidden ? open(e.detail === 0) : shut()) }, face());
+    const outside = e => { if (!box.contains(e.target)) shut(); };
+    function open(focus) { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); document.addEventListener('pointerdown', outside); if (focus) items[0].focus(); }
+    function shut() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside); }
+    box.onkeydown = e => {
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape' && !menu.hidden) { shut(); btn.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (menu.hidden) open(true); else items[(i + (e.key === 'ArrowDown' ? 1 : items.length - (i < 0 ? 0 : 1))) % items.length].focus(); }
+      else if (e.key === 'Tab') shut();
+    };
+    box.replaceChildren(btn, menu); box.hidden = false;
+  }
+  /** The shared window, with a title and Close. Returns where the content goes. */
+  function panel(title) {
+    const dlg = $('dlg'), body = h('div', { class: 'acct' });
+    dlg.onclose = null;
+    fill(dlg, h('div', { class: 'req-h' }, h('h2', { class: 'mid', text: title }),
+      h('button', { class: 'btn btn--ghost btn--sm x', type: 'button', onclick: () => dlg.close() }, 'Close')), body);
+    if (!dlg.open) dlg.showModal();
+    return body;
+  }
+  function openAccount() {
+    const c = myClient(), body = panel('Account');
+    let people = c.notify.slice();
+    const name = h('input', { value: mine.name, maxlength: 80, autocomplete: 'name' });
+    const tick = (on, text) => { const i = h('input', { type: 'checkbox', checked: on }); return { i, el: h('label', { class: 'tick' }, i, h('span', { text })) }; };
+    const review = tick(mine.updates.review, 'When a request is ready for review'), delivered = tick(mine.updates.delivered, 'When a request is delivered');
+    const err = h('p', { class: 'err', role: 'alert', hidden: true });
+    const say = t => { err.textContent = t || ''; err.hidden = !t; };
+
+    // email: shown as text; changing it sends a link to the new address
+    const mail = h('div', { class: 'field' });
+    const showMail = note => fill(mail, h('span', { class: 'hud', text: 'Email' }), h('div', { class: 'row-in' }, h('p', { class: 'val', text: mine.email }),
+      h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: editMail }, 'Change email')), note ? h('p', { class: 'note', role: 'status', text: note }) : null);
+    const editMail = () => {
+      const to = h('input', { type: 'email', autocomplete: 'email', 'aria-label': 'New email', placeholder: 'New email', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); send(); } } });
+      const send = async () => {
+        if (!to.value.trim() || !to.checkValidity()) { say('Enter a valid email address.'); to.focus(); return; }
+        say(''); busy(true);
+        try {
+          const o = await api('account.email', { email: to.value.trim() });
+          if (o.error) say(o.error); else showMail('I sent a confirmation link to ' + to.value.trim() + '. It works once and expires in 15 minutes.');
+        } catch (e) { say(e.message); }
+        busy(false);
+      };
+      fill(mail, h('span', { class: 'hud', text: 'New email' }), to, h('p', { class: 'note', text: 'Keep using your current email to sign in until you confirm the new one.' }),
+        h('div', { class: 'acts' }, h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { say(''); showMail(); } }, 'Cancel'),
+          h('button', { class: 'btn btn--sm', type: 'button', onclick: send }, 'Send confirmation link')));
+      to.focus();
+    };
+    showMail();
+
+    // other people who get the same emails
+    const list = h('ul', { class: 'people' });
+    const draw = () => { list.hidden = !people.length; fill(list, people.map(e => h('li', {}, h('span', { text: e }),
+      h('button', { type: 'button', class: 'rm', 'aria-label': 'Remove ' + e, onclick: () => { people = people.filter(x => x !== e); draw(); add.focus(); } }, '×')))); };
+    const add = h('input', { type: 'email', placeholder: 'Email address', 'aria-label': 'Email address', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); take(); } } });
+    const take = () => {                                   // false when what's typed isn't an address
+      const v = add.value.trim().toLowerCase();
+      if (!v && add.checkValidity()) return true;
+      if (!add.checkValidity()) { say('Enter a valid email address.'); add.focus(); return false; }
+      if (people.length >= 10 && people.indexOf(v) < 0) { say('You can add up to 10 people.'); return false; }
+      if (people.indexOf(v) < 0) people.push(v);
+      add.value = ''; say(''); draw(); return true;
+    };
+    draw();
+
+    body.append(h('form', { novalidate: true, onsubmit: async e => {
+      e.preventDefault(); if (!take()) return;
+      busy(true);
+      try {
+        const o = await api('account.save', { clientId: c.id, name: name.value, updates: { review: review.i.checked, delivered: delivered.i.checked }, notify: people });
+        if (o.error) say(o.error); else { mine = Object.assign(o, { renew: '' }); renderMe(); $('dlg').close(); toast('Saved'); }
+      } catch (er) { say(er.message); }
+      busy(false);
+    } },
+      h('label', {}, h('span', { class: 'hud', text: 'Name' }), name), mail,
+      h('fieldset', {}, h('legend', { class: 'hud', text: 'Email updates' }), review.el, delivered.el,
+        h('p', { class: 'note', text: 'I write and send these updates myself, so they may take a little time. You’ll always get sign-in links and Stripe invoices and receipts.' })),
+      h('fieldset', {}, h('legend', { class: 'hud', text: 'Others who get updates' }), list,
+        h('div', { class: 'row-in' }, add, h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { take(); add.focus(); } }, 'Add')),
+        h('p', { class: 'note', text: 'They get both update emails. They can’t sign in or open your files.' })),
+      err, h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Save'))));
+  }
+  function openSubscription() {
+    const b = myClient().billing, body = panel('Subscription');
+    const date = s => new Date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const line = (k, v) => [h('dt', { class: 'hud', text: k }), h('dd', { text: v })];
+    const ended = b.status === 'cancelled', portal = b.mine && /^https:\/\/billing\.stripe\.com\//.test(CFG.billingPortal || '');
+    const mailto = (a, z) => h('p', { class: 'note' }, a, h('a', { href: 'mailto:hello@jcg.studio', text: 'hello@jcg.studio' }), z);
+    fill(body,
+      ended ? h('p', { class: 'err', text: 'Membership ended.' }) : b.status === 'payment failed' ? h('p', { class: 'err', text: 'Payment failed.' }) : null,
+      h('dl', { class: 'facts' }, b.plan ? line('Plan', b.plan) : null,
+        b.mine && b.amount ? line('Price', '$' + b.amount.toLocaleString('en-US') + ' per month') : null,
+        b.mine && b.next && !ended ? line(b.status === 'cancelling at period end' ? 'Membership ends' : 'Next billing date', date(b.next)) : null),
+      portal ? [h('p', {}, h('a', { class: 'btn', href: CFG.billingPortal, target: '_blank', rel: 'noopener' }, 'Manage billing')),
+        h('p', { class: 'note', text: 'Stripe opens in a new tab. Sign in with ' + b.contact + ' and the code Stripe sends you.' }),
+        mailto('To pause your membership, email me at ', '.')] : null,
+      !b.mine && b.contact ? h('p', { class: 'note', text: b.contact + ' manages billing for this membership.' }) : null,
+      !portal && (b.mine || !b.contact) ? mailto('Email me at ', ' to change your plan, pause or cancel.') : null);
   }
 
   /* ---------- client view ---------- */
@@ -193,7 +309,7 @@
   }
 
   /* ---------- one request, client side ---------- */
-  const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter(Boolean));   // replaceChildren would print null as text
+  const fill = (el, ...kids) => el.replaceChildren(...kids.flat(2).filter(Boolean));   // replaceChildren would print null as text
   const MAX_MB = 15;
   function fileInput() {
     const input = h('input', { type: 'file', multiple: true, class: 'files-in' });

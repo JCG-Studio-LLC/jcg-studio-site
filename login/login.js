@@ -50,6 +50,8 @@
   const start = () => {
     const hash = location.hash.match(/^#t=([A-Za-z0-9]+)$/);
     if (hash) { history.replaceState(null, '', location.pathname); finish('redeem', { token: hash[1] }); return; }
+    const mail = location.hash.match(/^#e=([A-Za-z0-9]+)$/);                                  // confirming a new email address
+    if (mail) { history.replaceState(null, '', location.pathname); finish('confirmEmail', { token: mail[1] }); return; }
     if (localStorage.getItem(KEY)) { enter(); return; }
     const msg = sessionStorage.getItem('jcgq.msg') || ''; sessionStorage.removeItem('jcgq.msg');
     show(msg);
