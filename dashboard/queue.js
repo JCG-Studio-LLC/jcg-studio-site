@@ -229,6 +229,15 @@
         h('p', { class: 'note', text: 'They get both update emails. They can’t sign in or open your files.' })),
       err, h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Save'))));
   }
+  /** Straight into this client's billing page at Stripe. If the server can't make that link, Stripe's own sign-in page still works. */
+  async function openBilling(e) {
+    const btn = e.currentTarget, label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Opening…';
+    addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = label; }, { once: true });   // back button from Stripe
+    let url = '';
+    try { url = (await api('account.billing', { clientId: myClient().id })).url || ''; } catch (err) { if (!session) return; }
+    location.href = /^https:\/\/billing\.stripe\.com\//.test(url) ? url : CFG.billingPortal;
+  }
   function openSubscription() {
     const b = myClient().billing, body = panel('Subscription');
     const date = s => new Date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -240,8 +249,7 @@
       h('dl', { class: 'facts' }, b.plan ? line('Plan', b.plan) : null,
         b.mine && b.amount ? line('Price', '$' + b.amount.toLocaleString('en-US') + ' per month') : null,
         b.mine && b.next && !ended ? line(b.status === 'cancelling at period end' ? 'Membership ends' : 'Next billing date', date(b.next)) : null),
-      portal ? [h('p', {}, h('a', { class: 'btn', href: CFG.billingPortal, target: '_blank', rel: 'noopener' }, 'Manage billing')),
-        h('p', { class: 'note', text: 'Stripe opens in a new tab. Sign in with ' + b.contact + ' and the link Stripe sends you.' }),
+      portal ? [h('p', {}, h('button', { class: 'btn', type: 'button', onclick: openBilling }, 'Manage billing')),
         mailto('To change your plan or pause, email me at ', '.')] : null,
       !b.mine && b.contact ? h('p', { class: 'note', text: b.contact + ' manages billing for this membership.' }) : null,
       !portal && (b.mine || !b.contact) ? mailto('Email me at ', ' to change your plan, pause or cancel.') : null);
