@@ -240,8 +240,17 @@ img.av { background: var(--line); }
 .acct { margin-top: 22px; display: grid; gap: 18px; } .acct form { gap: 24px; }
 .acct .field, .acct fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; } .acct .hud { color: var(--dim); } .acct legend { padding: 0 0 8px; }
 .acct .row-in { display: flex; flex-direction: row; gap: 8px; align-items: center; } .acct .row-in > input, .acct .val { flex: 1; min-width: 0; } .acct .val { overflow-wrap: anywhere; }
+.acct button.lk { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; } .acct button.lk + .lk { margin-left: 16px; } .acct form > textarea { min-height: 88px; }
 .acct .note { font-size: 13px; line-height: 1.45; } .err { color: #b3261e; }
 dialog label.tick { display: flex; align-items: center; gap: 12px; min-height: 36px; cursor: pointer; } .tick input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--ink); }
 .people { display: grid; gap: 4px; } .people li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow-wrap: anywhere; }
 .rm { width: 44px; height: 44px; flex: none; border: 0; background: none; color: var(--dim); font-size: 20px; line-height: 1; cursor: pointer; } .rm:hover { color: var(--ink); }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; align-items: baseline; margin: 0; } .facts dd { margin: 0; }
+
+/* review page */
+.review-page { max-width: 640px; margin: 0 auto; padding: 48px var(--pad) 96px; display: grid; gap: 28px; }
+.review-page section { display: grid; gap: 12px; outline: 0; } .review-page #thanks[hidden], .review-page form[hidden], .review-page #ask[hidden] { display: none; } .review-page h2 { margin-top: 28px; } .review-page form { display: grid; gap: 28px; } .review-page .field { display: grid; gap: 8px; } .review-page .field .note { margin: 0; }
+.review-page .tick { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; cursor: pointer; } .review-page .tick input { margin-top: 2px; }
+.review-page .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .review-page .trap { position: absolute; left: -9999px; }
+.review-page .said { padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+@media (max-width: 560px) { .review-page .two { grid-template-columns: 1fr; gap: 28px; } }

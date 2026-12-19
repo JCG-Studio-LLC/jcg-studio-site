@@ -119,8 +119,11 @@
 
   /* ---------- load ---------- */
   async function load() {
+    const back = location.hash === '#cancelled';
+    if (back) history.replaceState(null, '', location.pathname);
     $('status').textContent = 'Loading…'; document.body.classList.add('loading');
     try {
+      if (back) await api('account.refresh', { clientId: localStorage.getItem(CKEY) || '' }).catch(() => {});   // so the new status shows now, not at the next 15-minute check
       const me = await api('me');
       if (me.error) throw new Error(me.error);
       if (me.renew && localStorage.getItem(KEY)) { session = me.renew; localStorage.setItem(KEY, session); }   // each visit keeps you signed in longer
@@ -129,6 +132,7 @@
       else {
         const pick = me.clients.some(c => c.id === localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : me.clients[0].id;
         state = await api('list', { clientId: pick }); state.mine = me.clients; renderClient();
+        if (back) welcomeBack();
       }
       $('status').textContent = '';
     } catch (e) { if (session) $('status').textContent = e.message; }
@@ -230,17 +234,16 @@
       err, h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Save'))));
   }
   /** Straight into this client's billing page at Stripe. If the server can't make that link, Stripe's own sign-in page still works. */
-  async function openBilling(e) {
+  async function openBilling(e, flow) {
     const btn = e.currentTarget, label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Opening…';
     addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = label; }, { once: true });   // back button from Stripe
     let url = '';
-    try { url = (await api('account.billing', { clientId: myClient().id })).url || ''; } catch (err) { if (!session) return; }
+    try { url = (await api('account.billing', { clientId: myClient().id, flow })).url || ''; } catch (err) { if (!session) return; }
     location.href = /^https:\/\/billing\.stripe\.com\//.test(url) ? url : CFG.billingPortal;
   }
   function openSubscription() {
     const b = myClient().billing, body = panel('Subscription');
-    const date = s => new Date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     const line = (k, v) => [h('dt', { class: 'hud', text: k }), h('dd', { text: v })];
     const ended = b.status === 'cancelled', portal = b.mine && /^https:\/\/billing\.stripe\.com\//.test(CFG.billingPortal || '');
     const mailto = (a, z) => h('p', { class: 'note' }, a, h('a', { href: 'mailto:hello@jcg.studio', text: 'hello@jcg.studio' }), z);
@@ -248,10 +251,54 @@
       ended ? h('p', { class: 'err', text: 'Membership ended.' }) : b.status === 'payment failed' ? h('p', { class: 'err', text: 'Payment failed.' }) : null,
       h('dl', { class: 'facts' }, b.plan ? line('Plan', b.plan) : null,
         b.mine && b.amount ? line('Price', '$' + b.amount.toLocaleString('en-US') + ' per month') : null,
-        b.mine && b.next && !ended ? line({ 'cancelling at period end': 'Membership ends', 'pausing at period end': 'Pause starts', paused: 'Billing resumes' }[b.status] || 'Next billing date', date(b.next)) : null),
-      portal ? h('p', {}, h('button', { class: 'btn', type: 'button', onclick: openBilling }, 'Manage subscription')) : null,
+        b.mine && b.next && !ended ? line({ 'cancelling at period end': 'Membership ends', 'pausing at period end': 'Pause starts' }[b.status] || 'Next billing date', date(b.next)) : null),
+      b.saved ? h('p', { text: 'You have ' + days(b.saved) + ' saved and can still add requests while paused.' }) : null,
+      portal ? h('p', { class: 'links' }, b.saved ? h('button', { class: 'btn', type: 'button', onclick: () => openResume(b) }, 'Resume membership') : null,
+        h('button', { class: 'btn' + (b.saved ? ' btn--ghost' : ''), type: 'button', onclick: e => openBilling(e) }, 'Manage subscription')) : null,
+      portal && b.usingSaved ? h('p', { class: 'note', text: 'You’ve paused once this paid month and can pause again on ' + date(b.next) + '.' }) : null,
+      portal && (b.status === 'active' || b.saved) ? h('p', { class: 'row-in' },
+        b.unused ? h('button', { class: 'lk', type: 'button', onclick: () => openPause(b) }, 'Pause membership') : null,
+        h('button', { class: 'lk', type: 'button', onclick: e => openBilling(e, 'cancel') }, 'Cancel membership')) : null,
       !b.mine && b.contact ? h('p', { class: 'note', text: b.contact + ' manages billing for this membership.' }) : null,
       !portal && (b.mine || !b.contact) ? mailto('Email me at ', ' to change your plan, pause or cancel.') : null);
+  }
+
+  const date = s => new Date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const days = n => n + (n === 1 ? ' day' : ' days');
+
+  /** Pause and resume happen here, not at Stripe, because Stripe's own pause throws the unused days away. */
+  async function changePlan(form, action, data, done) {
+    const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+    try {
+      const o = await api(action, Object.assign({ clientId: myClient().id }, data));
+      if (o.error) throw new Error(o.error);
+      mine = Object.assign(o, { renew: '' }); renderMe(); $('dlg').close(); toast(done(myClient().billing), 6000);
+    } catch (err) { btn.disabled = false; toast(err.message, 6000); }
+  }
+  function openPause(b) {
+    const note = h('textarea', { rows: 3, maxlength: 1000, 'aria-label': 'Anything else? (optional)', placeholder: 'Anything else? (optional)' });
+    let reason = '';
+    const picks = ['I’m between projects', 'I need to cut costs for now', 'I’m waiting on a decision', 'I’m taking time off'].map(t =>
+      h('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: e => {
+        reason = reason === t ? '' : t; picks.forEach(p => p.setAttribute('aria-pressed', String(p === e.currentTarget && !!reason)));
+      } }, t));
+    fill(panel('Pause your membership?'), h('p', { text: 'Billing stops and your ' + (b.unused === 1 ? '1 unused day never expires' : b.unused + ' unused days never expire') + '. You can pause once per paid month.' }),
+      h('form', { onsubmit: e => { e.preventDefault(); changePlan(e.target, 'account.pause', { reason, comment: note.value }, () => 'Membership paused. Your unused days are saved.'); } },
+        h('fieldset', {}, h('legend', { text: 'Would you like to share why you’re pausing?' }), h('div', { class: 'chips' }, picks)), note,
+        h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Pause membership'))));
+  }
+  function openResume(b) {
+    const next = date(Date.now() + b.saved * 86400000);
+    fill(panel('Resume your membership?'), h('p', { text: 'I’ll get back to your requests, and your next bill comes on ' + next + ' when your saved days run out.' }),
+      h('form', { onsubmit: e => { e.preventDefault(); changePlan(e.target, 'account.resume', {}, n => 'Membership resumed. Next bill on ' + date(n.next) + '.'); } },
+        h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Resume membership'))));
+  }
+
+  /** Back from cancelling at Stripe, which returns here with #cancelled. */
+  function welcomeBack() {
+    const b = myClient().billing;
+    if (b.status === 'cancelling at period end') fill(panel('Membership cancelled'), h('p', { text: 'Your membership stays active until ' + date(b.next) + '.' }));
+    else if (b.status === 'cancelled') fill(panel('Membership cancelled'));
   }
 
   /* ---------- client view ---------- */
@@ -424,6 +471,7 @@
         r.folder ? h('a', { class: 'btn btn--sm', href: r.folder, target: '_blank', rel: 'noopener' }, 'Open files') : null,
         r.theirLink ? h('a', { class: 'btn btn--ghost btn--sm', href: r.theirLink, target: '_blank', rel: 'noopener' }, 'Your copy') : null) : null,
       r.canReview ? reviewBox(r) : null,
+      r.status === 'Delivered' ? h('p', { class: 'note' }, 'Have a minute to share how this went? ', h('a', { class: 'lk', href: '../review/', text: 'Leave a review' })) : null,
       r.canEdit ? h('div', { class: 'links' },
         h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: edit }, 'Edit'),
         h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: withdraw }, 'Withdraw')) : null);
