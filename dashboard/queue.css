@@ -75,7 +75,7 @@ textarea { min-height: 120px; resize: vertical; }
 .st { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); } .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .list { min-height: 8px; }
 .pill { flex: none; min-width: 6.6em; padding: .25em .7em; border: 1px solid var(--c, var(--line)); border-radius: 1em; text-align: center; background: color-mix(in srgb, var(--c, transparent) 14%, transparent); }
-.s-new { --c: var(--signal); } .s-nxt { --c: var(--c-nxt); } .s-act { --c: var(--c-act); } .s-rev { --c: var(--c-rev); } .s-done { --c: var(--c-done); }
+.s-nxt { --c: var(--c-nxt); } .s-act { --c: var(--c-act); } .s-rev { --c: var(--c-rev); } .s-done { --c: var(--c-done); }
 .wait { color: var(--signal); }
 .grip { flex: none; width: 36px; height: 40px; display: grid; place-items: center; border: 0; background: none; cursor: grab; touch-action: none; color: var(--dim); }
 .grip::before { content: ""; width: 12px; height: 14px; background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / 6px 4.6px; }
@@ -120,7 +120,6 @@ body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; 
 .card::before { opacity: 0; transform: scale(.97); transition: opacity .2s, transform .3s var(--ease); }
 .card:hover, .card:focus-visible { border-color: transparent; box-shadow: 0 14px 30px -18px rgba(11, 12, 14, .35); transform: translateY(-1px); outline: none; }
 .card:hover::before, .card:focus-visible::before { opacity: 1; transform: none; }
-.col.s-new .card { box-shadow: inset 2px 0 0 var(--signal); }
 .card .hud { color: var(--dim); } .card .tt { grid-column: 1; } .card .grip { grid-row: 1 / span 3; grid-column: 2; align-self: center; }
 .card .meta { grid-column: 1; color: var(--dim); }
 .over { color: var(--signal); }
@@ -241,7 +240,7 @@ dialog label.tick { display: flex; align-items: center; gap: 12px; min-height: 3
 .review-page .said { padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 @media (max-width: 560px) { .review-page .two { grid-template-columns: 1fr; gap: 28px; } }
 
-/* the client's board: JC's columns and cards. All five fit from 900px; below that they stack (queue.js, STACKED) */
+/* the client's board: JC's columns and cards. All four fit from 900px; below that they stack (queue.js, STACKED) */
 #addslot { width: 100%; max-width: 760px; } #addslot:empty { display: none; }
 .q .board { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
 .q .card .tt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }

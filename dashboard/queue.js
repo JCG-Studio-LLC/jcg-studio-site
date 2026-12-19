@@ -3,8 +3,8 @@
 (() => {
   'use strict';
   const CFG = window.QUEUE_CONFIG || {};
-  const STATUSES = ['New', 'Up next', 'Active', 'Your review', 'Delivered'];
-  const CLS = { 'New': 's-new', 'Up next': 's-nxt', 'Active': 's-act', 'Your review': 's-rev', 'Delivered': 's-done' };
+  const STATUSES = ['Queue', 'Active', 'Review', 'Delivered'];
+  const CLS = { 'Queue': 's-nxt', 'Active': 's-act', 'Review': 's-rev', 'Delivered': 's-done' };
   const KEY = CFG.sessionKey || 'jcgq.session', CKEY = 'jcgq.client';
   const $ = id => document.getElementById(id);
   let session = localStorage.getItem(KEY) || '';
@@ -309,8 +309,8 @@
   }
 
   /* ---------- client view ---------- */
-  const wide = matchMedia('(min-width: 900px)');                                  // all five columns fit; below that they stack
-  const STACKED = ['Active', 'Your review', 'Up next', 'New', 'Delivered'];      // stacked: what's happening now comes first
+  const wide = matchMedia('(min-width: 900px)');                                  // all four columns fit; below that they stack
+  const STACKED = ['Active', 'Review', 'Queue', 'Delivered'];      // stacked: what's happening now comes first
   wide.addEventListener('change', () => redraw());
   /** One column, the same for JC and for clients. */
   function column(st, count, list, foot) {
@@ -331,11 +331,11 @@
     const cols = (wide.matches ? STATUSES : STACKED).map(st => {
       const rows = reqs.filter(r => r.status === st);
       if (st === 'Delivered') rows.sort((x, y) => new Date(y.delivered || 0) - new Date(x.delivered || 0));   // newest first
-      const saving = st === 'New' ? pending.filter(p => !p.key && p.clientId === c.id) : [];
-      if (!wide.matches && !rows.length && !saving.length && st !== 'Up next') return null;
-      const canDrag = st === 'Up next' && !c.readOnly && rows.length > 1;
+      const saving = st === 'Queue' ? pending.filter(p => !p.key && p.clientId === c.id) : [];
+      if (!wide.matches && !rows.length && !saving.length && st !== 'Queue') return null;
+      const canDrag = st === 'Queue' && !c.readOnly && rows.length > 1;
       const list = h('div', { class: 'list', 'data-list': st });
-      rows.forEach((r, i) => list.append(clientCard(r, st === 'Up next' ? i + 1 : 0, canDrag)));
+      rows.forEach((r, i) => list.append(clientCard(r, st === 'Queue' ? i + 1 : 0, canDrag)));
       saving.forEach(p => list.append(pendingCard(p)));
       if (canDrag) sortable([list], { onEnd: () => saveClientOrder(list) });
       return column(st, rows.length + saving.length, list, canDrag ? h('p', { class: 'hud hint', text: 'Drag to reorder' }) : null);
@@ -361,7 +361,7 @@
         h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: drop }, 'Discard'),
         h('button', { class: 'btn btn--sm', type: 'button', onclick: () => saveNew(p) }, 'Try again')) : null);
   }
-  /** place: 1 is the next one up, 0 outside the Up next column. */
+  /** place: 1 is the next one up, 0 outside the Queue column. */
   function clientCard(r, place, canDrag) {
     const up = pending.find(p => p.key === r.key);      // saved, files still uploading
     const open = e => { if (!e.target.closest('.grip')) openRequest(r.key); };
