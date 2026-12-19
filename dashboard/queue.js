@@ -248,9 +248,9 @@
       ended ? h('p', { class: 'err', text: 'Membership ended.' }) : b.status === 'payment failed' ? h('p', { class: 'err', text: 'Payment failed.' }) : null,
       h('dl', { class: 'facts' }, b.plan ? line('Plan', b.plan) : null,
         b.mine && b.amount ? line('Price', '$' + b.amount.toLocaleString('en-US') + ' per month') : null,
-        b.mine && b.next && !ended ? line(b.status === 'cancelling at period end' ? 'Membership ends' : 'Next billing date', date(b.next)) : null),
-      portal ? [h('p', {}, h('button', { class: 'btn', type: 'button', onclick: openBilling }, 'Manage billing')),
-        mailto('To change your plan or pause, email me at ', '.')] : null,
+        b.mine && b.next && !ended ? line({ 'cancelling at period end': 'Membership ends', 'pausing at period end': 'Pause starts', paused: 'Billing resumes' }[b.status] || 'Next billing date', date(b.next)) : null),
+      portal ? [h('p', {}, h('button', { class: 'btn', type: 'button', onclick: openBilling }, 'Manage subscription')),
+        mailto('To change your plan, email me at ', '.')] : null,
       !b.mine && b.contact ? h('p', { class: 'note', text: b.contact + ' manages billing for this membership.' }) : null,
       !portal && (b.mine || !b.contact) ? mailto('Email me at ', ' to change your plan, pause or cancel.') : null);
   }
