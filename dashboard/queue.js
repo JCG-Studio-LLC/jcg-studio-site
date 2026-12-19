@@ -58,12 +58,12 @@
       Array.from({ length: n }, (_, i) => h('i', { class: i < used ? 'on' : '' })));
   }
   // a yes/no in the page's own style instead of the browser's grey confirm box
-  function ask(title, text, yes) {
+  function ask(title, text, yes, no = 'Cancel') {
     return new Promise(done => {
       const d = h('dialog', { class: 'ask' });
       const end = v => { d.close(); d.remove(); done(v); };
       d.append(h('form', { method: 'dialog' }, h('h2', { class: 'mid', text: title }), h('p', { text }),
-        h('div', { class: 'acts' }, h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => end(false) }, 'Cancel'),
+        h('div', { class: 'acts' }, h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => end(false) }, no),
           h('button', { class: 'btn', type: 'button', onclick: () => end(true) }, yes))));
       d.addEventListener('cancel', e => { e.preventDefault(); end(false); });
       document.body.append(d); d.showModal(); d.querySelector('.btn:not(.btn--ghost)').focus();
@@ -242,6 +242,13 @@
     try { url = (await api('account.billing', { clientId: myClient().id, flow })).url || ''; } catch (err) { if (!session) return; }
     location.href = /^https:\/\/billing\.stripe\.com\//.test(url) ? url : CFG.billingPortal;
   }
+  /** On a pause, Stripe thinks the paid time is already over, so say what really happens to the saved days before its page opens. */
+  async function openCancel(btn, b) {
+    const text = b.saved ? 'If you cancel while paused, your membership ends today and you lose your ' + (b.saved === 1 ? '1 saved day' : b.saved + ' saved days') + '. You can resume first to use those days and cancel anytime during them.'
+      : b.usingSaved ? 'If you cancel now, your membership stays active until ' + date(b.next) + ' and you won’t be billed again. Stripe will show today as your end date on the next page, but you keep your saved days.' : '';
+    if (text && !await ask('Cancel your membership?', text, 'Continue to cancel', 'Go back')) return;
+    openBilling({ currentTarget: btn }, 'cancel');
+  }
   function openSubscription() {
     const b = myClient().billing, body = panel('Subscription');
     const line = (k, v) => [h('dt', { class: 'hud', text: k }), h('dd', { text: v })];
@@ -258,7 +265,7 @@
       portal && b.usingSaved ? h('p', { class: 'note', text: 'You’ve paused once this paid month and can pause again on ' + date(b.next) + '.' }) : null,
       portal && (b.status === 'active' || b.saved) ? h('p', { class: 'row-in' },
         b.unused ? h('button', { class: 'lk', type: 'button', onclick: () => openPause(b) }, 'Pause membership') : null,
-        h('button', { class: 'lk', type: 'button', onclick: e => openBilling(e, 'cancel') }, 'Cancel membership')) : null,
+        h('button', { class: 'lk', type: 'button', onclick: e => openCancel(e.currentTarget, b) }, 'Cancel membership')) : null,
       !b.mine && b.contact ? h('p', { class: 'note', text: b.contact + ' manages billing for this membership.' }) : null,
       !portal && (b.mine || !b.contact) ? mailto('Email me at ', ' to change your plan, pause or cancel.') : null);
   }
