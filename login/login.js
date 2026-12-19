@@ -40,7 +40,9 @@
   $('linkform').addEventListener('submit', async e => {
     e.preventDefault();
     const btn = e.target.querySelector('button'); btn.disabled = true;
-    try { const out = await api('link', { email: $('email').value }); $('linknote').textContent = out.message || out.error || ''; }
+    // The server gives every address this same answer, so it can show at once: Google sometimes takes many seconds to send.
+    $('linknote').textContent = 'If this address has a queue, a link is on its way.';
+    try { const out = await api('link', { email: $('email').value }); if (out.error) $('linknote').textContent = out.error; }
     catch (err) { $('linknote').textContent = 'Something went wrong. Try again in a minute.'; }
     btn.disabled = false;
   });
