@@ -309,6 +309,13 @@
   }
 
   /* ---------- client view ---------- */
+  const wide = matchMedia('(min-width: 900px)');                                  // all five columns fit; below that they stack
+  const STACKED = ['Active', 'Your review', 'Up next', 'New', 'Delivered'];      // stacked: what's happening now comes first
+  wide.addEventListener('change', () => redraw());
+  /** One column, the same for JC and for clients. */
+  function column(st, count, list, foot) {
+    return h('section', { class: 'col ' + CLS[st], 'aria-label': st }, h('header', { class: 'col-h' }, h('span', { class: 'hud st', text: st }), h('span', { class: 'mid n', text: String(count) })), list, foot);
+  }
   function renderClient() {
     const root = $('client'); root.hidden = false; $('admin').hidden = true;
     const c = state.client, reqs = state.requests;
@@ -321,50 +328,50 @@
       state.mine && state.mine.length > 1 ? h('select', { 'aria-label': 'Queue', onchange: e => { localStorage.setItem(CKEY, e.target.value); load(); } },
         state.mine.map(m => h('option', { value: m.id, selected: m.id === c.id, text: m.name }))) : null,
       c.readOnly ? null : h('button', { class: 'btn', onclick: () => openAdd(root) }, 'New request'));
-    const win = h('div', { class: 'win' });
-    ['Active', 'Your review', 'Up next', 'New', 'Delivered'].forEach(st => {
+    const cols = (wide.matches ? STATUSES : STACKED).map(st => {
       const rows = reqs.filter(r => r.status === st);
+      if (st === 'Delivered') rows.sort((x, y) => new Date(y.delivered || 0) - new Date(x.delivered || 0));   // newest first
       const saving = st === 'New' ? pending.filter(p => !p.key && p.clientId === c.id) : [];
-      if (!rows.length && !saving.length && st !== 'Up next') return;
+      if (!wide.matches && !rows.length && !saving.length && st !== 'Up next') return null;
       const canDrag = st === 'Up next' && !c.readOnly && rows.length > 1;
-      const list = h('ul', { class: 'list', 'data-list': st });
-      rows.forEach(r => list.append(clientRow(r, canDrag)));
-      saving.forEach(p => list.append(pendingRow(p)));
-      if (!rows.length && !saving.length) list.append(h('li', { class: 'empty', text: 'Nothing up next.' }));
-      win.append(h('div', { class: 'grp ' + CLS[st] }, h('p', { class: 'hud' }, h('span', { class: 'st', text: st }), canDrag ? h('span', { text: 'Drag to reorder' }) : null), list));
+      const list = h('div', { class: 'list', 'data-list': st });
+      rows.forEach((r, i) => list.append(clientCard(r, st === 'Up next' ? i + 1 : 0, canDrag)));
+      saving.forEach(p => list.append(pendingCard(p)));
       if (canDrag) sortable([list], { onEnd: () => saveClientOrder(list) });
+      return column(st, rows.length + saving.length, list, canDrag ? h('p', { class: 'hud hint', text: 'Drag to reorder' }) : null);
     });
     root.replaceChildren(h('div', { class: 'q' }, head,
       c.readOnly ? h('p', { class: 'ro', text: 'Your membership ended. You can still view your queue and open delivered files.' }) : null,
-      slot, win,
+      slot, h('div', { class: 'board' }, cols),
       h('p', { class: 'note ways', text: 'Requests by email or text appear here too.' })));
     if (typing && root.contains(typing)) typing.focus();
-    root.querySelectorAll('.row').forEach((r, i) => r.style.setProperty('--i', i));
+    root.querySelectorAll('.card').forEach((r, i) => r.style.setProperty('--i', i));
     settle(root);
   }
   const many = (n, one, word) => (n ? (n === 1 ? one : n + word) : '');
   const counted = r => [many(r.files, '1\u00a0file', '\u00a0files'), many(r.comments, '1\u00a0comment', '\u00a0comments')];
   const added = s => (!s ? '' : new Date(s).toDateString() === new Date().toDateString() ? 'Added today' : 'Added ' + day(s));
   /** A request still on its way: shown at once, so nobody waits for Google. */
-  function pendingRow(p) {
+  function pendingCard(p) {
     const drop = () => { pending = pending.filter(x => x !== p); renderClient(); };
-    return h('li', { class: 'row is-pending', 'aria-busy': String(!p.failed) },
-      h('span', { class: 'main' }, h('span', { class: 'tt', text: p.title }),
-        h('span', { class: 'meta hud' + (p.failed ? ' err' : ''), role: 'status', text: p.failed ? ('Request not saved. ' + p.why).trim() : 'Saving…' })),
-      p.failed ? h('span', { class: 'acts' },
+    return h('article', { class: 'card is-pending', 'aria-busy': String(!p.failed) },
+      h('p', { class: 'tt', text: p.title }),
+      h('p', { class: 'meta hud' + (p.failed ? ' err' : ''), role: 'status', text: p.failed ? ('Request not saved. ' + p.why).trim() : 'Saving…' }),
+      p.failed ? h('div', { class: 'acts' },
         h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: drop }, 'Discard'),
-        h('button', { class: 'btn btn--sm', type: 'button', onclick: () => saveNew(p) }, 'Try again')) : h('span', { class: 'pill hud s-new', text: 'New' }));
+        h('button', { class: 'btn btn--sm', type: 'button', onclick: () => saveNew(p) }, 'Try again')) : null);
   }
-  function clientRow(r, canDrag) {
+  /** place: 1 is the next one up, 0 outside the Up next column. */
+  function clientCard(r, place, canDrag) {
     const up = pending.find(p => p.key === r.key);      // saved, files still uploading
-    const title = h('span', { class: 'tt', title: r.title, text: r.title });
     const open = e => { if (!e.target.closest('.grip')) openRequest(r.key); };
-    return h('li', { class: 'row', 'data-key': r.key, tabindex: 0, role: 'button', 'aria-label': r.id + ' ' + r.title + ', ' + r.status,
-                     onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } },
-      h('span', { class: 'id hud', text: r.id }),
-      h('span', { class: 'main' }, title, h('span', { class: 'meta hud', title: when(r.created), text: up && up.note || [added(r.created)].concat(counted(r)).filter(Boolean).join(' · ') }),
-        r.waiting ? h('span', { class: 'wait hud', text: 'Waiting on you' }) : null),
-      h('span', { class: 'pill hud ' + CLS[r.status], text: r.status === 'Delivered' && r.delivered ? 'Delivered ' + day(r.delivered) : r.status }),
+    const date = r.status === 'Delivered' && r.delivered ? 'Delivered ' + day(r.delivered) : added(r.created);
+    return h('article', { class: 'card ticks', 'data-key': r.key, tabindex: 0, role: 'button', 'aria-label': r.id + ' ' + r.title + ', ' + r.status + (place ? ', number ' + place : ''),
+                          onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } },
+      h('p', { class: 'hud who', text: (place ? '#' + place + ' · ' : '') + r.id }),
+      h('p', { class: 'tt', title: r.title, text: r.title }),
+      h('p', { class: 'meta hud', title: when(r.created), text: up && up.note || [date].concat(counted(r)).filter(Boolean).join(' · ') }),
+      r.waiting ? h('p', { class: 'meta hud wait', text: 'Waiting on you' }) : null,
       canDrag ? h('button', { class: 'grip', 'aria-label': 'Move ' + r.id + ' (arrow keys)', onkeydown: keyMove }) : null);
   }
   function keyMove(e) {
@@ -661,7 +668,7 @@
       const list = h('div', { class: 'list', 'data-list': st });
       reqs.filter(r => r.status === st).forEach(r => list.append(adminCard(r)));
       lists.push(list);
-      return h('section', { class: 'col ' + CLS[st] }, h('header', { class: 'col-h' }, h('span', { class: 'hud st', text: st }), h('span', { class: 'mid n', text: String(reqs.filter(r => r.status === st).length) })), list);
+      return column(st, list.children.length, list);
     });
     const el = h('div', { class: 'board' }, cols);
     sortable(lists, { onEnd: (item, from, to) => adminDrop(item, from, to) });

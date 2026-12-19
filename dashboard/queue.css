@@ -66,36 +66,25 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); outline: n
 textarea { min-height: 120px; resize: vertical; }
 
 /* client queue: the home page's "Your queue" window, full size */
-.q { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.q { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .q-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .q-head .hud { color: var(--dim); margin-top: 10px; }
 .load { display: flex; align-items: center; gap: 10px; }
 .meter { display: inline-flex; gap: 3px; } .meter i { width: 10px; height: 10px; border: 1px solid var(--ink); border-radius: 2px; }
 .meter i.on { background: var(--c-act); border-color: var(--c-act); } .meter.is-over i.on { background: var(--signal); border-color: var(--signal); }
-.win { background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 30px 60px -34px rgba(11, 12, 14, .35); padding: 6px 18px 10px; }
-.grp + .grp { margin-top: 10px; }
-.grp > .hud { display: flex; justify-content: space-between; padding: 16px 0 8px; color: var(--dim); }
 .st { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); } .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .list { min-height: 8px; }
-.row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); background: var(--card); }
-.row .id { flex: none; font-variant-numeric: tabular-nums; color: var(--dim); }
-.row .main { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 8px 0; }
-.row .meta { color: var(--dim); } .row .meta.err { color: #b3261e; } .row .acts { flex: none; display: flex; gap: 8px; }
-.row.is-pending { cursor: default; } .row.is-pending .tt { opacity: .6; }
-.row .tt { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.row a.tt { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .pill { flex: none; min-width: 6.6em; padding: .25em .7em; border: 1px solid var(--c, var(--line)); border-radius: 1em; text-align: center; background: color-mix(in srgb, var(--c, transparent) 14%, transparent); }
 .s-new { --c: var(--signal); } .s-nxt { --c: var(--c-nxt); } .s-act { --c: var(--c-act); } .s-rev { --c: var(--c-rev); } .s-done { --c: var(--c-done); }
 .wait { color: var(--signal); }
 .grip { flex: none; width: 36px; height: 40px; display: grid; place-items: center; border: 0; background: none; cursor: grab; touch-action: none; color: var(--dim); }
 .grip::before { content: ""; width: 12px; height: 14px; background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / 6px 4.6px; }
-.empty { border-top: 1px solid var(--line); padding: 14px 0; color: var(--dim); }
 .ro { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); color: var(--dim); }
 .add { display: grid; gap: 10px; } .add .acts { display: flex; gap: 8px; justify-content: flex-end; }
 .ways { color: var(--dim); }
 
 /* first paint: rows and cards settle in, once */
-.intro .row, .intro .card { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.intro .card { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
 
 /* drag */
 .lift { position: fixed !important; z-index: 20; pointer-events: none; box-shadow: 0 18px 40px -16px rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 6px; }
@@ -151,7 +140,7 @@ dialog label { display: grid; gap: 6px; } dialog label > .hud { color: var(--dim
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--r); background: var(--ink); color: var(--bg); }
 
 @media (max-width: 560px) {
-  .row { gap: 8px; } .row.is-pending { flex-wrap: wrap; } .row.is-pending .acts { width: 100%; padding-bottom: 12px; } .pill { min-width: 0; padding: .25em .55em; }
+  .pill { min-width: 0; padding: .25em .55em; }
   .row-in { flex-direction: column; }
   .board { grid-auto-columns: 86vw; }
   .bar .hud { visibility: hidden; } .bar .brand { border-right: 0; }
@@ -161,9 +150,6 @@ dialog label { display: grid; gap: 6px; } dialog label > .hud { color: var(--dim
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .panel { opacity: 1; } .g { opacity: .8; } }
 
-/* client rows open their request */
-.row { cursor: pointer; transition: background-color .2s; } .row:hover { background: color-mix(in srgb, var(--ink) 3%, var(--card)); }
-.row:focus-visible { outline-offset: -2px; }
 
 /* one request (client) and the card window (JC) */
 .req-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -254,3 +240,11 @@ dialog label.tick { display: flex; align-items: center; gap: 12px; min-height: 3
 .review-page .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .review-page .trap { position: absolute; left: -9999px; }
 .review-page .said { padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 @media (max-width: 560px) { .review-page .two { grid-template-columns: 1fr; gap: 28px; } }
+
+/* the client's board: JC's columns and cards. All five fit from 900px; below that they stack (queue.js, STACKED) */
+#addslot { width: 100%; max-width: 760px; } #addslot:empty { display: none; }
+.q .board { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+.q .card .tt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.q .card .wait { color: var(--signal); } .q .card .err { color: #b3261e; } .hint { color: var(--dim); padding: 0 2px 12px; } .col:has(.hint) .list { flex: none; }
+.card.is-pending { cursor: default; } .card.is-pending .tt { opacity: .6; } .card .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px 0 0; }
+@media (max-width: 899px) { .q { max-width: 760px; } .q .board { grid-auto-flow: row; grid-auto-columns: auto; gap: 22px; } .q .col { min-height: 0; } .q .col .list:empty { min-height: 64px; } }
