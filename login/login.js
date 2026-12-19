@@ -5,6 +5,7 @@
   const KEY = CFG.sessionKey || 'jcgq.session';
   const $ = id => document.getElementById(id);
   const enter = () => location.replace('../dashboard/');
+  const joined = /^#joined(=|$)/.test(location.hash);                                                 // back from paying on Stripe
 
   async function api(action, data) {
     const res = await fetch(CFG.api, { method: 'POST', body: JSON.stringify(Object.assign({ action }, data)) });
@@ -13,8 +14,8 @@
 
   function show(msg) {
     document.body.classList.remove('signing-in');
-    $('title').textContent = 'Login'; $('choices').hidden = false; $('signin').hidden = false;
-    $('linknote').textContent = msg || '';
+    $('title').textContent = joined ? 'Your queue is ready' : 'Login'; $('choices').hidden = false; $('signin').hidden = false;
+    $('linknote').textContent = msg || (joined ? 'Sign in with the email address you used to pay.' : '');
     if (!CFG.googleClientId || show.g) return;
     show.g = true;
     const s = document.createElement('script');
@@ -54,7 +55,7 @@
     if (hash) { history.replaceState(null, '', location.pathname); finish('redeem', { token: hash[1] }); return; }
     const mail = location.hash.match(/^#e=([A-Za-z0-9]+)$/);                                  // confirming a new email address
     if (mail) { history.replaceState(null, '', location.pathname); finish('confirmEmail', { token: mail[1] }); return; }
-    if (localStorage.getItem(KEY)) { enter(); return; }
+    if (localStorage.getItem(KEY) && !joined) { enter(); return; }                            // they may have paid with another address than the one signed in here
     const msg = sessionStorage.getItem('jcgq.msg') || ''; sessionStorage.removeItem('jcgq.msg');
     show(msg);
   };

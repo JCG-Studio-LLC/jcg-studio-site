@@ -368,6 +368,7 @@
     const date = r.status === 'Delivered' && r.delivered ? 'Delivered ' + day(r.delivered) : added(r.created);
     return h('article', { class: 'card ticks', 'data-key': r.key, tabindex: 0, role: 'button', 'aria-label': r.id + ' ' + r.title + ', ' + r.status + (place ? ', number ' + place : ''),
                           onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } },
+      shot(r),
       h('p', { class: 'hud who', text: (place ? '#' + place + ' · ' : '') + r.id }),
       h('p', { class: 'tt', title: r.title, text: r.title }),
       h('p', { class: 'meta hud', title: when(r.created), text: up && up.note || [date].concat(counted(r)).filter(Boolean).join(' · ') }),
@@ -437,6 +438,59 @@
     if (state && state.client) renderClient();
   }
   addEventListener('beforeunload', e => { if (pending.length && session) e.preventDefault(); });   // the browser asks before losing one
+
+  /* ---------- pictures on delivered cards ---------- */
+  const shots = new Map();      // request key → picture ('' = none), kept while the page is open
+  const wanted = new Set(); let fetching = false;
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); wanted.add(e.target.dataset.shot); setTimeout(loadShots); } }), { rootMargin: '300px' });
+  /** Room for the picture straight away, so cards don't jump when it arrives. Only cards near the screen are asked for. */
+  function shot(r) {
+    if (r.status !== 'Delivered' || shots.get(r.key) === '') return null;
+    const el = h('div', { class: 'shot', 'data-shot': r.key });
+    if (shots.has(r.key)) paint(el, shots.get(r.key)); else seen.observe(el);
+    return el;
+  }
+  function paint(el, src, fresh) {
+    if (!src) { el.remove(); return; }
+    const img = h('img', { src, alt: '', draggable: 'false' });
+    img.onload = () => { const w = img.naturalWidth / img.naturalHeight; if (w > 2.2) img.className = 'whole'; };   // a wide logo is shown whole, not cropped
+    img.onerror = () => el.remove();
+    el.replaceChildren(img); el.classList.add('is-in'); el.classList.toggle('is-new', !!fresh);   // fades in once, not on every redraw
+  }
+  async function loadShots() {
+    if (fetching || !wanted.size) return;
+    fetching = true;
+    const keys = [...wanted].slice(0, 6); keys.forEach(k => wanted.delete(k));
+    let got = {};
+    try { got = (await api(state.admin ? 'admin.shots' : 'shots', { keys })).shots || {}; } catch (e) { /* the card is fine without it */ }
+    keys.forEach(k => { if (!shots.has(k)) shots.set(k, got[k] || ''); document.querySelectorAll('[data-shot="' + CSS.escape(k) + '"]').forEach(el => paint(el, shots.get(k), true)); });
+    fetching = false; loadShots();
+  }
+  /** JC's own screenshot: pasted or chosen, made small here before it's sent. */
+  async function small(file) {
+    const b = await createImageBitmap(file), k = Math.min(1, 800 / b.width), c = h('canvas', { width: Math.round(b.width * k), height: Math.round(Math.min(b.height, b.width * 1.5) * k) });
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, b.width * k, b.height * k);
+    return c.toDataURL('image/jpeg', .82);
+  }
+  function shotBox(r) {
+    const view = h('div', { class: 'shot' }), input = h('input', { type: 'file', accept: 'image/*', class: 'files-in' });
+    const show = () => { view.hidden = !shots.get(r.key); if (shots.get(r.key)) paint(view, shots.get(r.key)); };
+    const use = async file => {
+      if (!file) return;
+      let src; try { src = await small(file); } catch (e) { toast('That image can’t be read. Try a PNG or JPG.'); return; }
+      busy(true);
+      try {
+        const o = await api('admin.shot', { key: r.key, mime: 'image/jpeg', data: src.split(',')[1] });
+        if (o.error) toast(o.error); else { shots.set(r.key, src); show(); renderAdmin(); toast('Picture saved.'); }
+      } catch (e) { toast(e.message); }
+      busy(false); input.value = '';
+    };
+    input.addEventListener('change', () => use(input.files[0]));
+    show();
+    return h('div', { class: 'shotbox', onpaste: e => { const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); use(f); } } },
+      view, h('label', { class: 'files' }, input, h('span', { class: 'btn btn--ghost btn--sm', text: 'Choose picture' }), h('input', { class: 'paste', readonly: true, placeholder: 'or paste a screenshot here', 'aria-label': 'Paste a screenshot' })),
+      h('p', { class: 'note', text: 'Shows on the Delivered card. If you skip it, the newest image in the Drive folder is used.' }));
+  }
 
   /* ---------- one request, client side ---------- */
   const fill = (el, ...kids) => el.replaceChildren(...kids.flat(2).filter(Boolean));   // replaceChildren would print null as text
@@ -679,6 +733,7 @@
     const over = r.status === 'Active' && c.active > c.limit;
     return h('article', { class: 'card ticks' + (r.unread ? ' unread' : ''), 'data-key': r.key, tabindex: 0, onclick: e => { if (!e.target.closest('.grip')) openCard(r); },
                           onkeydown: e => { if (e.key === 'Enter') openCard(r); } },
+      shot(r),
       h('p', { class: 'hud who' + (over ? ' over' : ''), title: r.id + ' · ' + clientName(r.clientId), text: (over ? 'Over limit · ' : '') + r.id + ' · ' + clientName(r.clientId) }),
       h('p', { class: 'tt', text: r.title }),
       h('p', { class: 'meta hud', text: [r.source, ago(r.created)].concat(counted(r), r.waiting ? 'waiting on them' : '').filter(Boolean).join(' · ') }),
@@ -744,6 +799,7 @@
       h('label', { class: 'chk' }, waiting, h('span', { text: 'Waiting on the client' })),
       h('label', {}, h('span', { class: 'hud', text: 'Notes' }), notes),
       r.folder ? h('a', { href: r.folder, target: '_blank', rel: 'noopener', class: 'btn btn--ghost btn--sm' }, 'Open Drive folder') : null,
+      r.status === 'Queue' ? null : h('div', {}, h('span', { class: 'hud', text: 'Picture' }), shotBox(r)),
       h('label', {}, h('span', { class: 'hud', text: 'Their copy' }), their),
       h('div', { class: 'acts' }, h('button', { class: 'btn btn--ghost', value: 'cancel', formnovalidate: true }, 'Close'), h('button', { class: 'btn', value: 'save' }, 'Save'))),
       msgs, replyBox(r, msgs), logBox(r, msgs));
