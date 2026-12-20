@@ -6,6 +6,7 @@
   const STATUSES = ['Queue', 'Active', 'Review', 'Delivered'];
   const CLS = { 'Queue': 's-nxt', 'Active': 's-act', 'Review': 's-rev', 'Delivered': 's-done' };
   const KEY = CFG.sessionKey || 'jcgq.session', CKEY = 'jcgq.client';
+  const BOARD = 'jcgq.board';   // the last board this browser saw (load)
   const $ = id => document.getElementById(id);
   let session = localStorage.getItem(KEY) || '';
   let state = null;        // last response
@@ -96,17 +97,19 @@
     document.body.classList.toggle('busy', on);
     document.body.setAttribute('aria-busy', String(on));
   }
+  const frozen = () => ['busy', 'stale'].some(c => document.body.classList.contains(c));   // stale: the last board this browser saw, until the fresh one is in
   // one change at a time: while Google saves (a few seconds), clicks and Enter/Space are swallowed so nothing is added or moved twice
   ['click', 'pointerdown', 'submit'].forEach(t => document.addEventListener(t, e => {
-    if (document.body.classList.contains('busy') && !e.target.closest('.bar')) { e.preventDefault(); e.stopPropagation(); }
+    if (frozen() && !e.target.closest('.bar')) { e.preventDefault(); e.stopPropagation(); }
   }, true));
   document.addEventListener('keydown', e => {
-    if (document.body.classList.contains('busy') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); }
+    if (frozen() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 
   /* ---------- signed in or not: signing in happens on /login/ ---------- */
   function signOut(msg) {
     if (localStorage.getItem(KEY) === session) localStorage.removeItem(KEY);   // never a newer session another tab just saved
+    localStorage.removeItem(BOARD);
     session = ''; state = null;
     if (msg) sessionStorage.setItem('jcgq.msg', msg);
     location.replace('../login/' + goto);
@@ -144,24 +147,39 @@
   async function latest(get) {
     for (;;) { const was = drops, out = await get(); await letGo(); if (drops === was) return out; }
   }
+  /** The last board this browser saw, shown the moment the page opens while the fresh one loads (Google takes a few seconds).
+      Only for the same sign-in, and gone on signing out. */
+  function saveBoard() { try { if (session && mine && state) localStorage.setItem(BOARD, JSON.stringify({ session, mine, state })); } catch (e) { /* full or private: no head start next time */ } }
+  addEventListener('pagehide', saveBoard);
+  let opened = false;
   async function load() {
     const back = location.hash === '#cancelled';
     if (back) history.replaceState(null, '', location.pathname);
-    $('status').textContent = 'Loading…'; document.body.classList.add('loading');
+    document.body.classList.add('loading');
+    let last = null; try { last = JSON.parse(localStorage.getItem(BOARD) || 'null'); } catch (e) { /* not ours */ }
+    if (!opened && last && last.session === session && last.mine && last.state && !back) {   // only as the page opens: later reloads keep what's on screen
+      mine = last.mine; state = last.state; renderMe(); if (mine.admin) renderAdmin(); else renderClient();
+      document.body.classList.add('stale'); $('status').textContent = 'Updating…';
+    } else $('status').textContent = 'Loading…';
+    opened = true;
     try {
       if (back) await api('account.refresh', { clientId: localStorage.getItem(CKEY) || '' }).catch(() => {});   // so the new status shows now, not at the next 15-minute check
-      const me = await api('me');
+      const me = await api('me', { board: true, clientId: localStorage.getItem(CKEY) || '' });   // the board comes with it: one wait, not two
       if (me.error) throw new Error(me.error);
+      if (me.board && me.board.error) throw new Error(me.board.error);
       if (me.renew && localStorage.getItem(KEY)) { session = me.renew; localStorage.setItem(KEY, session); }   // each visit keeps you signed in longer
+      let first = me.board; delete me.board;
+      const board = again => { const b = first; first = null; return b ? Promise.resolve(b) : again(); };
       mine = me; renderMe();
-      if (me.admin) { state = await latest(() => api('admin.list')); renderAdmin(); }
+      if (me.admin) { state = await latest(() => board(() => api('admin.list'))); renderAdmin(); }
       else {
         const pick = me.clients.some(c => c.id === localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : me.clients[0].id;
-        state = await latest(() => api('list', { clientId: pick })); state.mine = me.clients; renderClient();
+        state = await latest(() => board(() => api('list', { clientId: pick }))); state.mine = me.clients; renderClient();
         if (back) welcomeBack();
       }
-      $('status').textContent = ''; follow();
+      $('status').textContent = ''; saveBoard(); follow();
     } catch (e) { if (session) $('status').textContent = e.message; }
+    document.body.classList.remove('stale');
     if (session) document.body.classList.remove('loading');
   }
 

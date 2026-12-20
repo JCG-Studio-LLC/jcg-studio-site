@@ -239,6 +239,7 @@ dialog label.tick { display: flex; align-items: center; gap: 12px; min-height: 3
 .review-page section { display: grid; gap: 12px; outline: 0; } .review-page #thanks[hidden], .review-page form[hidden], .review-page #ask[hidden] { display: none; } .review-page h2 { margin-top: 28px; } .review-page form { display: grid; gap: 28px; } .review-page .field { display: grid; gap: 8px; } .review-page .field .note { margin: 0; }
 .review-page .tick { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; cursor: pointer; } .review-page .tick input { margin-top: 2px; }
 .review-page .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .review-page .trap { position: absolute; left: -9999px; }
+.answer .shot { max-width: 360px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 6px; } .answer .shot img { animation: fade .3s; }
 .answer .links { display: flex; flex-wrap: wrap; gap: 10px; } .answer h1 { overflow-wrap: anywhere; } .answer [hidden] { display: none !important; }   /* /approve/: the buttons in a review email */
 .review-page .said { padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 .join { max-width: 1080px; margin: 0 auto; padding: 48px var(--pad) 96px; display: grid; gap: 32px; } .join section { display: grid; gap: 12px; max-width: 640px; }

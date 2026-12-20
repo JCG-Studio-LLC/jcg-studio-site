@@ -24,6 +24,16 @@
     $('done-t').textContent = words[0]; $('done-n').textContent = o.already && o.state === 'changes' && o.landed === 'Queue' ? '' : words[1];
     $('files').hidden = !/^https:\/\//.test(o.files || ''); if (!$('files').hidden) $('files').href = o.files;
     only('done'); $('done').focus(); scrollTo(0, 0);
+    if (o.state === 'approved') picture();
+  }
+  let pictured = false;                                                    // the same picture as on their board, once it's in
+  function picture() {
+    if (pictured) return; pictured = true;
+    ask({ decision: 'shot' }).then(o => {
+      if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(o.shot || '')) return;
+      const img = new Image(); img.alt = ''; img.src = o.shot;
+      img.onload = () => { if (img.naturalWidth / img.naturalHeight > 2.2) img.className = 'whole'; $('shot').replaceChildren(img); $('shot').classList.add('is-in'); $('shot').hidden = false; };
+    }).catch(() => {});
   }
   function fail(view, words) { document.body.classList.remove('loading'); only(view); const e = $(view).querySelector('.err'); e.textContent = words; e.hidden = false; }
   let sending = false;                                                    // one answer at a time, however many presses
