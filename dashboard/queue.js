@@ -136,6 +136,14 @@
     const r = state.requests.find(x => x.key === key); if (r) openCard(r);
   }
   addEventListener('hashchange', () => { const to = readGoto(); if (to && mine && state) { goto = to; if ($('dlg').open) $('dlg').close(); follow(); } });
+  /** The board never changes under someone's hand: wait until they let go and any save is done. */
+  const held = () => ['pressing', 'dragging', 'busy'].some(c => document.body.classList.contains(c));
+  let drops = 0;
+  async function letGo() { while (held()) await new Promise(ok => setTimeout(ok, 100)); }
+  /** A list that arrives after a card was moved is already out of date, so it is asked for again. */
+  async function latest(get) {
+    for (;;) { const was = drops, out = await get(); await letGo(); if (drops === was) return out; }
+  }
   async function load() {
     const back = location.hash === '#cancelled';
     if (back) history.replaceState(null, '', location.pathname);
@@ -146,10 +154,10 @@
       if (me.error) throw new Error(me.error);
       if (me.renew && localStorage.getItem(KEY)) { session = me.renew; localStorage.setItem(KEY, session); }   // each visit keeps you signed in longer
       mine = me; renderMe();
-      if (me.admin) { state = await api('admin.list'); renderAdmin(); }
+      if (me.admin) { state = await latest(() => api('admin.list')); renderAdmin(); }
       else {
         const pick = me.clients.some(c => c.id === localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : me.clients[0].id;
-        state = await api('list', { clientId: pick }); state.mine = me.clients; renderClient();
+        state = await latest(() => api('list', { clientId: pick })); state.mine = me.clients; renderClient();
         if (back) welcomeBack();
       }
       $('status').textContent = ''; follow();
@@ -336,7 +344,8 @@
   }
   function renderClient() {
     const root = $('client'); root.hidden = false; $('admin').hidden = true;
-    const c = state.client, reqs = state.requests;
+    const c = state.client; if (order) applyOrder();
+    const reqs = state.requests;
     // the form stays as it is when the list redraws, so a second request can be typed while the first one saves
     const slot = $('addslot') || h('div', { id: 'addslot' }), typing = slot.contains(document.activeElement) ? document.activeElement : null;
     const active = reqs.filter(r => r.status === 'Active').length;
@@ -346,23 +355,32 @@
       state.mine && state.mine.length > 1 ? h('select', { 'aria-label': 'Queue', onchange: e => { localStorage.setItem(CKEY, e.target.value); load(); } },
         state.mine.map(m => h('option', { value: m.id, selected: m.id === c.id, text: m.name }))) : null,
       c.readOnly ? null : h('button', { class: 'btn', onclick: () => openAdd(root) }, 'New request'));
+    const held = document.activeElement && document.activeElement.closest('#client .grip'), heldKey = held && held.closest('[data-key]').dataset.key;
+    const lists = [];
     const cols = (wide.matches ? STATUSES : STACKED).map(st => {
       const rows = reqs.filter(r => r.status === st);
       if (st === 'Delivered') rows.sort((x, y) => new Date(y.delivered || 0) - new Date(x.delivered || 0));   // newest first
       const saving = st === 'Queue' ? pending.filter(p => !p.key && p.clientId === c.id) : [];
       if (!wide.matches && !rows.length && !saving.length && st !== 'Queue') return null;
-      const canDrag = st === 'Queue' && !c.readOnly && rows.length > 1;
+      const canDrag = !c.readOnly && (st === 'Queue' ? wide.matches || rows.length > 1 : st === 'Review' && wide.matches);   // stacked columns: Approve is in the request
       const list = h('div', { class: 'list', 'data-list': st });
       rows.forEach((r, i) => list.append(clientCard(r, st === 'Queue' ? i + 1 : 0, canDrag)));
       saving.forEach(p => list.append(pendingCard(p)));
-      if (canDrag) sortable([list], { onEnd: () => saveClientOrder(list) });
-      return column(st, rows.length + saving.length, list, canDrag ? h('p', { class: 'hud hint', text: 'Drag to reorder' }) : null);
+      lists.push(list);
+      const hint = !canDrag || !rows.length ? '' : st === 'Review' ? 'Drag to Delivered to approve or to Active to request changes.' : rows.length > 1 ? 'Drag to reorder' : '';
+      return column(st, rows.length + saving.length, list, hint ? h('p', { class: 'hud hint', text: hint }) : null);
+    });
+    if (!c.readOnly) sortable(lists, {
+      allow: (item, to) => item.parentElement.dataset.list === 'Review' && to.dataset.list !== 'Queue',
+      blocked: item => { if (item.parentElement.dataset.list === 'Queue') toast('I move requests to Active when I start them. You can drag to reorder your Queue.', 6000); },
+      onEnd: clientDrop,
     });
     root.replaceChildren(h('div', { class: 'q' }, head,
       c.readOnly ? h('p', { class: 'ro', text: 'Your membership ended. You can still view your queue and open delivered files.' }) : null,
       slot, h('div', { class: 'board' }, cols),
       h('p', { class: 'note ways', text: 'Requests by email or text appear here too.' })));
     if (typing && root.contains(typing)) typing.focus();
+    if (heldKey) { const g = root.querySelector('[data-key="' + CSS.escape(heldKey) + '"] .grip'); if (g) g.focus({ preventScroll: true }); }   // arrow keys can go on
     root.querySelectorAll('.card').forEach((r, i) => r.style.setProperty('--i', i));
     settle(root);
   }
@@ -384,14 +402,14 @@
     const up = pending.find(p => p.key === r.key);      // saved, files still uploading
     const open = e => { if (!e.target.closest('.grip')) openRequest(r.key); };
     const date = r.status === 'Delivered' && r.delivered ? 'Delivered ' + day(r.delivered) : added(r.created);
-    return h('article', { class: 'card ticks', 'data-key': r.key, tabindex: 0, role: 'button', 'aria-label': r.id + ' ' + r.title + ', ' + r.status + (place ? ', number ' + place : ''),
+    return h('article', { class: 'card ticks' + (canDrag ? ' drags' : ''), 'data-key': r.key, tabindex: 0, role: 'button', 'aria-label': r.id + ' ' + r.title + ', ' + r.status + (place ? ', number ' + place : ''),
                           onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } },
       shot(r),
       h('p', { class: 'hud who', text: (place ? '#' + place + ' · ' : '') + r.id }),
       h('p', { class: 'tt', title: r.title, text: r.title }),
       h('p', { class: 'meta hud', title: when(r.created), text: up && up.note || [date].concat(counted(r)).filter(Boolean).join(' · ') }),
       r.waiting ? h('p', { class: 'meta hud wait', text: 'Waiting on you' }) : null,
-      canDrag ? h('button', { class: 'grip', 'aria-label': 'Move ' + r.id + ' (arrow keys)', onkeydown: keyMove }) : null);
+      canDrag && !place ? h('span', { class: 'grip', 'aria-hidden': 'true' }) : canDrag ? h('button', { class: 'grip', 'aria-label': 'Move ' + r.id + ' (arrow keys)', onkeydown: keyMove }) : null);
   }
   function keyMove(e) {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
@@ -403,15 +421,36 @@
     e.target.focus();
     clearTimeout(keyMove._t); keyMove._t = setTimeout(() => list.dispatchEvent(new Event('keysorted')), 600);
   }
-  async function saveClientOrder(list) {
-    const keys = [...list.querySelectorAll('[data-key]')].map(li => li.dataset.key);
+  /** A new order shows at once and saves behind the scenes, so the next card can be moved straight away. Only the latest order is sent. */
+  let order = null;
+  function applyOrder() {
+    if (state.client.id !== order.id) return;
+    const at = r => { const i = order.keys.indexOf(r.key); return i < 0 ? 1e9 : i; }, queued = r => r.status === 'Queue';
+    state.requests = state.requests.filter(r => !queued(r)).concat(state.requests.filter(queued).sort((a, b) => at(a) - at(b)));
+  }
+  function saveClientOrder(list) {
+    order = { id: state.client.id, keys: [...list.querySelectorAll('[data-key]')].map(x => x.dataset.key) };
+    renderClient();
+    lane = lane.then(async () => {
+      const o = order; if (!o || o.sent) return;
+      o.sent = true;
+      let out; try { out = await api('reorder', { clientId: o.id, keys: o.keys }); } catch (e) { out = { error: e.message }; }
+      if (!session || order !== o) return;                       // signed out, or moved again meanwhile
+      order = null;
+      if (out.error) { toast(out.error, 6000); return load(); }
+      if (state.client.id === o.id) { const mine = state.mine; state = out; state.mine = mine; }
+      return redraw();
+    });
+  }
+  /** Reordering their queue, or the same Approve and Request changes a request in Review has when opened. */
+  async function clientDrop(item, from, to) {
+    if (from === to) { from.dataset.list === 'Queue' ? saveClientOrder(to) : renderClient(); return; }
+    const r = state.requests.find(x => x.key === item.dataset.key), st = to.dataset.list;
+    if (st === 'Active') { renderClient(); openRequest(r.key, true); return; }
+    if (!await ask('Approve ' + r.id + '?', r.title + ' is marked delivered.', 'Approve')) { renderClient(); return; }
     busy(true);
-    try {
-      const out = await api('reorder', { clientId: state.client.id, keys });
-      if (out.error) { toast(out.error); }
-      else { const mine = state.mine; state = out; state.mine = mine; }
-    } catch (e) { toast(e.message); }
-    busy(false); renderClient();
+    try { const o = await api('review', { key: r.key, decision: 'approve', text: '' }); toast(o.error || 'Delivered. Files ready.'); } catch (e) { toast(e.message); }
+    busy(false); load();
   }
   function openAdd(root) {
     const slot = $('addslot'); if (slot.firstChild) return;
@@ -452,10 +491,10 @@
   }
   /** Redraw, but never under someone's finger mid-drag. */
   async function redraw() {
-    while (document.body.classList.contains('dragging')) await new Promise(ok => setTimeout(ok, 150));
+    while (['pressing', 'dragging'].some(c => document.body.classList.contains(c))) await new Promise(ok => setTimeout(ok, 100));
     if (state && state.client) renderClient();
   }
-  addEventListener('beforeunload', e => { if (pending.length && session) e.preventDefault(); });   // the browser asks before losing one
+  addEventListener('beforeunload', e => { if ((pending.length || order) && session) e.preventDefault(); });   // the browser asks before losing one
 
   /* ---------- pictures on delivered cards ---------- */
   const shots = new Map();      // request key → picture ('' = none), kept while the page is open
@@ -534,16 +573,16 @@
     bad.last = last;
     return bad;
   }
-  async function openRequest(key) {
+  async function openRequest(key, change) {
     const dlg = $('dlg');
     dlg.replaceChildren(h('p', { class: 'note', text: 'Loading…' })); dlg.showModal();
     try {
       const out = await api('detail', { key });
       if (out.error) { dlg.close(); toast(out.error); return; }
-      showRequest(out);
+      showRequest(out, change);
     } catch (e) { dlg.close(); toast(e.message); }
   }
-  function showRequest(out) {
+  function showRequest(out, change) {
     const dlg = $('dlg'), r = out.request;
     const close = h('button', { class: 'btn btn--ghost btn--sm x', type: 'button', onclick: () => dlg.close() }, 'Close');
     dlg.onclose = () => { dlg.onclose = null; load(); };   // status or waiting may have changed
@@ -556,7 +595,7 @@
       r.folder || r.theirLink ? h('div', { class: 'links' },
         r.folder ? h('a', { class: 'btn btn--sm', href: r.folder, target: '_blank', rel: 'noopener' }, 'Open files') : null,
         r.theirLink ? h('a', { class: 'btn btn--ghost btn--sm', href: r.theirLink, target: '_blank', rel: 'noopener' }, 'Your copy') : null) : null,
-      r.canReview ? reviewBox(r) : null,
+      r.canReview ? reviewBox(r, change) : null,
       r.status === 'Delivered' ? h('p', { class: 'note' }, 'Have a minute to share how this went? ', h('a', { class: 'lk', href: '../review/', text: 'Leave a review' })) : null,
       r.canEdit ? h('div', { class: 'links' },
         h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: edit }, 'Edit'),
@@ -583,7 +622,7 @@
     view();
     fill(dlg, head, body, thread(out.messages), r.canComment ? composer(r) : null);
   }
-  function reviewBox(r) {
+  function reviewBox(r, change) {
     const box = h('div', { class: 'review' });
     const send = async (decision, text) => {
       busy(true);
@@ -603,7 +642,7 @@
     const buttons = () => [h('p', { class: 'hud', text: 'Ready for review' }), h('div', { class: 'links' },
       h('button', { class: 'btn btn--sm', type: 'button', onclick: async () => { if (await ask('Approve ' + r.id + '?', r.title + ' is marked delivered.', 'Approve')) send('approve', ''); } }, 'Approve'),
       h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: changes }, 'Request changes'))];
-    box.replaceChildren(...buttons());
+    if (change) { changes(); setTimeout(() => { const t = box.querySelector('textarea'); if (t) t.focus(); }); } else box.replaceChildren(...buttons());
     return box;
   }
   /** A face: their Google photo, else a coloured circle with their first initial (colour fixed per person). */
@@ -749,7 +788,7 @@
   function adminCard(r) {
     const c = state.clients.find(x => x.id === r.clientId) || { limit: 1 };
     const over = r.status === 'Active' && c.active > c.limit;
-    return h('article', { class: 'card ticks' + (r.unread ? ' unread' : ''), 'data-key': r.key, tabindex: 0, onclick: e => { if (!e.target.closest('.grip')) openCard(r); },
+    return h('article', { class: 'card ticks drags' + (r.unread ? ' unread' : ''), 'data-key': r.key, tabindex: 0, onclick: e => { if (!e.target.closest('.grip')) openCard(r); },
                           onkeydown: e => { if (e.key === 'Enter') openCard(r); } },
       shot(r),
       h('p', { class: 'hud who' + (over ? ' over' : ''), title: r.id + ' · ' + clientName(r.clientId), text: (over ? 'Over limit · ' : '') + r.id + ' · ' + clientName(r.clientId) }),
@@ -1009,49 +1048,81 @@
     }));
   }
 
-  /* ---------- drag (pointer events: mouse and touch; drag starts on the grip) ---------- */
+  /* ---------- drag: take the card anywhere, let go over a column ---------- */
+  /**
+   * Mouse: press anywhere on a card and move. Touch: hold a card for a moment, or use its dots, so the page still scrolls.
+   * The whole page is listened to, not the card, because a "let go" that landed elsewhere once left a card floating (JC, 12-20).
+   * If that signal never comes at all, the next mouse move without a button held finishes the drop. Escape puts the card back.
+   * opts: onEnd(item, from, to) after a real change; allow(item, list) which columns take it; blocked(item, list) let go on one that doesn't.
+   */
   function sortable(lists, opts) {
     lists.forEach(list => {
-      list.addEventListener('keysorted', () => opts.onEnd(null, list, list));
+      list.addEventListener('keysorted', () => { drops++; opts.onEnd(null, list, list); });
+      list.addEventListener('dragstart', e => e.preventDefault());       // the browser's own drag of pictures and text
       list.addEventListener('pointerdown', e => {
-        const grip = e.target.closest('.grip');
-        if (!grip || e.button > 0) return;
-        const item = grip.closest('[data-key]');
-        const from = item.parentElement;
-        const sx = e.clientX, sy = e.clientY;
-        let ph = null, dx = 0, dy = 0;
-        grip.setPointerCapture(e.pointerId);
+        const item = e.target.closest('.drags'), grip = e.target.closest('.grip'), mouse = e.pointerType === 'mouse';
+        if (!item || e.button > 0 || !e.isPrimary || document.body.classList.contains('dragging')) return;
+        if (!grip && e.target.closest('button, a, input, select, textarea')) return;
+        const from = item.parentElement, next = item.nextElementSibling, sx = e.clientX, sy = e.clientY;
+        let x = sx, y = sy, dx = 0, dy = 0, ph = null, bad = null, hold = 0, tick = 0;
+        const lift = () => {
+          const rect = item.getBoundingClientRect();
+          dx = sx - rect.left; dy = sy - rect.top;
+          ph = item.cloneNode(true); ph.classList.add('ph'); ph.removeAttribute('data-key'); ph.style.height = rect.height + 'px';
+          item.after(ph);
+          item.style.width = rect.width + 'px';
+          item.classList.add('lift'); document.body.classList.add('dragging');
+          place(); tick = requestAnimationFrame(edges);
+        };
+        const place = () => {
+          item.style.left = (x - dx) + 'px'; item.style.top = (y - dy) + 'px';
+          // the nearest column, heading and empty space included: nobody has to aim
+          const far = l => { const r = (l.closest('.col') || l).getBoundingClientRect(); return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); };
+          const to = lists.reduce((best, l) => (far(l) < far(best) ? l : best)), ok = to === from || !opts.allow || opts.allow(item, to);
+          bad = ok ? null : to;
+          lists.forEach(l => (l.closest('.col') || l).classList.toggle('is-over', ok && l === to));
+          if (!ok) { if (item.nextElementSibling !== ph) item.after(ph); return; }
+          const before = [...to.children].find(k => { if (k === ph || k === item || !k.dataset.key) return false; const r = k.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+          if (ph.parentElement !== to || ph.nextElementSibling !== before) to.insertBefore(ph, before);
+        };
+        const edges = () => {                                            // near an edge the page (and a wide board) keeps scrolling
+          const board = from.closest('.board'), b = board && board.getBoundingClientRect(), was = scrollY + (board ? board.scrollLeft : 0);
+          if (y < 60) scrollBy(0, -9); else if (y > innerHeight - 60) scrollBy(0, 9);
+          if (b && x > b.right - 50) board.scrollLeft += 10; else if (b && x < b.left + 50) board.scrollLeft -= 10;
+          if (scrollY + (board ? board.scrollLeft : 0) !== was) place();
+          tick = requestAnimationFrame(edges);
+        };
         const move = ev => {
-          if (!ph) {
-            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
-            const rect = item.getBoundingClientRect();
-            dx = sx - rect.left; dy = sy - rect.top;
-            ph = item.cloneNode(true); ph.classList.add('ph'); ph.style.height = rect.height + 'px';
-            item.after(ph);
-            Object.assign(item.style, { width: rect.width + 'px', left: rect.left + 'px', top: rect.top + 'px' });
-            item.classList.add('lift'); document.body.classList.add('dragging');
-          }
-          ev.preventDefault();
-          item.style.left = (ev.clientX - dx) + 'px'; item.style.top = (ev.clientY - dy) + 'px';
-          const under = document.elementFromPoint(ev.clientX, ev.clientY);
-          const target = under && under.closest('[data-list]');
-          if (target && lists.includes(target)) {
-            const sibs = [...target.querySelectorAll(':scope > [data-key]')].filter(x => x !== item);
-            const before = sibs.find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
-            before ? target.insertBefore(ph, before) : target.append(ph);
-          }
-          if (ev.clientY < 60) scrollBy(0, -12); else if (ev.clientY > innerHeight - 60) scrollBy(0, 12);
-          const board = item.closest('.board') || from.closest('.board');   // wide boards scroll sideways while dragging
-          if (board) { const b = board.getBoundingClientRect(); if (ev.clientX > b.right - 60) board.scrollLeft += 14; else if (ev.clientX < b.left + 60) board.scrollLeft -= 14; }
+          if (ev.pointerId !== e.pointerId) return;
+          if (mouse && !(ev.buttons & 1)) { finish(true); return; }      // let go without the page being told
+          x = ev.clientX; y = ev.clientY;
+          const gone = Math.hypot(x - sx, y - sy);
+          if (!ph && !mouse && !grip) { if (gone > 8) finish(false); return; }   // a swipe: the page scrolls
+          if (!ph && gone < 5) return;
+          ph ? place() : lift();
         };
-        const up = () => {
-          grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
+        const up = ev => { if (ev.pointerId !== undefined && ev.pointerId !== e.pointerId) return; if (ph) { x = ev.clientX; y = ev.clientY; } finish(true); };
+        const cancel = ev => { if (ev.pointerId === e.pointerId) finish(false); };
+        const key = ev => { if (ev.key === 'Escape' && ph) { ev.preventDefault(); ev.stopPropagation(); finish(false); } };
+        const hidden = () => { if (document.hidden) finish(false); };
+        const still = ev => { if (ph) ev.preventDefault(); };            // no scrolling or long-press menu under a lifted card
+        const on = [['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['keydown', key], ['visibilitychange', hidden], ['touchmove', still], ['contextmenu', still]].concat(mouse ? [['mouseup', up]] : []);
+        const finish = drop => {
+          document.body.classList.remove('pressing'); clearTimeout(hold); cancelAnimationFrame(tick);
+          on.forEach(([t, f]) => window.removeEventListener(t, f, true));
           if (!ph) return;
-          const to = ph.parentElement;
-          ph.replaceWith(item); item.classList.remove('lift'); item.removeAttribute('style'); document.body.classList.remove('dragging');
-          opts.onEnd(item, from, to);
+          const eat = ev => { ev.preventDefault(); ev.stopPropagation(); };   // letting go isn't a click on the card
+          window.addEventListener('click', eat, true); setTimeout(() => window.removeEventListener('click', eat, true), 30);
+          if (drop) place(); else { bad = null; item.after(ph); }
+          const to = ph.parentElement || from, lost = !ph.isConnected;
+          ph.replaceWith(item); item.classList.remove('lift'); ['left', 'top', 'width'].forEach(p => item.style.removeProperty(p));
+          lists.forEach(l => (l.closest('.col') || l).classList.remove('is-over')); document.body.classList.remove('dragging');
+          if (!drop || lost) return;
+          if (bad) { if (opts.blocked) opts.blocked(item, bad); } else if (to !== from || item.nextElementSibling !== next) { drops++; opts.onEnd(item, from, to); }
         };
-        grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+        document.body.classList.add('pressing');
+        on.forEach(([t, f]) => window.addEventListener(t, f, { capture: true, passive: false }));
+        if (!mouse && !grip) hold = setTimeout(lift, 260);
       });
     });
   }
