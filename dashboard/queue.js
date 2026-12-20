@@ -109,7 +109,7 @@
     if (localStorage.getItem(KEY) === session) localStorage.removeItem(KEY);   // never a newer session another tab just saved
     session = ''; state = null;
     if (msg) sessionStorage.setItem('jcgq.msg', msg);
-    location.replace('../login/');
+    location.replace('../login/' + goto);
   }
   addEventListener('storage', e => {
     if (e.key !== KEY || !session) return;
@@ -118,6 +118,24 @@
   addEventListener('pageshow', e => { if (e.persisted && !localStorage.getItem(KEY)) signOut(); });   // back button after logging out
 
   /* ---------- load ---------- */
+  /** Where an emailed link points: one request (#r=…) or the account window. Signing in first keeps it, for half an hour (login.js). */
+  let goto = '';
+  function readGoto() {
+    let kept = ''; try { const k = JSON.parse(localStorage.getItem('jcgq.goto') || '{}'); if (Date.now() - k.t < 18e5) kept = String(k.to); } catch (e) { /* not ours */ }
+    localStorage.removeItem('jcgq.goto');
+    const ok = [location.hash, kept].find(x => /^#(r=[^&\s]{1,120}|account)$/.test(x)) || '';
+    if (location.hash === ok && ok) history.replaceState(null, '', location.pathname);
+    return ok;
+  }
+  function follow() {
+    const to = goto; goto = '';
+    if (!to) return;
+    if (to === '#account') { if (!mine.admin) openAccount(); return; }
+    let key; try { key = decodeURIComponent(to.slice(3)); } catch (e) { return; }
+    if (!mine.admin) { openRequest(key); return; }
+    const r = state.requests.find(x => x.key === key); if (r) openCard(r);
+  }
+  addEventListener('hashchange', () => { const to = readGoto(); if (to && mine && state) { goto = to; if ($('dlg').open) $('dlg').close(); follow(); } });
   async function load() {
     const back = location.hash === '#cancelled';
     if (back) history.replaceState(null, '', location.pathname);
@@ -134,7 +152,7 @@
         state = await api('list', { clientId: pick }); state.mine = me.clients; renderClient();
         if (back) welcomeBack();
       }
-      $('status').textContent = '';
+      $('status').textContent = ''; follow();
     } catch (e) { if (session) $('status').textContent = e.message; }
     if (session) document.body.classList.remove('loading');
   }
@@ -227,7 +245,7 @@
     } },
       h('label', {}, h('span', { class: 'hud', text: 'Name' }), name), mail,
       h('fieldset', {}, h('legend', { class: 'hud', text: 'Email updates' }), review.el, delivered.el,
-        h('p', { class: 'note', text: 'I write and send these updates myself, so they may take a little time. You’ll always get sign-in links and Stripe invoices and receipts.' })),
+        h('p', { class: 'note', text: 'I write and send these updates myself, so they may take a little time. You’ll always get questions about your requests, sign-in links, and Stripe invoices and receipts.' })),
       h('fieldset', {}, h('legend', { class: 'hud', text: 'Others who get updates' }), list,
         h('div', { class: 'row-in' }, add, h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { take(); add.focus(); } }, 'Add')),
         h('p', { class: 'note', text: 'They get both update emails. They can’t sign in or open your files.' })),
@@ -737,12 +755,96 @@
       h('p', { class: 'hud who' + (over ? ' over' : ''), title: r.id + ' · ' + clientName(r.clientId), text: (over ? 'Over limit · ' : '') + r.id + ' · ' + clientName(r.clientId) }),
       h('p', { class: 'tt', text: r.title }),
       h('p', { class: 'meta hud', text: [r.source, ago(r.created)].concat(counted(r), r.waiting ? 'waiting on them' : '').filter(Boolean).join(' · ') }),
-      h('button', { class: 'grip', 'aria-label': 'Drag ' + r.id }));
+      h('button', { class: 'grip', 'aria-label': 'Drag ' + r.id }),
+      r.emailDue ? h('div', { class: 'acts' }, h('button', { class: 'btn btn--sm', type: 'button', onkeydown: e => e.stopPropagation(), onclick: e => { e.stopPropagation(); openEmail(r, r.emailDue); } }, 'Check email')) : null);
   }
   function deliveredToast(d) {
-    const emailed = (d.emailed || []).length;
-    toast(['Delivered.', d.shared.length ? 'Shared with ' + d.shared.length + (emailed ? ' (Google emailed ' + emailed + ')' : '') + '.' : '', d.copied ? 'Copied to their Drive.' : '',
-           d.slack ? 'Posted in Slack.' : '', d.draft ? 'Email draft saved.' : ''].concat(d.problems || []).filter(Boolean).join(' '), 8000);
+    toast(['Delivered.', d.shared.length ? 'Shared with ' + d.shared.length + '.' : '', d.copied ? 'Copied to their Drive.' : ''].concat(d.problems || []).filter(Boolean).join(' '), 8000);
+  }
+  const askDeliver = r => ask('Deliver ' + r.id + '?', r.title + ' goes to ' + clientName(r.clientId) + ' and they can open its folder. You check the email before it’s sent.', 'Deliver');
+  /** After a move: if that card now has an email waiting, show it. */
+  function emailNext(key) { const r = state.requests.find(x => x.key === key); if (r && r.emailDue) openEmail(r, r.emailDue); }
+
+  /* ---------- the email: JC reads the finished thing, then sends it ---------- */
+  const SAFE_IMG = /^data:image\/(png|jpeg|webp|gif);base64,/;
+  /** Small enough to email, and never taller than it helps: a long screenshot shows its top. */
+  async function emailPic(src) {
+    const i = new Image(); i.src = src; await i.decode();
+    const w = Math.min(1200, i.naturalWidth), k = w / i.naturalWidth, c = h('canvas', { width: w, height: Math.round(Math.min(i.naturalHeight * k, w * .75)) }), x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, w, i.naturalHeight * k);
+    return c.toDataURL('image/jpeg', .84);
+  }
+  async function openEmail(r, kind, words) {
+    const dlg = $('dlg'), once = crypto.randomUUID(), question = kind === 'question';
+    dlg.onclose = null; dlg.classList.add('mail');
+    const tidy = () => { if (dlg.open) return; dlg.classList.remove('mail'); dlg.oncancel = null; dlg.removeEventListener('close', tidy); };   // the card's own late "close" arrives while this is open
+    dlg.addEventListener('close', tidy);
+    fill(dlg, h('p', { class: 'note', role: 'status', text: 'Loading the email…' }));
+    if (!dlg.open) dlg.showModal();
+    let m, pic = '';
+    const get = async () => { const o = await api('admin.email', { key: r.key, kind }); if (o.error) throw new Error(o.error); m = o; pic = SAFE_IMG.test(o.picture) ? await emailPic(o.picture).catch(() => '') : ''; };
+    try { await get(); } catch (e) { dlg.close(); toast(e.message, 6000); return; }
+    if (!dlg.open) return;                                    // closed while loading
+    const note = h('textarea', { maxlength: 2000, placeholder: question ? 'Your question' : 'A short note from you (optional)' }); note.value = words || m.note;
+    const started = note.value;
+    const withPic = h('input', { type: 'checkbox', checked: !!pic });
+    const frame = h('iframe', { class: 'mailview', title: 'The email as it will look', sandbox: 'allow-same-origin', tabindex: -1 });   // no scripts run in there
+    const err = h('p', { class: 'err', role: 'alert', hidden: true }), say = t => { err.textContent = t || ''; err.hidden = !t; };
+    const paintMail = () => {
+      const d = frame.contentDocument; if (!d || !d.querySelector('.p-note')) return;
+      const words = note.value.trim(), cell = d.querySelector('.p-note td + td'), row = d.querySelector('.p-work'), img = row && row.querySelector('img');
+      d.querySelector('.p-note').parentElement.hidden = !words;
+      cell.replaceChildren(...words.split('\n').flatMap((l, i) => i ? [d.createElement('br'), l] : [l]));
+      if (row) { row.parentElement.hidden = !(pic && withPic.checked); if (pic && img.src !== pic) { img.onload = tall; img.src = pic; } }
+      tall();
+    };
+    const tall = () => { const d = frame.contentDocument; if (d && d.body) frame.style.height = d.body.scrollHeight + 'px'; };
+    const show = () => { frame.onload = paintMail; frame.srcdoc = m.html; };
+    note.addEventListener('input', () => { say(''); paintMail(); }); withPic.addEventListener('change', paintMail);
+    const later = async () => {                               // keep what he wrote; the card keeps its Check email button
+      if (question) { const words = note.value; dlg.close(); openCard(state.requests.find(x => x.key === r.key) || r, words); return; }
+      if (note.value === started) { dlg.close(); return; }
+      busy(true);
+      try { const o = await api('admin.email.hold', { key: r.key, note: note.value }); if (o.error) say(o.error); else { state = o; dlg.close(); renderAdmin(); toast('Note saved.'); } } catch (e) { say(e.message); }
+      busy(false);
+    };
+    dlg.oncancel = e => { e.preventDefault(); if (!document.body.classList.contains('busy')) later(); };
+    const skip = async () => {
+      if (!await ask('Skip this email?', 'Nobody at ' + m.client + ' is told about ' + r.id + '.', 'Skip it')) return;
+      busy(true);
+      try { const o = await api('admin.email.hold', { key: r.key, skip: true }); if (o.error) say(o.error); else { state = o; dlg.close(); renderAdmin(); toast('Skipped.'); } } catch (e) { say(e.message); }
+      busy(false);
+    };
+    const refresh = async () => { await get(); if (!pic) withPic.checked = false; show(); draw(); };
+    const startNext = async () => {
+      busy(true);
+      try { const o = await api('admin.move', { key: m.next.key, status: 'Active' }); if (o.error) say(o.error); else { state = o; renderAdmin(); await refresh(); } } catch (e) { say(e.message); }
+      busy(false);
+    };
+    const send = async () => {
+      if (question && !note.value.trim()) { say('Write the question first.'); note.focus(); return; }
+      say(''); busy(true); sendBtn.textContent = 'Sending…';
+      try {
+        const o = await api('admin.email.send', { key: r.key, kind, note: note.value, picture: pic && withPic.checked ? pic.split(',')[1] : '', stamp: m.stamp, once });
+        if (o.error === 'changed') { await refresh(); say('Something changed since you opened this. Here’s the new version. Check it and send again.'); }
+        else if (o.error) say(o.error);
+        else { state = o; dlg.close(); renderAdmin(); toast('Sent to ' + m.to.join(', ') + '.', 6000); }
+      } catch (e) { say('I couldn’t tell if that went out. Press Send again: it won’t go twice.'); }
+      sendBtn.textContent = 'Send'; busy(false);
+    };
+    const sendBtn = h('button', { class: 'btn', type: 'button', onclick: send }, 'Send');
+    const side = h('div', { class: 'mailside' });
+    const draw = () => fill(side,
+      h('h2', { class: 'mid', text: question ? 'Email a question' : 'Check the email' }),
+      h('dl', { class: 'facts' }, h('dt', { class: 'hud', text: 'To' }), h('dd', {}, m.to.map(x => h('div', { text: x }))), h('dt', { class: 'hud', text: 'Subject' }), h('dd', { text: m.subject })),
+      m.reminder ? h('p', { class: 'wait', text: m.reminder }) : null,
+      h('label', {}, h('span', { class: 'hud', text: question ? 'Question' : 'Note' }), note),
+      pic ? h('label', { class: 'tick' }, withPic, h('span', { text: 'Include the picture' })) : question ? null : h('p', { class: 'note', text: 'No picture found. Add one on the card, or send it without.' }),
+      m.next ? h('div', { class: 'nextup' }, h('p', { class: 'note', text: 'Nothing has taken its place yet.' }), h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: startNext }, 'Start ' + m.next.id + ' ' + m.next.title)) : null,
+      err,
+      h('div', { class: 'acts mailacts' }, question ? null : h('button', { class: 'btn btn--ghost', type: 'button', onclick: skip }, 'Skip'), h('button', { class: 'btn btn--ghost', type: 'button', onclick: later }, question ? 'Back' : 'Later'), sendBtn));
+    draw(); fill(dlg, side, h('div', { class: 'mailbox' }, frame)); show();
+    if (question) note.focus();
   }
   async function adminDrop(item, from, to) {
     const key = item.dataset.key, status = to.dataset.list;
@@ -750,24 +852,22 @@
     let confirmed = false;
     if (status === 'Delivered' && from !== to) {
       const r = state.requests.find(x => x.key === key);
-      const c = state.clients.find(x => x.id === r.clientId) || {};
-      const where = ['Drive with ' + (c.contacts || 'their contacts')].concat(c.slack ? ['their Slack channel'] : []).join(' and ');
-      confirmed = await ask('Deliver ' + r.id + '?', r.title + ' goes to ' + clientName(r.clientId) + '.\n\nShares the folder through ' + where + ', and saves an email draft for you to send. Anyone without a Google account gets Google’s own “shared with you” email now.', 'Deliver');
+      confirmed = await askDeliver(r);
       if (!confirmed) { renderAdmin(); return; }
     }
-    busy(true);
+    busy(true); let moved = false;
     try {
       const out = await api('admin.move', { key, status, keys, confirm: confirmed });
       if (out.error) toast(out.error === 'confirm' ? 'Delivery needs a yes first.' : out.error);
       else {
-        state = out;
+        state = out; moved = from !== to;
         if (out.warning) toast(out.warning, 6000);
         if (out.delivery) deliveredToast(out.delivery);
       }
     } catch (e) { toast(e.message); }
-    busy(false); renderAdmin();
+    busy(false); renderAdmin(); if (moved) emailNext(key);
   }
-  async function openCard(r) {
+  async function openCard(r, words) {
     const dlg = $('dlg'); dlg.onclose = null;
     const their = h('input', { type: 'url', value: r.theirLink || '', placeholder: 'https://… (their Drive, OneDrive or SharePoint)' });
     const title = h('input', { value: r.title, maxlength: 140 });
@@ -781,15 +881,15 @@
       try {
         // only save fields that changed: each call to Google takes a few seconds
         const changed = title.value !== r.title || notes.value !== (r.notes || '') || waiting.checked !== !!r.waiting || their.value.trim() !== (r.theirLink || '');
-        let out = changed ? await api('admin.update', { key: r.key, fields: { title: title.value, notes: notes.value, waiting: waiting.checked, theirLink: their.value } }) : { ok: true };
+        let moved = false, out = changed ? await api('admin.update', { key: r.key, fields: { title: title.value, notes: notes.value, waiting: waiting.checked, theirLink: their.value } }) : { ok: true };
         if (!out.error && status.value !== r.status) {
           let ok = true;
-          if (status.value === 'Delivered') { busy(false); ok = await ask('Deliver ' + r.id + '?', r.title + ' goes to ' + clientName(r.clientId) + '.\n\nShares the folder, posts in Slack if set up, and saves an email draft for you to send. Anyone without a Google account gets Google’s own “shared with you” email now.', 'Deliver'); busy(true); }
-          if (ok) out = await api('admin.move', { key: r.key, status: status.value, confirm: status.value === 'Delivered' });
+          if (status.value === 'Delivered') { busy(false); ok = await askDeliver(r); busy(true); }
+          if (ok) { moved = true; out = await api('admin.move', { key: r.key, status: status.value, confirm: status.value === 'Delivered' }); }
           if (out.delivery) deliveredToast(out.delivery);
           if (out.warning) toast(out.warning, 6000);
         }
-        if (out.error) toast(out.error); else { if (out.requests) state = out; dlg.close(); renderAdmin(); }
+        if (out.error) toast(out.error); else { if (out.requests) state = out; dlg.close(); renderAdmin(); if (moved) emailNext(r.key); }
       } catch (err) { toast(err.message); }
       busy(false);
     } },
@@ -802,8 +902,8 @@
       r.status === 'Queue' ? null : h('div', {}, h('span', { class: 'hud', text: 'Picture' }), shotBox(r)),
       h('label', {}, h('span', { class: 'hud', text: 'Their copy' }), their),
       h('div', { class: 'acts' }, h('button', { class: 'btn btn--ghost', value: 'cancel', formnovalidate: true }, 'Close'), h('button', { class: 'btn', value: 'save' }, 'Save'))),
-      msgs, replyBox(r, msgs), logBox(r, msgs));
-    dlg.showModal();
+      msgs, replyBox(r, msgs, words), logBox(r, msgs));
+    if (!dlg.open) dlg.showModal();
     try {
       const out = await api('admin.messages', { key: r.key });
       showAdminThread(msgs, out.messages || []);
@@ -836,16 +936,18 @@
     const box = h('details', { class: 'logbox' }, h('summary', { class: 'hud', text: 'Log a text, call or meeting' }), f);
     return box;
   }
-  /** A reply the client sees when they open the request. Nothing is emailed. */
-  function replyBox(r, msgs) {
-    const t = h('textarea', { placeholder: 'Reply to the client (they see it on this request; nothing is emailed)', maxlength: 5000 });
+  /** A reply the client sees when they open the request. Emailing it as a question goes through the same check as every email. */
+  function replyBox(r, msgs, words) {
+    const t = h('textarea', { placeholder: 'Reply to the client', maxlength: 2000 }); t.value = words || '';
     return h('form', { class: 'add compose', onsubmit: async e => {
       e.preventDefault(); if (!t.value.trim()) return;
       busy(true);
       try { const o = await api('admin.reply', { key: r.key, text: t.value }); if (o.error) toast(o.error); else { t.value = ''; showAdminThread(msgs, o.messages || []); } }
       catch (err) { toast(err.message); }
       busy(false);
-    } }, t, h('div', { class: 'acts' }, h('button', { class: 'btn btn--sm', type: 'submit' }, 'Send reply')));
+    } }, t, h('p', { class: 'note', text: 'A reply only shows on their dashboard. Email it if you need an answer.' }),
+      h('div', { class: 'acts' }, h('button', { class: 'btn btn--ghost btn--sm', type: 'submit' }, 'Reply on dashboard'),
+        h('button', { class: 'btn btn--sm', type: 'button', onclick: () => openEmail(r, 'question', t.value) }, 'Email as a question')));
   }
   function openAdminAdd() {
     const dlg = $('dlg');
@@ -955,5 +1057,5 @@
   }
 
   /* ---------- start ---------- */
-  if (session) load(); else location.replace('../login/' + location.hash);
+  if (session) { goto = readGoto(); load(); } else location.replace('../login/' + location.hash);
 })();

@@ -4,6 +4,8 @@
   const CFG = window.QUEUE_CONFIG || {};
   const KEY = CFG.sessionKey || 'jcgq.session';
   const $ = id => document.getElementById(id);
+  // an emailed link to one request (#r=…) or the account window: kept for half an hour, even if signing in happens in another tab
+  if (/^#(r=[^&\s]{1,120}|account)$/.test(location.hash)) { localStorage.setItem('jcgq.goto', JSON.stringify({ to: location.hash, t: Date.now() })); history.replaceState(null, '', location.pathname); }
   const enter = () => location.replace('../dashboard/');
   const joined = /^#joined(=|$)/.test(location.hash);                                                 // back from paying on Stripe
 
