@@ -367,11 +367,11 @@
       rows.forEach((r, i) => list.append(clientCard(r, st === 'Queue' ? i + 1 : 0, canDrag)));
       saving.forEach(p => list.append(pendingCard(p)));
       lists.push(list);
-      const hint = !canDrag || !rows.length ? '' : st === 'Review' ? 'Drag to Delivered to approve or to Active to request changes.' : rows.length > 1 ? 'Drag to reorder' : '';
+      const hint = !canDrag || !rows.length ? '' : st === 'Review' ? 'Drag to Delivered to approve or back to Queue to request changes.' : rows.length > 1 ? 'Drag to reorder' : '';
       return column(st, rows.length + saving.length, list, hint ? h('p', { class: 'hud hint', text: hint }) : null);
     });
     if (!c.readOnly) sortable(lists, {
-      allow: (item, to) => item.parentElement.dataset.list === 'Review' && to.dataset.list !== 'Queue',
+      allow: item => item.parentElement.dataset.list === 'Review',
       blocked: item => { if (item.parentElement.dataset.list === 'Queue') toast('I move requests to Active when I start them. You can drag to reorder your Queue.', 6000); },
       onEnd: clientDrop,
     });
@@ -409,6 +409,7 @@
       h('p', { class: 'tt', title: r.title, text: r.title }),
       h('p', { class: 'meta hud', title: when(r.created), text: up && up.note || [date].concat(counted(r)).filter(Boolean).join(' · ') }),
       r.waiting ? h('p', { class: 'meta hud wait', text: 'Waiting on you' }) : null,
+      r.changes ? h('p', { class: 'meta hud wait', text: 'Changes requested' }) : null,
       canDrag && !place ? h('span', { class: 'grip', 'aria-hidden': 'true' }) : canDrag ? h('button', { class: 'grip', 'aria-label': 'Move ' + r.id + ' (arrow keys)', onkeydown: keyMove }) : null);
   }
   function keyMove(e) {
@@ -446,7 +447,7 @@
   async function clientDrop(item, from, to) {
     if (from === to) { from.dataset.list === 'Queue' ? saveClientOrder(to) : renderClient(); return; }
     const r = state.requests.find(x => x.key === item.dataset.key), st = to.dataset.list;
-    if (st === 'Active') { renderClient(); openRequest(r.key, true); return; }
+    if (st !== 'Delivered') { renderClient(); openRequest(r.key, true); return; }
     if (!await ask('Approve ' + r.id + '?', r.title + ' is marked delivered.', 'Approve')) { renderClient(); return; }
     busy(true);
     try { const o = await api('review', { key: r.key, decision: 'approve', text: '' }); toast(o.error || 'Delivered. Files ready.'); } catch (e) { toast(e.message); }
@@ -628,7 +629,7 @@
       busy(true);
       try {
         const o = await api('review', { key: r.key, decision, text });
-        if (o.error) toast(o.error); else { showRequest(o); toast(decision === 'approve' ? 'Delivered. Files ready.' : 'Active again with your note.'); }
+        if (o.error) toast(o.error); else { showRequest(o); toast(decision === 'approve' ? 'Delivered. Files ready.' : o.landed === 'Queue' ? 'Your request is first in your Queue.' : 'Your request is back in Active.'); }
       } catch (err) { toast(err.message); }
       busy(false);
     };
@@ -794,6 +795,7 @@
       h('p', { class: 'hud who' + (over ? ' over' : ''), title: r.id + ' · ' + clientName(r.clientId), text: (over ? 'Over limit · ' : '') + r.id + ' · ' + clientName(r.clientId) }),
       h('p', { class: 'tt', text: r.title }),
       h('p', { class: 'meta hud', text: [r.source, ago(r.created)].concat(counted(r), r.waiting ? 'waiting on them' : '').filter(Boolean).join(' · ') }),
+      r.changes ? h('p', { class: 'meta hud wait', text: 'Changes requested' }) : null,
       h('button', { class: 'grip', 'aria-label': 'Drag ' + r.id }),
       r.emailDue ? h('div', { class: 'acts' }, h('button', { class: 'btn btn--sm', type: 'button', onkeydown: e => e.stopPropagation(), onclick: e => { e.stopPropagation(); openEmail(r, r.emailDue); } }, 'Check email')) : null);
   }
