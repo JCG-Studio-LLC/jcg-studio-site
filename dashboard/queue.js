@@ -814,6 +814,7 @@
       h('p', { class: 'tt', text: r.title }),
       h('p', { class: 'meta hud', text: [r.source, ago(r.created)].concat(counted(r), r.waiting ? 'waiting on them' : '').filter(Boolean).join(' · ') }),
       r.changes ? h('p', { class: 'meta hud wait', text: 'Changes requested' }) : null,
+      r.source !== 'Queue' && !r.summary && r.draftSummary ? h('p', { class: 'meta hud wait', text: 'Check summary' }) : null,
       h('button', { class: 'grip', 'aria-label': 'Drag ' + r.id }),
       r.emailDue ? h('div', { class: 'acts' }, h('button', { class: 'btn btn--sm', type: 'button', onkeydown: e => e.stopPropagation(), onclick: e => { e.stopPropagation(); openEmail(r, r.emailDue); } }, 'Check email')) : null);
   }
@@ -929,7 +930,10 @@
   async function openCard(r, words) {
     const dlg = $('dlg'); dlg.onclose = null;
     const their = h('input', { type: 'url', value: r.theirLink || '', placeholder: 'https://… (their Drive, OneDrive or SharePoint)' });
-    const title = h('input', { value: r.title, maxlength: 140 });
+    // Emailed or texted cards: the client sees only this summary. The filing AI's draft waits here until JC saves it (security review 3).
+    const sees = r.source !== 'Queue', draft = sees && !r.summary && !!r.draftSummary;
+    const title = h('input', { value: draft && r.draftTitle ? r.draftTitle : r.title, maxlength: 140 });
+    const summary = h('textarea', { maxlength: 400, placeholder: 'One or two sentences on what they asked for.' }); summary.value = r.summary || (draft ? r.draftSummary : '');
     const waiting = h('input', { type: 'checkbox', checked: r.waiting });
     const notes = h('textarea', { placeholder: 'Private. Clients never see this.' }); notes.value = r.notes || '';
     const status = h('select', {}, STATUSES.map(s => h('option', { value: s, selected: s === r.status, text: s })));
@@ -939,8 +943,9 @@
       e.preventDefault(); busy(true);
       try {
         // only save fields that changed: each call to Google takes a few seconds
-        const changed = title.value !== r.title || notes.value !== (r.notes || '') || waiting.checked !== !!r.waiting || their.value.trim() !== (r.theirLink || '');
-        let moved = false, out = changed ? await api('admin.update', { key: r.key, fields: { title: title.value, notes: notes.value, waiting: waiting.checked, theirLink: their.value } }) : { ok: true };
+        const said = sees && summary.value.trim() && summary.value.trim() !== (r.summary || '');
+        const changed = title.value !== r.title || notes.value !== (r.notes || '') || waiting.checked !== !!r.waiting || their.value.trim() !== (r.theirLink || '') || said;
+        let moved = false, out = changed ? await api('admin.update', { key: r.key, fields: Object.assign({ title: title.value, notes: notes.value, waiting: waiting.checked, theirLink: their.value }, said ? { summary: summary.value } : {}) }) : { ok: true };
         if (!out.error && status.value !== r.status) {
           let ok = true;
           if (status.value === 'Delivered') { busy(false); ok = await askDeliver(r); busy(true); }
@@ -954,6 +959,7 @@
     } },
       h('p', { class: 'hud', text: r.id + ' · ' + clientName(r.clientId) + ' · ' + r.source + (r.from ? ' · ' + r.from : '') }),
       h('label', {}, h('span', { class: 'hud', text: 'Title' }), title),
+      sees ? h('label', {}, h('span', { class: 'hud', text: draft ? 'What the client sees · AI draft, hidden until you save' : 'What the client sees' }), summary) : null,
       h('label', {}, h('span', { class: 'hud', text: 'Status' }), status),
       h('label', { class: 'chk' }, waiting, h('span', { text: 'Waiting on the client' })),
       h('label', {}, h('span', { class: 'hud', text: 'Notes' }), notes),
