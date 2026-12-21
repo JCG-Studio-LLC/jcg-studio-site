@@ -357,6 +357,33 @@
   const STACKED = ['Active', 'Review', 'Queue', 'Delivered'];      // stacked: what's happening now comes first
   wide.addEventListener('change', () => redraw());
   /** One column, the same for JC and for clients. */
+  /** First visit: how it works, in three steps, above the board. "Got it" hides it on this browser; "How it works" brings it back.
+      Words by ChatGPT (operations/request-system/copy/welcome-chatgpt-v1.json). */
+  const WELCOME = {
+    title: 'How your queue works', intro: 'You set the priorities. I’ll take it from there.',
+    steps: c => [
+      ['Send a request', [   // words by ChatGPT: copy/welcome-step1-chatgpt-v1.json
+        h('p', { text: 'Choose whichever works best for you with the tools you already use.' }),
+        h('ul', { class: 'w-ways' }, [h('li', { text: 'Click “New request” at the top.' }),
+          c.ask ? h('li', {}, 'Email ', h('b', { text: c.ask }), ' from an address on your account.') : null,
+          c.text ? h('li', { text: 'Send me a text.' }) : null,
+          c.slack ? h('li', { text: 'Message me in your shared Slack channel.' }) : null]),
+        h('p', { text: 'My AI and I collect every request here so nothing gets lost. I use this page to track the work, but you don’t have to.' })]],
+      ['Set the order', 'Drag requests into priority order. I start at the top, ' + (c.limit > 1 ? 'two' : 'one') + ' at a time.'],
+      ['Review the work', 'Approve the work or ask for changes as often as needed. Once approved, final files go in your folder.'],
+    ],
+    gotIt: 'Got it', reopen: 'How it works',
+    empty: { Queue: 'New requests appear here. Drag to set their order.', Active: 'Requests appear here when I start working on them.',
+             Review: 'Finished work appears here for your review.', Delivered: 'Approved work appears here with your final files.' },
+  };
+  const welcomed = () => { try { return localStorage.getItem('jcgq.welcomed:' + mine.email) === '1'; } catch (e) { return false; } };
+  function setWelcomed(on) { try { if (on) localStorage.setItem('jcgq.welcomed:' + mine.email, '1'); else localStorage.removeItem('jcgq.welcomed:' + mine.email); } catch (e) { /* private window */ } renderClient(); }
+  function welcomeCard(c) {
+    return h('section', { class: 'welcome', 'aria-labelledby': 'w-t' },
+      h('div', { class: 'w-top' }, h('div', {}, h('h2', { class: 'mid', id: 'w-t', text: WELCOME.title }), h('p', { text: WELCOME.intro })),
+        h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { setWelcomed(true); $('client').querySelector('.btn').focus(); } }, WELCOME.gotIt)),
+      h('ol', { class: 'w-steps' }, WELCOME.steps(c).map((x, i) => h('li', {}, h('span', { class: 'hud', text: '0' + (i + 1) + '  ' + x[0] }), typeof x[1] === 'string' ? h('p', { text: x[1] }) : x[1]))));
+  }
   function column(st, count, list, foot) {
     return h('section', { class: 'col ' + CLS[st], 'aria-label': st }, h('header', { class: 'col-h' }, h('span', { class: 'hud st', text: st }), h('span', { class: 'mid n', text: String(count) })), list, foot);
   }
@@ -385,7 +412,7 @@
       rows.forEach((r, i) => list.append(clientCard(r, st === 'Queue' ? i + 1 : 0, canDrag)));
       saving.forEach(p => list.append(pendingCard(p)));
       lists.push(list);
-      const hint = !canDrag || !rows.length ? '' : st === 'Review' ? 'Drag to Delivered to approve or back to Queue to request changes.' : rows.length > 1 ? 'Drag to reorder' : '';
+      const hint = !rows.length && !saving.length ? (c.readOnly ? '' : WELCOME.empty[st]) : !canDrag ? '' : st === 'Review' ? 'Drag to Delivered to approve or back to Queue to request changes.' : rows.length > 1 ? 'Drag to reorder' : '';
       return column(st, rows.length + saving.length, list, hint ? h('p', { class: 'hud hint', text: hint }) : null);
     });
     if (!c.readOnly) sortable(lists, {
@@ -395,8 +422,10 @@
     });
     root.replaceChildren(h('div', { class: 'q' }, head,
       c.readOnly ? h('p', { class: 'ro', text: 'Your membership ended. You can still view your queue and open delivered files.' }) : null,
+      c.readOnly || welcomed() ? null : welcomeCard(c),
       slot, h('div', { class: 'board' }, cols),
-      h('p', { class: 'note ways', text: 'Requests by email or text appear here too.' })));
+      h('p', { class: 'note ways' }, 'All your requests appear here, however you send them.',
+        c.readOnly || !welcomed() ? null : [' ', h('button', { class: 'linkish', type: 'button', onclick: () => { setWelcomed(false); scrollTo({ top: 0, behavior: 'smooth' }); } }, WELCOME.reopen)])));
     if (typing && root.contains(typing)) typing.focus();
     if (heldKey) { const g = root.querySelector('[data-key="' + CSS.escape(heldKey) + '"] .grip'); if (g) g.focus({ preventScroll: true }); }   // arrow keys can go on
     root.querySelectorAll('.card').forEach((r, i) => r.style.setProperty('--i', i));

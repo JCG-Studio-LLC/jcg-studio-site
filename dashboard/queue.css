@@ -272,3 +272,12 @@ dialog.mail[open] { width: min(1080px, 100vw - 24px); display: grid; grid-templa
   dialog.mail[open] { grid-template-columns: minmax(0, 1fr); gap: 18px; } .mailside { display: contents; } .mailbox { order: 1; }
   .mailside .err { order: 2; } .mailacts { order: 3; position: sticky; bottom: -22px; margin-bottom: -22px; padding: 12px 0 22px; background: var(--bg, #eef0f2); border-top: 1px solid var(--line); z-index: 1; }
 }
+
+/* first visit: how it works (queue.js welcomeCard) */
+.welcome { display: grid; gap: 20px; margin-top: 20px; padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); animation: rise .55s var(--ease) both; }
+.welcome .w-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; } .welcome .w-top p { color: var(--dim); margin-top: 6px; }
+.w-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 28px; margin: 0; padding: 0; list-style: none; }
+.w-steps > li { display: grid; align-content: start; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); } .w-steps .hud { white-space: pre; }
+.w-ways { display: grid; gap: 6px; margin: 0; padding-left: 18px; list-style: disc; } .w-ways li::marker { color: var(--dim); } .w-ways b { font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .w-steps { grid-template-columns: 1fr; } .welcome .w-top { flex-direction: column; } }
+.linkish { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
