@@ -1,6 +1,3 @@
-// The Work grid's data (assets/data/works.json, 2026-10-21): projects + highlight pieces → floor concepts for canvas.js.
-// One cluster per piece; the layout is computed in canvas.js (layoutPieces), so a new piece is one JSON entry, no code.
-// status: `live` ships (scripts/build-ship.sh keeps only live), `staged` shows locally with a badge; ?staged=0 hides them.
 
 const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -13,7 +10,7 @@ export async function loadWorks(url) {
   const params = new URLSearchParams(location.search);
   const liveOnly = params.get('staged') === '0';
   const L = { col: 480, gap: 48, grid: 24, caption: 96, margin: 96, bandW: 576, ...w.layout };
-  if (document.documentElement.classList.contains('t-note') && L.captionNote) L.caption = L.captionNote;   // ?type=note: room for a three-line note
+  if (document.documentElement.classList.contains('t-note') && L.captionNote) L.caption = L.captionNote;
   const snap = (n) => Math.round(n / L.grid) * L.grid;
   const projects = new Map(w.projects.map((p) => [p.id, p]));
   const isLive = (x) => (x.status || 'staged') === 'live';
@@ -31,8 +28,8 @@ export async function loadWorks(url) {
       kind: types[0] || 'all',
       types,
       tag: p.title,
-      handle: p.handle || null,   // the project's own account (719: @719studios), shown in place of the tag
-      description: (document.documentElement.classList.contains('t-note') && x.note) || x.line || '',   // ?type=note: the sketchbook caption
+      handle: p.handle || null,
+      description: (document.documentElement.classList.contains('t-note') && x.note) || x.line || '',
       member: p.summary,
       date: p.year,
       workType: (x.types || []).join(' · '),
@@ -45,15 +42,16 @@ export async function loadWorks(url) {
       page: p.page,
       stageEmbed: p.embed ? p.embed + (x.link || '') : '',
       project: p.id,
-      staged: !(isLive(x) && isLive(p)),
+      staged: !(isLive(x) && isLive(p)) && x.stagedChip !== false,
       frames: [],
       embed3d: x.embed3d ? abs(x.embed3d) : '',
-      phoneCover: x.phoneCover ? abs(x.phoneCover) : '',   // a still of the live cover, for phones (mobile pass)
+      phoneCover: x.phoneCover ? abs(x.phoneCover) : '',
       coverKind: x.coverKind || '',
+      coverPlain: !!x.coverPlain,
       coverFact: x.coverFact || '',
       coverEnd: x.coverEnd || '',
       loft: x.loft || '',
-      highlights: (x.highlights || []).map((h) => ({ ...h, src: abs(h.src), poster: abs(h.poster), full: abs(h.full) })),   // full: the original beside the -800 webp (lightbox)
+      highlights: (x.highlights || []).map((h) => ({ ...h, src: abs(h.src), poster: abs(h.poster), full: abs(h.full) })),
       cardLine: x.cardLine || '',
       year: x.year || '',
       palette: x.palette || null,

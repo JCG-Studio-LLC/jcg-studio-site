@@ -1,9 +1,3 @@
-// About page play (2026-10-19). Light, no deps beyond the site's own modules.
-// 1. Portrait starts as a pixel mosaic in ink tones and resolves to the photo on hover, focus or tap.
-// 2. Timeline years tick like an odometer the first time each row scrolls in.
-// 3. "Now" status line: blinking signal dot + live Colorado Springs time.
-// 4. Easter egg: tap the status dot three times.
-// Reduced motion: photo shown plain, years static, dot steady.
 import { reduced, onceInView } from './reduce-motion.js';
 
 function portrait() {
@@ -21,7 +15,6 @@ function portrait() {
     if (c.width !== size) { c.width = c.height = size; }
     const n = Math.max(1, Math.round(level));
     const cells = Math.max(4, Math.round(size / (n * dpr * 1.6)));
-    // sample the image (cover-cropped, like the CSS) into a tiny grid, then scale up with no smoothing
     const t = draw.t || (draw.t = document.createElement('canvas')); t.width = t.height = cells;
     const tc = t.getContext('2d'), iw = img.naturalWidth, ih = img.naturalHeight, m = Math.min(iw, ih);
     tc.filter = level > 1.5 ? 'grayscale(1) contrast(1.15)' : 'none';
@@ -45,7 +38,7 @@ function portrait() {
   }
   wrap.addEventListener('focus', () => { if (wrap.matches(':focus-visible')) to(1); });
   wrap.addEventListener('blur', () => to(14));
-  wrap.addEventListener('click', (e) => { if (!hover || e.detail === 0) to(goal === 1 && !(hover && e.detail === 0) ? 14 : 1); });   // tap toggles; keyboard Enter resolves
+  wrap.addEventListener('click', (e) => { if (!hover || e.detail === 0) to(goal === 1 && !(hover && e.detail === 0) ? 14 : 1); });
 }
 
 function odometer() {

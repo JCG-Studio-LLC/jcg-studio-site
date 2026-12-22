@@ -1,11 +1,8 @@
-// Scanline Reveal — one soft horizontal band sweeps the frame on hover/focus/tap
-// and leaves a mono tag in the corner. Reduced motion: tag appears, no sweep.
 import { reduced } from './reduce-motion.js';
 
 function ensure(el) {
   if (el._scan) return el._scan;
   el.classList.add('scan');
-  // Frames keep their label outside the box, so the band lives in the clipped body.
   const host = el.querySelector('[data-scan-host]') || el;
   const band = document.createElement('span');
   band.className = 'scan-band';

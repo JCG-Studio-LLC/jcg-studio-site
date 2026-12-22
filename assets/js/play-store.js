@@ -1,14 +1,3 @@
-// The play layer's memory (Phase 1, JC, 2026-10-05): the blocks this device has found, its best scores and times, its
-// visits and a couple of settings. All of it lives in this browser's localStorage under one key and is never sent
-// anywhere. If storage is blocked (site data off, a private window that refuses it) everything still works for the page
-// you are on, in memory, and nothing is kept.
-//   find(id)            records a block once and fires `jcg:find` on window (detail: { id, n, label }). When the other
-//                       eight are in, the ninth ('all') is recorded with them.
-//   count(), has(id), list()   what has been found (list() is in the order found)
-//   best(key), record(key, value, { lower })   a best score (higher wins) or time (lower wins) on this device
-//   visit(), visits()   counts a visit once per browser session
-//   pref(key[, value])  a per-device setting (Blueprint on or off)
-//   kept                false when storage is blocked
 export const BLOCKS = [
   { id: 'wall', label: 'Cleared the wall' },
   { id: 'build', label: 'Built the mark' },
@@ -38,7 +27,7 @@ function save() {
   if (!kept) return;
   try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { kept = false; }
 }
-try { addEventListener('storage', (e) => { if (e.key === KEY) mem = load(); }); } catch (e) { /* no window events */ }
+try { addEventListener('storage', (e) => { if (e.key === KEY) mem = load(); }); } catch (e) {   }
 
 export const list = () => mem.found.map(([id]) => id);
 export const has = (id) => mem.found.some(([f]) => f === id);
@@ -56,7 +45,6 @@ export function find(id) {
 }
 
 export const best = (key) => mem.best[key] ?? null;
-/** Keeps value if it beats the best so far. Returns true for a new best. */
 export function record(key, value, { lower = false } = {}) {
   const b = best(key);
   if (b !== null && (lower ? value >= b : value <= b)) return false;

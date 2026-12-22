@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fathom — Brand identity and app design</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/fathom/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fathom — Brand identity and app design">
+<meta property="og:description" content="An open chart of sea temperatures from people on the water. Fathom’s identity, printed pieces and app.">
+<meta property="og:url" content="https://jcg.studio/work/studies/fathom/">
+<meta property="og:image" content="https://jcg.studio/work/studies/fathom/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="An open chart of sea temperatures from people on the water. Fathom’s identity, printed pieces and app.">
+<link rel="stylesheet" href="fathom.css">
+<script defer src="fathom.js"></script>
+<script defer src="dawn-light.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#F1ECDF"/><path d="M0 5L5 0" stroke="#14222D" stroke-width=".5" opacity=".5"/></pattern>
+  <symbol id="mark" viewBox="0 0 100 100">
+   <path d="M2.5 2.5h95v95h-95z" stroke="currentColor" stroke-width="5" fill="none"/>
+   <circle cx="50" cy="50" r="18" fill="#C2257A"/>
+  </symbol>
+  <symbol id="signature" viewBox="0 0 464 100">
+   <use href="#mark" width="100" height="100"/>
+   <text x="117" y="89" font-size="112" font-weight="645" letter-spacing="-6.3" textLength="344" lengthAdjust="spacingAndGlyphs" fill="currentColor">Fathom</text>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H21M13 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+ </defs>
+</svg>
+<main>
+<header class="hero wrap">
+ <div class="mast">
+  <h1><svg viewBox="0 0 464 100" role="img" aria-label="Fathom"><use href="#signature"/></svg></h1>
+  <div><p>An open chart of sea temperatures from people on the water.</p>
+  <ul class="services mono"><li>Brand identity</li><li>App design</li><li>Print</li><li>Launch social</li><li>AI automation</li></ul></div>
+ </div>
+ <div class="chart">
+  <canvas id="sea" tabindex="0" role="button" aria-label="Take a sounding. Tap the sea or use arrow keys and Enter to share a reading."></canvas>
+ </div>
+ <div class="legend mono">
+  <span class="prompt"><i></i><span id="prompt">Take a sounding</span></span>
+  <span aria-live="polite" id="log"></span>
+  <span>Sea temperature &nbsp; °C</span>
+ </div>
+</header>
+
+<section class="idea wrap">
+ <img class="hands" src="img/wild-trap.webp" alt="A crew member hauls a lobster trap. A square decal marks the logger on its frame.">
+ <div class="explain">
+  <div><h2>What stays on the boat</h2>
+  <p>Fishing crews and oyster farmers take readings that never reach the public record. Sharing the coordinates gives away good fishing spots.</p>
+  <p>Fathom puts each reading at the centre of a five-nautical-mile square. Only the crew can choose to share the exact spot.</p></div>
+  <svg viewBox="0 0 390 226" role="img" aria-label="Your spot stays private. Only the temperature at the cell centre appears on the chart.">
+   <g fill="none" stroke="currentColor" stroke-width=".75">
+    <path opacity=".35" d="M0 27H390M0 170H390M20 0V187M163 0V187M227 0V187M370 0V187"/>
+    <path d="M20 27H163V170H20ZM227 27H370V170H227ZM180 99H210L202 91M210 99L202 107"/>
+    <circle cx="60" cy="63" r="12" stroke="var(--pink)"/>
+   </g>
+   <circle cx="60" cy="63" r="4" fill="var(--pink)"/>
+   <g text-anchor="middle"><text x="299" y="109" class="temp" font-size="40" fill="var(--pink)">11.4</text>
+   <g class="readout" font-size="13"><text x="91" y="211">Your spot</text><text x="299" y="211">Cell centre</text></g></g>
+  </svg>
+ </div>
+</section>
+<section class="wrap identity">
+ <h2 class="label">Identity</h2>
+ <div class="lockup"><svg viewBox="0 0 464 100" role="img" aria-label="Fathom logo"><use href="#signature"/></svg></div>
+ <div class="palette mono">
+  <div>Chart<span>#F1ECDF</span></div><div>Ink<span>#14222D</span></div><div>Shoal<span>#B9D7E1</span></div><div>Sound<span>#3D6E86</span></div><div>Magenta<span>#C2257A</span></div>
+ </div>
+ <div class="type">
+  <div><strong>Fathom</strong><span class="mono">Hanken Grotesk</span></div>
+  <div><strong class="temp">11.4</strong><span class="mono">Crimson Pro Italic</span></div>
+  <div><strong class="readout">44°15′N</strong><span class="mono">Red Hat Mono</span></div>
+ </div>
+</section>
+
+<section class="wrap print">
+ <div class="intro"><h2>The chart in print</h2><p>On a nautical chart, a small italic number gives the depth. I use it for sea temperature, from the harbour notice board to the card a crew takes home.</p></div>
+ <div class="pieces" id="pieces"></div>
+</section>
+<section class="wrap product">
+ <div class="intro"><h2>From the hull sensor to the chart</h2><p>The app reads the sensor already on the boat or takes a temperature you type in. Anyone can read the chart. Scientists and forecasters get the same readings through the open API.</p></div>
+ <div class="phones" id="phones"></div>
+ <div class="phone-nav mono"><button aria-label="Previous screen">←</button><span>Log a reading</span><button aria-label="Next screen">→</button></div>
+ <div class="laptop" id="laptop"></div>
+ <p class="caption">The open chart</p>
+</section>
+
+<section class="wrap wild">
+ <h2 class="label">In the wild</h2>
+ <div class="photos">
+  <img src="img/wild-deck.webp" alt="Logging a reading beside the wheelhouse.">
+  <img src="img/wild-trap.webp" alt="A temperature logger inside the lobster trap.">
+  <img src="img/wild-oyster.webp" alt="Taking the temperature between oyster racks.">
+  <img src="img/wild-harbour.webp" alt="Friday’s chart on the quay.">
+  <img src="img/wild-lab.webp" alt="Checking a bucket reading against the chart.">
+  <img src="img/wild-surf.webp" alt="Coming ashore after a dawn surf.">
+ </div>
+</section>
+<section class="wrap social">
+ <h2 class="label">Launch social</h2>
+ <div class="kit" id="kit"></div>
+</section>
+<section class="automation" id="automations">
+ <h2>Reading checks, harbour sheets and credits</h2>
+ <p>I set up Gemini to handle Fathom’s weekly work.</p>
+ <ul class="autos" data-autos>
+<li><button type="button" class="auto" data-path='[[0, &quot;Each new reading: check it against satellite and nearby readings.&quot;], [0, &quot;Compare the cell’s satellite sea-surface temperature.&quot;], [0, &quot;Compare nearby readings.&quot;], [1, &quot;On a mismatch, mark “check” and keep the reading.&quot;], [2, &quot;Post the reading, observer and likely cause to #readings.&quot;]]'><span class="nm">Reading check</span><span class="pr">Gemini flags new readings that disagree with other measurements.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd fathom"><span class="chip"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#14222D" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#C2257A"/></svg></span><small>Fathom</small></span><span class="ln"><i></i></span><span class="nd slack"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><g transform="rotate(0 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g><g transform="rotate(90 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g><g transform="rotate(180 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g><g transform="rotate(270 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g></svg></span><small>Slack</small></span></span><span class="now" aria-hidden="true"><b></b><em>Each new reading: check it against satellite and nearby readings.</em></span><span class="sr-only">Steps: Each new reading: check it against satellite and nearby readings. Compare the cell’s satellite sea-surface temperature. Compare nearby readings. On a mismatch, mark “check” and keep the reading. Post the reading, observer and likely cause to #readings.</span><span class="landed" aria-hidden="true"><span class="lp lp-flag"><b></b><i></i><i></i></span><span class="lt"><i></i>Flagged reading</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;Each Friday: make a sheet for each harbour.&quot;], [0, &quot;Read the week’s shared temperatures.&quot;], [0, &quot;Write three notes on changes and gaps.&quot;], [1, &quot;Set the notes in the harbour template.&quot;], [2, &quot;Email the PDF to each subscribing harbour master.&quot;]]'><span class="nm">Harbour sheet</span><span class="pr">A week of local readings goes onto a printable chart.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd canva"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="cva" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00C4CC"/><stop offset="1" stop-color="#7D2AE8"/></linearGradient></defs><circle cx="22" cy="22" r="19" fill="url(#cva)"/><path fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M28.5 16.5a7.5 7.5 0 1 0 0 11"/></svg></span><small>Canva</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span></span><span class="now" aria-hidden="true"><b></b><em>Each Friday: make a sheet for each harbour.</em></span><span class="sr-only">Steps: Each Friday: make a sheet for each harbour. Read the week’s shared temperatures. Write three notes on changes and gaps. Set the notes in the harbour template. Email the PDF to each subscribing harbour master.</span><span class="landed" aria-hidden="true"><span class="lp lp-sheet"><i></i><i></i><i></i><i></i></span><span class="lt"><i></i>Harbour sheet sent</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;First of each month: prepare each observer’s citation email.&quot;], [1, &quot;Read the citation log.&quot;], [0, &quot;Match forecasts, papers and reports to observers.&quot;], [2, &quot;Write each observer’s email.&quot;], [2, &quot;Schedule it for this morning.&quot;]]'><span class="nm">Monthly credits</span><span class="pr">The citation log becomes an email for each observer.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span><span class="ln"><i></i></span><span class="nd mailchimp"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="10" fill="#FFE01B"/><rect x="10" y="14" width="24" height="16" rx="2.500" fill="none" stroke="#241C15" stroke-width="2.600"/><path d="M11 15.500l11 8 11-8" fill="none" stroke="#241C15" stroke-width="2.600" stroke-linejoin="round"/></svg></span><small>Mailchimp</small></span></span><span class="now" aria-hidden="true"><b></b><em>First of each month: prepare each observer’s citation email.</em></span><span class="sr-only">Steps: First of each month: prepare each observer’s citation email. Read the citation log. Match forecasts, papers and reports to observers. Write each observer’s email. Schedule it for this morning.</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b></b><i></i><i></i></span><span class="lt"><i></i>Citation email scheduled</span></span></button></li>
+</ul>
+</section>
+
+<section class="close">
+ <div class="dawn" data-dawn data-rise="scroll" data-x=".5" aria-hidden="true"></div>
+ <h2>The next reading goes on the same chart.</h2>
+ <a href="../../../#membership">Work with me <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</section>
+</main>
+<footer class="wrap mono"><span>Fathom &nbsp; / &nbsp; Brand</span><span>Photographs are made with AI. App screens and charts show demo data.</span></footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

@@ -1,14 +1,3 @@
-// Pressing things (play layer, JC, 2026-10-05): the keycap press and the bracket fuse. Styles in assets/css/play.css.
-//   keycaps(root)  A pressed button sits one pixel down, like a key, for as long as it is held: by mouse, finger or
-//                  pen, not only while :active (iOS Safari never shows :active without a touch listener).
-//   fuse(el, opts) Hold to confirm. Corner brackets close in from 14 px to 5 px while the button's lamp fills with the
-//                  signal; let go early and they spring back open (a quick tap also says "Hold"). When the fuse burns
-//                  through, the phone taps once (navigator.vibrate, where there is one) and onConfirm runs. A keyboard
-//                  or screen-reader click (Enter, Space) commits at once: those are never accidental, and a hold would
-//                  shut them out. Modified clicks (new tab, new window) pass straight through to the link.
-//                  opts: { ms (default data-fuse or 700), onConfirm, active: () => bool (the fuse only arms while true),
-//                  hint (the word a quick tap shows, default "Hold") }.
-// Reduced motion: the brackets sit closed while you hold and the lamp fills in three steps; nothing springs.
 import { reduced } from './reduce-motion.js';
 import { easeSnap } from './jcg-hud.js';
 
@@ -56,12 +45,12 @@ export function fuse(el, { ms = +el.dataset.fuse || 700, onConfirm = () => {}, a
     el.classList.remove('is-holding');
     el.classList.add('is-fused');
     set(1);
-    try { navigator.vibrate?.(12); } catch (_) { /* no haptics */ }
+    try { navigator.vibrate?.(12); } catch (_) {   }
     onConfirm();
     setTimeout(reset, 900);
   }
   function reset() { done = false; el.classList.remove('is-fused'); spring(); }
-  function spring() {                                     // the brackets fly back open on the HUD overshoot
+  function spring() {
     from = p; p = 0;
     el.classList.remove('is-holding');
     if (reduced() || from === 0) { set(0); el.classList.remove('is-sprung'); return; }
@@ -95,14 +84,14 @@ export function fuse(el, { ms = +el.dataset.fuse || 700, onConfirm = () => {}, a
   el.addEventListener('pointerup', (e) => cancel(e, true));
   el.addEventListener('pointercancel', (e) => cancel(e, false));
   el.addEventListener('pointerleave', (e) => cancel(e, false));
-  el.addEventListener('contextmenu', (e) => { if (hold || done) e.preventDefault(); });   // a long press is not a context menu
+  el.addEventListener('contextmenu', (e) => { if (hold || done) e.preventDefault(); });
   el.addEventListener('click', (e) => {
-    if (modified(e)) return;                              // new tab or window: the link does its own thing
+    if (modified(e)) return;
     const swallow = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (done) { swallow(); return; }                      // the click that follows a hold that burned through
-    if (!active()) return;                                // not armed: the button's own click runs
+    if (done) { swallow(); return; }
+    if (!active()) return;
     swallow();
-    if (e.detail === 0) { done = true; set(1); el.classList.add('is-fused'); onConfirm(); setTimeout(reset, 900); }   // keys and assistive tech
+    if (e.detail === 0) { done = true; set(1); el.classList.add('is-fused'); onConfirm(); setTimeout(reset, 900); }
   }, true);
   window.addEventListener('pageshow', (e) => { if (e.persisted) { done = false; hold = null; el.classList.remove('is-holding', 'is-fused', 'is-sprung'); set(0); } });
   return (el._fuse = { say, cancel: () => cancel({ pointerId: hold?.id, timeStamp: 0 }, false) });

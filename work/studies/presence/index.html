@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presence — A seat at your table</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/presence/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Presence — A seat at your table">
+<meta property="og:description" content="Presence uses the live picture from a phone on the Stand to seat the person you call at your table as a life-size hologram in your glasses.">
+<meta property="og:url" content="https://jcg.studio/work/studies/presence/">
+<meta property="og:image" content="https://jcg.studio/work/studies/presence/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Presence uses the live picture from a phone on the Stand to seat the person you call at your table as a life-size hologram in your glasses.">
+  <meta name="theme-color" content="#F0F2D4">
+  <link rel="stylesheet" href="presence.css">
+  <script defer src="presence.js"></script>
+  <script defer src="dawn-light.js"></script>
+</head>
+<body id="top">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <symbol id="lens" viewBox="0 0 112 68">
+   <path d="M111 2 9 34 111 66" fill="none" stroke="currentColor" stroke-width="4"/>
+   <circle cx="9" cy="34" r="9" fill="var(--dot, #E2B85F)"/>
+  </symbol>
+  <symbol id="signature" viewBox="0 0 464 76">
+   <use href="#lens" x="0" y="4" width="112" height="68"/>
+   <text class="word" x="125" y="66" fill="currentColor" textLength="337" lengthAdjust="spacingAndGlyphs">Presence</text>
+  </symbol>
+  <symbol id="focus" viewBox="0 0 24 24">
+   <path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15" stroke="currentColor" fill="none" stroke-width="1.6"/>
+   <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 32 20">
+   <path d="M1 10H30M21 1 30 10 21 19" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <g id="chair" fill="none" stroke="currentColor">
+   <path d="M115-90H64Q21-90 15-55Q5 0 15 55Q21 90 64 90H115"/>
+   <path d="M26-94Q-3 0 26 94Q27 101 20 103Q13 105 11 98Q-20 0 11-98Q13-105 20-103Q27-101 26-94Z" fill="var(--olive)"/>
+   <path d="M27-66H98M20-44H95M16-22H95M14 0H95M16 22H95M20 44H95M27 66H98"/>
+  </g>
+  <g id="place-setting" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round">
+   <circle r="70"/><circle r="65"/><circle r="49"/><circle r="46" stroke-width=".8"/>
+   <path d="M-61 84H-24Q-14 84-12 88L-10 90H64Q70 94 64 98H-10L-12 100Q-14 104-24 104H-61M-61 90H-31M-61 98H-31M-61 94H-31"/>
+   <path d="M67-87Q70-91 65-94H-56Q-65-94-58-89Q-40-79-8-80H4V-87ZM4-87V-94"/>
+   <path d="M-97-128Q-108-141-114-135Q-120-129-107-118" stroke-width="5"/>
+   <circle cx="-84" cy="-105" r="29"/><circle cx="-84" cy="-105" r="25"/>
+   <path d="M-105-104A21 21 0 0 1-84-126"/>
+  </g>
+  <g id="top-stand">
+   <rect x="-31" y="-65" width="62" height="130" rx="31" fill="var(--olive)" stroke="currentColor" stroke-width="2"/>
+   <rect x="-26" y="-60" width="52" height="120" rx="26" fill="none" stroke="currentColor" stroke-width=".9"/>
+   <rect x="-13" y="-39" width="22" height="78" rx="4" fill="currentColor"/>
+   <rect x="-8" y="-33" width="12" height="66" rx="4" fill="var(--olive)"/>
+   <path d="M-5-28V28M17 0 20-5M17 0 20 5" stroke="currentColor" fill="none"/>
+   <circle cx="10" r="6" fill="currentColor" stroke="var(--olive)" stroke-width="2"/>
+  </g>
+  <g id="stand-front" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+   <rect x="1" y="261" width="258" height="6" rx="3" fill="var(--olive)"/>
+   <rect x="0" y="245" width="260" height="18" rx="6" fill="#72472e"/>
+   <path d="M4 249H256" opacity=".4"/>
+   <g fill="var(--brass)">
+    <rect x="82" y="211" width="8" height="34"/><rect x="170" y="211" width="8" height="34"/>
+    <rect x="61" y="108" width="138" height="107" rx="9"/>
+   </g>
+   <rect x="75" width="110" height="211" rx="14" fill="var(--olive)"/>
+   <rect x="79" y="4" width="102" height="204" rx="11" fill="none" stroke-width=".8"/>
+   <circle cx="130" cy="10" r="2.2" fill="currentColor"/>
+   <path d="M61 204H199V207Q199 215 191 215H69Q61 215 61 207Z" fill="var(--brass)"/>
+  </g>
+ </defs>
+</svg>
+<main>
+<header class="hero">
+ <div class="wrap">
+  <div class="mast">
+   <h1 aria-label="Presence"><svg viewBox="0 0 464 76" role="img" aria-label="Presence"><use href="#signature"/></svg></h1>
+   <p>Mom’s phone films her. In your glasses, she sits across the table as a life-size hologram.</p>
+  </div>
+  <nav class="mono" aria-label="Services">
+   <a href="#product">Product design</a><a href="#identity">Identity &amp; packaging</a><a href="#app">App design</a><a href="#social">Launch social</a><a href="#automations">AI automations</a>
+  </nav>
+ </div>
+ <div class="instrument ink">
+  <div class="wrap apparatus">
+   <div class="plan">
+    <div class="mono key">Set the place</div>
+    <div class="drawing">
+     <svg id="table" viewBox="0 0 900 460" aria-hidden="true">
+      <g stroke-width="1.65" color="var(--moss)">
+       <use href="#chair" transform="translate(8 230)"/>
+       <use href="#chair" transform="translate(892 230) rotate(180)"/>
+       <rect x="86" y="17" width="728" height="426" rx="175" fill="#304331" stroke="var(--celery)"/>
+       <rect x="95" y="26" width="710" height="408" rx="167" fill="none" stroke="currentColor" stroke-width="1"/>
+       <use href="#place-setting" transform="translate(683 230)" color="var(--celery)"/>
+       <g fill="none" stroke="currentColor" transform="translate(220 102) rotate(-14)">
+        <rect x="-48" y="-34" width="101" height="70" rx="2"/>
+        <path d="M-42-34V36M46-34V36M-48-27H53M-48 29H53" stroke-width=".8"/>
+        <circle r="28" fill="#304331" stroke="var(--celery)"/><circle r="23" stroke="var(--celery)"/>
+        <path d="M26-8H36A8 8 0 0 1 36 8H26" stroke="var(--celery)" stroke-width="4"/>
+       </g>
+      </g>
+      <g stroke="var(--celery)" fill="none">
+       <path d="M151 230H549" stroke-dasharray="4 6" stroke-width="1.6"/>
+       <path d="M151 220V240M549 220V240" stroke-width="2"/>
+      </g>
+      <path id="field" fill="var(--brass)" fill-opacity=".105" stroke="var(--brass)" stroke-width="2.3" d="M890 61 375 230 890 399"/>
+      <g id="stand" transform="translate(365 230)" color="var(--brass)">
+       <use href="#top-stand"/>
+       <path d="M-47-8-55 0-47 8M47-8 55 0 47 8" stroke="currentColor" stroke-width="3" fill="none"/>
+      </g>
+     </svg>
+     <input type="range" id="placement" min="0" max="100" value="54" aria-label="Slide the Stand" aria-valuetext="Head and shoulders">
+    </div>
+    <label class="prompt mono" for="placement"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10H38M10 2 2 10 10 18M30 2 38 10 30 18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Slide the Stand</label>
+   </div>
+   <figure class="monitor">
+    <div class="mono key">Mom’s camera view</div>
+    <div class="viewport"><img id="feed" src="img/portrait.webp" fetchpriority="high" alt="Mom in her kitchen, smiling into the phone camera"><i class="corners"></i></div>
+    <figcaption class="mono"><svg aria-hidden="true"><use href="#focus"/></svg><output for="placement">Head and shoulders</output></figcaption>
+   </figure>
+   <figure class="result">
+    <figcaption class="mono key">At your table</figcaption>
+    <div class="seat">
+     <img src="img/hero-pov.webp" width="1280" height="1600" fetchpriority="high" alt="Through your glasses, Mom laughs across the table, the chair just visible through her sweater. Your hands cup a mug beside the Stand.">
+     <span class="mono">Frame Mom’s head and shoulders</span>
+    </div>
+   </figure>
+  </div>
+ </div>
+</header>
+
+<section class="idea">
+ <img src="img/both-ends.webp" width="1600" height="1067" alt="Both ends of one call. A father sees his daughter’s hologram at his table. At hers, she sees his.">
+ <div class="wrap intro">
+  <h2>Which camera sees your face?</h2>
+  <p>Your glasses film what you see. To film your face, I give your phone a place to stand across from you. The app seats each of you at the other’s table.</p>
+ </div>
+</section>
+
+<section id="identity">
+ <div class="intro wrap">
+  <h2>Identity</h2>
+  <p>I draw the camera’s field of view with two lines that start at the lens.</p>
+ </div>
+ <div class="brand ink">
+  <svg viewBox="0 0 464 76" role="img" aria-label="Presence, with a brass lens and an open field of view"><use href="#signature"/></svg>
+ </div>
+ <figure class="palette">
+  <div class="swatches mono">
+   <div class="ink" style="--share:47.37"><span>Olive<br>#263625</span></div>
+   <div style="--share:19.42;background:var(--pear)"><span>Pear<br>#F0F2D4</span></div>
+   <div style="--share:11.78;background:var(--celery)"><span>Celery<br>#BCCA91</span></div>
+   <div style="--share:11.43;background:var(--moss)"><span>Moss<br>#77936E</span></div>
+   <div style="--share:10;background:var(--brass)"><span>Brass<br>#E2B85F</span></div>
+  </div>
+  <figcaption class="wrap mono">Colour share across print and screens</figcaption>
+ </figure>
+ <div class="type wrap">
+  <figure><figcaption class="mono">Archivo / Expanded</figcaption><div>Aa</div></figure>
+  <figure><figcaption class="mono">Departure Mono</figcaption><div>0123</div></figure>
+ </div>
+</section>
+
+<section id="system">
+ <div class="intro wrap">
+  <h2>Two fields of view make a call</h2>
+  <p>On the box, one wedge opens from the lens. On the gift sleeve, two face each other across the fold.</p>
+ </div>
+ <div class="works">
+  <figure class="pack">
+   <div class="carton" data-piece>
+    <div class="lid">
+     <svg viewBox="0 0 464 76" aria-label="Presence" role="img"><use href="#signature"/></svg>
+    </div>
+    <div class="flank">
+     <svg viewBox="0 0 1000 162" role="img" aria-label="The Stand, brass and walnut. Side panel with profile drawing.">
+      <g stroke="currentColor" fill="none" stroke-width="2">
+       <path d="M41 126H159V136H41ZM93 126V99H100V126M58 86Q58 99 70 99H105L121 30 116 29 101 94H72Q64 94 63 86Z"/>
+       <path d="M190 26V136M686 26V136" stroke-width="1"/>
+       <path d="M650 43 537 81 650 119"/>
+       <circle cx="537" cy="81" r="6" fill="currentColor"/>
+      </g>
+      <text x="226" y="80" class="wide" font-size="38" fill="currentColor">The Stand</text>
+      <text x="227" y="111" class="micro" fill="currentColor">BRASS + WALNUT</text>
+      <use href="#signature" x="735" y="63" width="220" height="36"/>
+     </svg>
+    </div>
+   </div>
+   <figcaption class="mono">01 / Box &nbsp;·&nbsp; Front and side</figcaption>
+  </figure>
+  <figure class="wood">
+   <svg viewBox="0 0 640 370" role="img" aria-label="The walnut base seen from above, with the lens mark engraved below the cradle" data-piece>
+    <defs><clipPath id="oval"><rect x="5" y="32" width="630" height="306" rx="153"/></clipPath></defs>
+    <g clip-path="url(#oval)">
+     <rect width="640" height="370" fill="#815034"/>
+     <g id="grain" fill="none"></g>
+     <rect x="12" y="39" width="616" height="292" rx="146" stroke="#492b1c" stroke-width="2" fill="none"/>
+     <rect x="15" y="42" width="610" height="286" rx="143" stroke="#b7794c" fill="none"/>
+     <g fill="var(--brass)" stroke="#5b391f" stroke-width="2">
+      <rect x="165" y="108" width="310" height="102" rx="12"/>
+      <rect x="165" y="106" width="310" height="12" rx="5"/>
+      <rect x="165" y="188" width="310" height="23" rx="9"/>
+     </g>
+     <path d="M175 121H465M175 191H465" stroke="var(--pear)" opacity=".7" stroke-width="2"/>
+     <path d="M175 182H465" stroke="#bc843e" stroke-width="5"/>
+     <path d="M336 254 305 264 336 274" stroke="#c58b59" stroke-width="4" fill="none"/>
+     <path d="M336 252 305 262 336 272" stroke="#341e15" stroke-width="4" fill="none"/>
+    </g>
+   </svg>
+   <figcaption class="mono">02 / Stand base</figcaption>
+  </figure>
+  <figure class="guide">
+   <div class="card" data-piece>
+    <div class="printtop mono"><svg><use href="#signature"/></svg>Setup</div>
+    <strong>Your first call</strong>
+    <svg viewBox="0 0 450 228" role="img" aria-label="Align the camera with the chair across the table">
+     <g stroke="currentColor" color="var(--olive)" stroke-width="2" fill="none">
+      <use href="#chair" transform="translate(438 114) rotate(180) scale(.68)" style="--olive:var(--celery)"/>
+      <rect x="2" y="2" width="385" height="224" rx="96" fill="var(--celery)"/>
+      <use href="#place-setting" transform="translate(310 114) scale(.6)"/>
+      <use href="#top-stand" transform="translate(94 114)" color="var(--pear)"/>
+      <path d="M436 5 104 114 436 223" stroke-width="3"/>
+      <circle cx="104" cy="114" r="8" fill="var(--brass)"/>
+     </g>
+    </svg>
+    <ol>
+     <li>Pair your glasses in Presence.</li>
+     <li>Set the Stand across from you.</li>
+     <li>Rest your phone in it, screen facing you.</li>
+     <li>Slide it until your head and shoulders fit.</li>
+    </ol>
+   </div>
+   <figcaption class="mono">03 / Setup card</figcaption>
+  </figure>
+  <figure class="manual">
+   <div class="book ink" data-piece>
+    <svg viewBox="0 0 500 675" preserveAspectRatio="none" aria-hidden="true">
+     <path d="M500 0 21 337.5 500 675" stroke="var(--brass)" stroke-width="4" fill="none"/>
+     <circle cx="21" cy="337.5" r="12" fill="var(--brass)"/>
+    </svg>
+    <strong>Presence</strong><div>Setting up the<br>Stand and app</div>
+    <span class="mono">User guide</span>
+   </div>
+   <figcaption class="mono">04 / Manual cover</figcaption>
+  </figure>
+  <figure class="retail">
+   <svg data-piece viewBox="0 0 920 740" role="img" aria-label="Retail display with a brass field of view marking where to stand for a test call">
+    <rect x="120" width="680" height="470" fill="var(--olive)"/>
+    <use href="#signature" x="155" y="36" width="215" height="36" color="var(--pear)"/>
+    <text class="wide" x="149" y="182" font-size="82" fill="var(--pear)">Try the Stand</text>
+    <text x="155" y="226" font-size="30" fill="var(--celery)">Slide it to frame your face.</text>
+    <path d="M120 468H800L920 692H0Z" fill="var(--pear)"/>
+    <path d="M20 692 460 498 900 692" fill="var(--celery)" stroke="var(--brass)" stroke-width="5"/>
+    <path d="M0 692H920V740H0Z" fill="var(--olive)"/>
+    <use href="#stand-front" transform="translate(343 258) scale(.9)" color="var(--pear)"/>
+    <use href="#focus" width="60" height="60" x="430" y="315" color="var(--brass)"/>
+    <circle cx="460" cy="498" r="8" fill="var(--brass)"/>
+    <text x="460" y="651" text-anchor="middle" fill="var(--olive)" class="micro">STAND HERE</text>
+   </svg>
+   <figcaption class="mono">05 / Retail display</figcaption>
+  </figure>
+  <figure class="gift">
+   <div class="sleeve" data-piece>
+    <svg viewBox="0 0 800 470" role="img" aria-label="Presence gift sleeve, with space for two names">
+     <rect width="400" height="470" fill="var(--pear)"/>
+     <rect x="400" width="400" height="470" fill="var(--celery)"/>
+     <use href="#signature" x="38" y="34" width="180" height="30"/>
+     <path d="M560 40 59 235 560 430" stroke="var(--olive)" fill="none" stroke-width="4"/>
+     <path d="M240 40 741 235 240 430" stroke="var(--brass)" fill="none" stroke-width="5"/>
+     <circle cx="59" cy="235" r="11" fill="var(--brass)"/><circle cx="741" cy="235" r="11" fill="var(--olive)"/>
+     <path d="M400 0V470" stroke="var(--olive)" opacity=".3"/>
+     <g fill="var(--olive)" font-size="27" font-weight="600">
+      <text x="285" y="241">To</text><text x="470" y="241">From</text>
+      <text x="612" y="431" class="micro">THE STAND</text>
+     </g>
+     <path d="M155 250H347M453 250H645" stroke="var(--olive)"/>
+    </svg>
+   </div>
+   <figcaption class="mono">06 / Gift sleeve</figcaption>
+  </figure>
+  <figure class="bags">
+   <svg viewBox="0 0 1080 740" data-piece role="img" aria-label="Front and back of a canvas tote. The two printed wedges face each other.">
+    <defs>
+     <g id="tote">
+      <path d="M142 239V126C142-10 358-10 358 126V239" stroke="currentColor" stroke-width="38" fill="none"/>
+      <path d="M129 239V126C129-27 371-27 371 126V239M155 239V126C155 8 345 8 345 126V239" stroke="var(--moss)" stroke-dasharray="3 3" fill="none"/>
+      <path d="M0 200H500V706L480 726H20L0 706Z" fill="currentColor"/>
+      <path d="M6 208H494V702L476 720H24L6 702ZM0 251H500M123 200V251L161 200V251L123 200M339 200V251L377 200V251L339 200M0 680 55 726M500 680 445 726" stroke="var(--moss)" stroke-dasharray="3 3" fill="none"/>
+     </g>
+    </defs>
+    <use href="#tote" color="var(--olive)"/>
+    <use href="#tote" x="580" color="var(--olive)"/>
+    <path d="M500 286 62 458 500 630M580 286 1018 458 580 630" stroke="var(--brass)" stroke-width="5" fill="none"/>
+    <circle cx="62" cy="458" r="14" fill="var(--brass)"/><circle cx="1018" cy="458" r="14" fill="var(--brass)"/>
+    <text x="42" y="665" class="wide" font-size="61" fill="var(--pear)">Presence</text>
+    <use href="#signature" x="846" y="633" width="190" height="32" color="var(--pear)"/>
+   </svg>
+   <figcaption class="mono">07 / Tote &nbsp;·&nbsp; Front and back</figcaption>
+  </figure>
+ </div>
+ <img class="unbox" src="img/box.webp" alt="Open olive box with the brass Stand nested in its tray" loading="lazy">
+</section>
+
+<section id="product">
+ <div class="wrap intro">
+  <h2>The Stand</h2>
+  <p>A brushed brass cradle holds your phone at eye height. Walnut gives it weight. Olive felt protects the table. No battery or electronics to replace.</p>
+ </div>
+ <div class="pair product">
+  <img loading="lazy" src="img/stand-still.webp" alt="Phone seated in the low brass cradle on two posts">
+  <img loading="lazy" src="img/stand-detail.webp" alt="Engraved wedge in walnut above a layer of olive felt">
+ </div>
+ <figure class="elevation ink">
+  <svg viewBox="0 0 1080 470" role="img" aria-label="Front and side elevations with the camera's field of view at eye height">
+   <g stroke="var(--moss)" fill="none">
+    <path d="M34 383H1046M34 117H1046" stroke-dasharray="5 6"/>
+    <path d="M389 52V419"/>
+   </g>
+   <use href="#stand-front" transform="translate(72 106) scale(1.04)" color="var(--pear)"/>
+   <g transform="translate(480 0)" stroke="var(--pear)" stroke-width="2">
+    <rect x="0" y="377" width="139" height="6" rx="3" fill="var(--olive)"/>
+    <rect x="-1" y="360" width="141" height="18" rx="6" fill="#72472e"/>
+    <path d="M64 360V328H73V360ZM45 212 54 211 72 317H106Q112 317 112 307H121Q121 328 107 328H64Z" fill="var(--brass)"/>
+    <rect x="54" y="105" width="20" height="215" rx="6" fill="var(--olive)" transform="rotate(-10 54 105)"/>
+   </g>
+   <path d="M1046 9 556 117 1046 269" stroke="var(--brass)" fill="var(--brass)" fill-opacity=".09" stroke-width="2.5"/>
+   <circle cx="556" cy="117" r="7" fill="var(--brass)"/>
+   <g class="micro" fill="var(--celery)">
+    <text x="35" y="443">FRONT</text><text x="446" y="443">SIDE</text><text x="1036" y="105" text-anchor="end">EYE LEVEL</text>
+   </g>
+  </svg>
+ </figure>
+</section>
+<section id="app">
+ <div class="wrap intro">
+  <h2>The app</h2>
+  <p>Slide the Stand until your shoulders fit the guide. Tap Mom’s name to call. Each phone sends a live picture, with no avatar or beauty filter.</p>
+ </div>
+ <div class="screens" role="region" aria-label="App screens" tabindex="0">
+  <figure>
+   <div class="phone" data-piece>
+    <div class="status"><svg><use href="#lens"/></svg><span>Glasses paired</span></div>
+    <strong>Your shot</strong>
+    <div class="finder"><img src="img/portrait.webp" alt="Head and shoulders inside the framing guide" loading="lazy"><i class="corners"></i></div>
+    <div class="ready mono"><svg><use href="#focus"/></svg>In frame</div>
+    <span class="action">Continue</span>
+   </div>
+   <figcaption class="mono">01 / Mom sets her Stand</figcaption>
+  </figure>
+  <figure>
+   <div class="phone invite" data-piece>
+    <div class="status"><svg><use href="#lens"/></svg><span>Glasses paired</span></div>
+    <strong>Family</strong>
+    <div class="contact">
+     <svg viewBox="0 0 300 240" aria-hidden="true"><path d="M307 16 12 120 307 224" stroke="var(--brass)" fill="none" stroke-width="2"/><circle cx="12" cy="120" r="6" fill="var(--brass)"/></svg>
+     <div class="avatar"><img src="img/portrait.webp" alt="" loading="lazy"></div>
+    </div>
+    <strong>Mom</strong><span class="action">Invite</span>
+   </div>
+   <figcaption class="mono">02 / You call home</figcaption>
+  </figure>
+  <figure>
+   <div class="phone after" data-piece>
+    <div class="status"><svg><use href="#lens"/></svg><span>Glasses paired</span></div>
+    <strong>Call ended</strong>
+    <svg viewBox="0 0 270 130" class="disconnect" aria-hidden="true">
+     <use href="#lens" width="143" height="90" y="20"/>
+     <use href="#lens" width="143" height="90" y="20" transform="translate(270 0) scale(-1 1)"/>
+    </svg>
+    <div class="person"><div class="avatar"><img src="img/portrait.webp" alt="" loading="lazy"></div>Mom</div>
+    <span class="action">Call again</span><span class="done">Done</span>
+   </div>
+   <figcaption class="mono">03 / After the call</figcaption>
+  </figure>
+ </div>
+ <figure class="glasses">
+  <div class="room">
+   <img src="img/room.webp" width="1600" height="1067" loading="lazy" alt="Through your glasses, Mom’s hologram sits at the far side of your dining table.">
+   <div class="call-bar mono ink" data-piece>
+    <span>Mom</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>Mute</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 4 22 12V17L16 15V12Q12 10 8 12V15L2 17Z"/></svg>End call</span>
+   </div>
+  </div>
+  <figcaption class="wrap"><span class="mono">Through the glasses</span><p>I let the chair show through Mom’s sweater and keep her face clear.</p></figcaption>
+ </figure>
+</section>
+<section id="wild">
+ <div class="wrap intro"><h2>In the wild</h2></div>
+ <div class="gallery">
+  <img src="img/wild-kitchen.webp" alt="Mom laughs across her kitchen table with her son’s hologram." loading="lazy">
+  <img src="img/wild-table.webp" alt="Breakfast from above, with Mom’s hologram across from her son." loading="lazy">
+  <img src="img/wild-dorm.webp" alt="A student leans over his books toward his mother’s hologram." loading="lazy">
+  <img src="img/wild-pocket.webp" alt="Mom fades into fine lines of light as the phone lifts from the Stand." loading="lazy">
+  <img src="img/wild-shelf.webp" alt="Between calls, the Stand rests on a walnut sideboard." loading="lazy">
+ </div>
+</section>
+
+<section id="social">
+ <div class="intro wrap"><h2>Social kit</h2></div>
+ <div class="social-grid">
+  <figure class="profile">
+   <div class="profile-card" data-piece>
+    <div class="handle"><svg viewBox="0 0 112 68" aria-label="Presence logo" role="img"><use href="#lens"/></svg><b>@presence</b></div>
+    <p>Video calls through display glasses. The person you call sits at your table as a life-size hologram.</p>
+    <div class="posts">
+     <div class="ink"><svg><use href="#signature"/></svg></div>
+     <img src="img/wild-table.webp" loading="lazy" alt="">
+     <img src="img/wild-kitchen.webp" loading="lazy" alt="">
+     <img src="img/wild-dorm.webp" loading="lazy" alt="">
+     <img src="img/stand-detail.webp" loading="lazy" alt="">
+     <div><svg><use href="#lens"/></svg></div>
+    </div>
+   </div>
+   <figcaption class="mono">Instagram / Profile</figcaption>
+  </figure>
+  <figure class="launch">
+   <div class="post" data-piece>
+    <div class="launch-art ink">
+     <svg viewBox="0 0 500 255" aria-hidden="true">
+      <path d="M505 8 31 157 505 306" stroke="var(--brass)" stroke-width="3" fill="none"/>
+      <circle cx="31" cy="157" r="9" fill="var(--brass)"/>
+      <text x="164" y="179" fill="var(--pear)" class="wide" font-size="64">Presence</text>
+     </svg>
+     <img src="img/wild-kitchen.webp" alt="Mom laughs with her son’s hologram" loading="lazy">
+    </div>
+    <p><b>presence</b> Mom sets her phone in the Stand. It films her as she talks. In your glasses, she’s a life-size hologram at your table.</p>
+   </div>
+   <figcaption class="mono">Instagram / Launch post</figcaption>
+  </figure>
+  <figure class="carousel" data-sequence>
+   <div class="slides" aria-label="Launch carousel">
+    <div class="slide ink" data-piece>
+     <svg><use href="#signature"/></svg>
+     <strong>How does Mom get a seat at your table?</strong>
+     <svg viewBox="0 0 400 185"><path d="M400 6 28 116 400 226" fill="none" stroke="var(--brass)" stroke-width="3"/><circle cx="28" cy="116" r="8" fill="var(--brass)"/></svg>
+    </div>
+    <div class="slide" data-piece hidden><strong>You each wear display glasses.</strong><img src="img/wild-kitchen.webp" alt="Mom and her son wearing glasses on a call" loading="lazy"></div>
+    <div class="slide" data-piece hidden><strong>Set your phones in their Stands.</strong><img src="img/stand-still.webp" alt="A phone in the brass cradle" loading="lazy"></div>
+    <div class="slide" data-piece hidden><strong>Her phone films her.</strong><div class="face"><img src="img/portrait.webp" alt="Mom laughing in her kitchen" loading="lazy"></div></div>
+    <div class="slide ink" data-piece hidden><strong>She sits across from you, life-size.</strong><img src="img/hero-pov.webp" alt="Mom’s hologram at your table" loading="lazy"></div>
+   </div>
+   <figcaption class="mono controls">Carousel <button type="button" aria-label="Previous slide"><svg><use href="#arrow"/></svg></button><output>1 / 5</output><button type="button" aria-label="Next slide"><svg><use href="#arrow"/></svg></button></figcaption>
+  </figure>
+  <figure class="story" data-sequence>
+   <div class="slides" aria-label="Launch story">
+    <div class="slide ink" data-piece>
+     <svg><use href="#signature"/></svg>
+     <strong>What does Mom’s phone see?</strong>
+     <div class="face"><img src="img/portrait.webp" alt="Mom smiling into her phone" loading="lazy"></div>
+    </div>
+    <div class="slide" data-piece hidden>
+     <svg><use href="#signature"/></svg>
+     <strong>What do you see in your glasses?</strong>
+     <img src="img/hero-pov.webp" alt="Mom appears across the table as a hologram" loading="lazy">
+     <span>Mom at your table.</span>
+    </div>
+   </div>
+   <figcaption class="mono controls">Story <button type="button" aria-label="Previous frame"><svg><use href="#arrow"/></svg></button><output>1 / 2</output><button type="button" aria-label="Next frame"><svg><use href="#arrow"/></svg></button></figcaption>
+  </figure>
+ </div>
+</section>
+<section class="automation" id="automations">
+ <h2>AI automations</h2>
+ <p>I set up Gemini to run Presence’s weekly work.</p>
+ <ul class="autos" data-autos>
+<li><button type="button" class="auto" data-path='[[0, &quot;When a customer emails a setup photo about a bad shot: “I find one move that fixes the framing and save a draft without sending it.”&quot;], [1, &quot;Open the table photo in Gmail.&quot;], [0, &quot;Check the Stand’s position and the camera’s view.&quot;], [0, &quot;Choose one move — closer, higher or turned.&quot;], [2, &quot;Save the reply as an internal note.&quot;]]'><span class="nm">Framing help</span><span class="pr">A setup photo becomes a draft reply with one move to fix the shot.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span><span class="ln"><i></i></span><span class="nd zendesk"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><g fill="#03363D"><path d="M6 16a9 9 0 0 1 18 0z"/><path d="M26 7h12L26 22z"/><path d="M6 37L18 22v15z"/><path d="M20 37a9 9 0 0 1 18 0z"/></g></svg></span><small>Zendesk</small></span></span><span class="now" aria-hidden="true"><b></b><em>When a customer emails a setup photo about a bad shot: “I find one move that fixes the framing and save a draft without sending it.”</em></span><span class="sr-only">Steps: When a customer emails a setup photo about a bad shot: “I find one move that fixes the framing and save a draft without sending it.” Open the table photo in Gmail. Check the Stand’s position and the camera’s view. Choose one move — closer, higher or turned. Save the reply as an internal note.</span><span class="landed" aria-hidden="true"><span class="lp lp-note"><i></i><i></i><i></i></span><span class="lt"><i></i>Draft support reply</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;Every Monday: “I check each maker’s release notes, update the sheet and draft the matching article.”&quot;], [0, &quot;Read the latest glasses and phone release notes.&quot;], [1, &quot;Check each change against the Compatibility sheet.&quot;], [1, &quot;Update the affected rows.&quot;], [2, &quot;Save “Which glasses work?” as a draft.&quot;]]'><span class="nm">Compatibility check</span><span class="pr">Release notes feed the Compatibility sheet and a help article draft.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span><span class="ln"><i></i></span><span class="nd zendesk"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><g fill="#03363D"><path d="M6 16a9 9 0 0 1 18 0z"/><path d="M26 7h12L26 22z"/><path d="M6 37L18 22v15z"/><path d="M20 37a9 9 0 0 1 18 0z"/></g></svg></span><small>Zendesk</small></span></span><span class="now" aria-hidden="true"><b></b><em>Every Monday: “I check each maker’s release notes, update the sheet and draft the matching article.”</em></span><span class="sr-only">Steps: Every Monday: “I check each maker’s release notes, update the sheet and draft the matching article.” Read the latest glasses and phone release notes. Check each change against the Compatibility sheet. Update the affected rows. Save “Which glasses work?” as a draft.</span><span class="landed" aria-hidden="true"><span class="lp lp-sheet"><i></i><i></i><i></i><i></i></span><span class="lt"><i></i>Updated sheet and draft</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;When a Stand ships: “I write setup instructions for the buyer’s phone and schedule them for delivery day.”&quot;], [1, &quot;Find the phone named at checkout.&quot;], [0, &quot;Write the placement, pairing and invitation steps.&quot;], [2, &quot;Build the first-call email.&quot;], [2, &quot;Schedule it for delivery day.&quot;]]'><span class="nm">First call</span><span class="pr">The phone listed at checkout determines which setup steps go in the email.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd shopify"><span class="chip"><svg viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(0 448) scale(1 -1)"><path fill="#7AB55C" d="M388.32 343.9c0.399414 -2.40039 54.4395 -367.9 54.4395 -367.9l-125.689 -31.2002v432.73c8.00977 -8.01074 29.6201 -28.8301 29.6201 -28.8301s35.2295 -0.799805 37.2295 -0.799805c2.25 -0.103516 4.08887 -1.81055 4.40039 -4zM288.65 377.53 c9.20996 2.7998 13.3604 4.18945 14.8096 4.39941c1.4502 0.209961 2.90625 0.34375 4.40039 0.400391v-438.33l-302.58 52.4805s36.7998 281.819 38 291.819c1.58984 13.2002 2 13.6006 16 18c0.399414 0.400391 19.6094 6.41016 47.2295 14.8105 c2.82031 21.2197 13.21 48.4395 26.8203 70.0596c19.25 30.8301 43.25 48.0303 67.25 48.8301c12.4199 0.370117 22.8203 -3.62988 30.8203 -12.4004c0.399414 -0.799805 1.19922 -1.19922 1.59961 -2c1.11914 0.267578 2.27051 0.40918 3.4707 0.40918 c0.176758 0 0.353516 -0.00292969 0.529297 -0.00878906c18.4199 0 34 -10.8496 44.4404 -30.8604c2.84082 -5.58887 5.28809 -11.5479 7.20996 -17.6094zM233.41 360.31c0.399414 13.21 -1.2002 32.8301 -8.00977 47.2002 c-6.80078 -3.2002 -12.8105 -8.41016 -17.21 -12.8096c-11.21 -12.3701 -20.8203 -31.1807 -25.6201 -50c17.21 5.20996 34.8398 10.8096 50.8398 15.6094zM200.58 423.56c-36.8301 -0.799805 -69.25 -58.8398 -78.0098 -97.2295c13.1699 4 27.5801 8.40039 42 12.8096 c4.7998 24.4502 16.4102 50.0303 31.6201 66.4502c6 6 12.4092 11.21 18.8096 14.4102c-3.99414 2.26367 -8.625 3.57422 -13.54 3.57422c-0.293945 0 -0.587891 -0.00488281 -0.879883 -0.0146484zM154.15 203.39c-0.400391 4.81055 0 23.6104 29.6191 25.6201 c20.4209 1.60059 37.6309 -6.39941 37.6309 -6.39941l15.21 57.5996s-13.2305 6.41016 -39.2305 4.80957c-67.25 -4.40918 -97.6699 -51.2393 -94.4697 -97.6797c3.59961 -55.2402 58.8398 -53.2402 60.8398 -86.8594 c0.410156 -8.01074 -4.80957 -19.6201 -18.8096 -20.4209c-21.6201 -1.59961 -48.4404 18.8203 -48.4404 18.8203l-10.4004 -44s26.8203 -28.8203 75.6504 -25.6201c40.4297 2.41016 68.4502 34.8301 65.6504 82.4707c-4 60.4395 -71.6504 66.0498 -73.25 91.6592z M249.42 365.12c8.80664 2.7998 16.8135 5.2002 24.0205 7.2002c-4.01074 12.4297 -12.8105 32.8301 -31.2305 36.4297c5.61035 -14.4102 7.20996 -31.6299 7.20996 -43.6299z"/></g></svg></span><small>Shopify</small></span><span class="ln"><i></i></span><span class="nd klaviyo"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#232426" d="M7 9h30l-7 8.5L37 26H7z"/><path fill="#232426" d="M7 9h3v27H7z"/></svg></span><small>Klaviyo</small></span></span><span class="now" aria-hidden="true"><b></b><em>When a Stand ships: “I write setup instructions for the buyer’s phone and schedule them for delivery day.”</em></span><span class="sr-only">Steps: When a Stand ships: “I write setup instructions for the buyer’s phone and schedule them for delivery day.” Find the phone named at checkout. Write the placement, pairing and invitation steps. Build the first-call email. Schedule it for delivery day.</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b></b><i></i><i></i></span><span class="lt"><i></i>First-call email scheduled</span></span></button></li>
+</ul>
+</section>
+<section class="closing">
+ <div class="dawn" data-dawn data-x=".5" data-rise="scroll" aria-hidden="true"></div>
+ <h2>The Stand stays on the table for next Sunday.</h2>
+ <a href="/#contact">Work with me <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</section>
+</main>
+<footer class="wrap mono">
+ <span>Photographs of people are made with AI. App screens show demo data.</span>
+ <a href="#top">Back to top ↑</a>
+</footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

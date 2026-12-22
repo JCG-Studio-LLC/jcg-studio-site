@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 
-// The pampas vase keeps its real stoneware maps (diffuse, roughness, normal) from the Blender asset, at 1K.
 export function finishVase(root, renderer, assets, invalidate) {
   const vase = root.getObjectByName('ceramic_vase_02');
   if (!vase?.isMesh) return;

@@ -1,7 +1,3 @@
-// Terra Loft viewer (2026-10-19). Same viewer as Etherea (../3d/index.html): AgX, warm low sun through the windows plus
-// sky, the three lighting presets, cutaway walls that hide when they face the camera, on-demand rendering, optional
-// finishing effects (?post). Shares Etherea's modules from ../3d/ instead of copying them; only Terra-specific parts
-// (window cards, practical lights, plaster/floor tuning) live here and in terra-finishes.js.
 import * as THREE from 'three';
 import { coverSun, coverTurn } from '../3d/cover-sun.js?v=20261022g';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -18,11 +14,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 760px)').matches;
 const cover = params.has('cover');
 if (cover) document.documentElement.classList.add('is-cover');
-const B = (x, y, z) => new THREE.Vector3(x, z, -y);   // Blender (x, y, z) -> three
+const B = (x, y, z) => new THREE.Vector3(x, z, -y);
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: cover, powerPreference: cover ? 'default' : 'high-performance' });
-const coarse = matchMedia('(pointer: coarse)').matches;   // phones and iPads: cap the pixel ratio (a hero cover at 1.5 looks the same and costs ~half the fill of a 2x iPad)
+const coarse = matchMedia('(pointer: coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio, phone || (cover && coarse) ? 1.5 : 1.75));
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -33,8 +29,6 @@ const scene = new THREE.Scene(); scene.background = cover ? null : warmBackdrop(
   room.dispose(); pmrem.dispose();
 }
 
-// Opening view: from the entrance end (-X, like the file's own render camera) and the +Y side, high enough to look over
-// the full-height arch walls onto the curved steps, with the window wall (+X) in view.
 const camera = new THREE.PerspectiveCamera(phone ? 50 : 38, 1, 0.1, 200);
 const HOME = { dir: phone ? B(-12, 11, 17).normalize() : B(-11, 10, 13.5).normalize(), target: new THREE.Vector3(0, 0.6, 0) };
 camera.position.copy(HOME.target).addScaledVector(HOME.dir, 16);
@@ -48,21 +42,18 @@ if (cover) {
   new IntersectionObserver((e) => { coverSeen = e.some((x) => x.isIntersecting); }).observe(canvas);
 }
 
-// light rig (Etherea's): sky + a warm low sun. Terra's sun comes in through the +X window wall, as in the Blender file.
 const hemi = new THREE.HemisphereLight('#f4f1ec', '#6b5f55', 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffd9b3', 2.6);
 sun.position.copy(B(10, -3, 6)); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(phone || cover ? 1024 : 2048, phone || cover ? 1024 : 2048);   // a cover is small: half the shadow detail
+sun.castShadow = true; sun.shadow.mapSize.set(phone || cover ? 1024 : 2048, phone || cover ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
 sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.025;
 const sunSweep = cover && !reduce ? coverSun(sun, camera, controls.target, renderer) : null;
 if (cover) coverTurn(camera, controls, invalidate, { reduce });
 const lamps = new THREE.Group(); scene.add(lamps);
 const glowMats = [];
-window.__v = { hemi, sun, lamps, scene, renderer, camera, controls, get glow() { return glowMats; } };   // debug hook
+window.__v = { hemi, sun, lamps, scene, renderer, camera, controls, get glow() { return glowMats; } };
 
-// finishing effects: opt-in with ?post, as in Etherea (its pipeline still washes out the untoned window cards)
-// loaded only when asked for, so the default page skips N8AO and the extra passes (~150 KB)
 const post = cover || !params.has('post') ? null : (await import('../3d/post.js?v=5')).createPost(renderer, scene, camera, { phone });
 window.__v.post = post;
 let fitted = false;
@@ -75,17 +66,16 @@ controls.addEventListener('start', () => invalidate());
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const fill = document.getElementById('fill'), loadEl = document.getElementById('load');
-const ON_OUTER_WALL = /^(Cube0(01|08|09|10)|Cube0(5[7-9]|6\d)|Curtain00[23]|Plywood\+backing|81221\+Mirror)/;   // the 4 walls, their windows, curtains, vanity
+const ON_OUTER_WALL = /^(Cube0(01|08|09|10)|Cube0(5[7-9]|6\d)|Curtain00[23]|Plywood\+backing|81221\+Mirror)/;
 const walls = []; let rootObj = null, windowMaterial = null, room = null;
 loader.load(MODEL, (gltf) => {
   const root = gltf.scene; scene.add(root); rootObj = root;
   root.updateMatrixWorld(true);
   finishTerra(root, renderer, invalidate);
-  finishFoliage(root, renderer);   // the same Calathea asset as Etherea's: same leaf finish
+  finishFoliage(root, renderer);
   terraPracticals(root, lamps, glowMats);
   terraBacklights(lamps, glowMats);
   root.updateMatrixWorld(true);
-  // the room: the walls' footprint (the slab runs past them)
   room = new THREE.Box3();
   root.traverse((o) => { if (o.isMesh && /^Cube0(0[189]|1\d|2\d)$/.test(o.name)) room.expandByObject(o); });
   if (room.isEmpty()) room.setFromObject(root);
@@ -95,13 +85,10 @@ loader.load(MODEL, (gltf) => {
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
-    [].concat(o.material || []).forEach((m) => { m.dithering = true; m.needsUpdate = true; });   // no banded rings where a lamp fades across the floor (JC 2026-10-22)
+    [].concat(o.material || []).forEach((m) => { m.dithering = true; m.needsUpdate = true; });
     box.setFromObject(o); const sz = box.getSize(new THREE.Vector3());
     if (Math.min(sz.x, sz.y, sz.z) < 0.05 || /curtain/i.test(o.name)) { o.castShadow = false; o.receiveShadow = /curtain/i.test(o.name) ? false : o.receiveShadow; }
     if (/^Concrete Slab/.test(o.name)) { o.castShadow = false; return; }
-    // only the four outer walls and what hangs on them (window frames, the window curtains, the vanity) hide with that
-    // side when it faces the camera; the sets built against them (the seating nooks, the circle, the arches) stay
-    // (JC 2026-10-19: "that seating area is kind of its own set")
     if (!ON_OUTER_WALL.test(o.name) && !ON_OUTER_WALL.test(o.parent?.name || '')) return;
     const c = box.getCenter(new THREE.Vector3()).sub(mid);
     if (Math.abs(c.x) > half.x - 0.45) walls.push({ o, n: new THREE.Vector3(Math.sign(c.x), 0, 0) });
@@ -109,9 +96,8 @@ loader.load(MODEL, (gltf) => {
   });
   HOME.target.copy(mid).setY(0.6); controls.target.copy(HOME.target); fitted = false; resize();
   loadEl.style.opacity = 0; setTimeout(() => loadEl.remove(), 600);
-  // in cover mode inside another page (the 719 hero), say when the model is on screen, so the still in front can fade
   performance.mark('loft-ready');
-  if (cover) setTimeout(() => document.documentElement.classList.add('is-ready'), 400);   // fade the canvas up with the model on it
+  if (cover) setTimeout(() => document.documentElement.classList.add('is-ready'), 400);
   if (cover && window.parent !== window) setTimeout(() => window.parent.postMessage({ type: 'viewer:ready' }, location.origin), 400);
   setMode('golden', true); document.getElementById('overview').disabled = false; invalidate();
   draco.dispose();
@@ -123,7 +109,6 @@ loader.load(MODEL, (gltf) => {
 }, (e) => { if (e.total) fill.style.width = (100 * e.loaded / e.total) + '%'; },
 () => { loadEl.innerHTML = '<span>The loft could not load.</span><span class="err"><button onclick="location.reload()">Try again</button></span>'; });
 
-// Etherea's three presets; sun directions moved to Terra's window wall (+X, Blender)
 const LIGHTING = {
   day: { hemi:.65, sun:2.5, lamp:.45, glow:1.4, env:.48, exp:1.0, color:'#fff1df', sky:'#dbe9ef', ground:'#8a7865', pos:B(9,-4,10), window:'#ffffff', backdrop:['#afc4ce','#e3e4dc','#b7b9ae'] },
   golden: { hemi:.4, sun:3.3, lamp:.7, glow:1.8, env:.3, exp:1.02, color:'#ffb96c', sky:'#ead7c0', ground:'#715140', pos:B(11,-3,4.2), window:'#ffd6ad', backdrop:['#b58978','#ecd0ac','#a98970'] },
@@ -157,7 +142,6 @@ function applyTween(now) {
 }
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
-// overview: glide back to the opening view
 let fly = null;
 document.getElementById('overview').addEventListener('click', () => {
   const to = HOME.target.clone().addScaledVector(HOME.dir, HOME.dist || 16);
@@ -171,7 +155,6 @@ function applyFly(now) {
   if (t >= 1) fly = null;
 }
 
-// ?debug: tap any part of the model to see its name and size (as in Etherea)
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), pickEl = document.getElementById('pick'); let pickBox = null, down = null;
 function pickAt(cx, cy) {
   if (!rootObj) return null;
@@ -196,13 +179,13 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; post?.setSize(w, h);
-  if (cover && h > w) camera.setViewOffset(w, h, 0, -h * 0.06, w, h); else camera.clearViewOffset();   // raised a bit on the tall card (JC 2026-10-22)
+  if (cover && h > w) camera.setViewOffset(w, h, 0, -h * 0.06, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
-  if (!fitted && room) {   // far enough back that the whole loft fits the screen (its footprint's half-diagonal)
+  if (!fitted && room) {
     fitted = true;
     const size = room.getSize(new THREE.Vector3()), r = 0.5 * Math.hypot(size.x, size.z) + (phone ? 0.2 : 1.0);
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect), vfov = THREE.MathUtils.degToRad(camera.fov);
-    const need = r / Math.tan(Math.min(hfov, vfov * 1.25) / 2) * (cover ? (camera.aspect < 1 ? 1.14 : 1.28) : 1);   // cover: about as big in its card as Etherea (a tall grid card: a little bigger)
+    const need = r / Math.tan(Math.min(hfov, vfov * 1.25) / 2) * (cover ? (camera.aspect < 1 ? 1.14 : 1.28) : 1);
     HOME.dist = need; controls.maxDistance = Math.max(controls.maxDistance, need * 1.2);
     camera.position.copy(controls.target).addScaledVector(HOME.dir, need);
   }
@@ -220,7 +203,7 @@ function frame(now) {
     w.o.visible = visible; w.o.castShadow = visible && w.castsShadow;
   });
   lamps.children.forEach((light) => { let visible = true; for (let o = light.userData.fixture; o; o = o.parent) if (!o.visible) { visible = false; break; } light.visible = visible; });
-  if (sunSweep) sunSweep(now);   // covers: the sun turns with the camera (3d/cover-sun.js)
+  if (sunSweep) sunSweep(now);
   if (post) post.render(); else renderer.render(scene, camera);
 }
 renderer.setAnimationLoop((now) => {

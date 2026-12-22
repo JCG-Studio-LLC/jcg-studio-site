@@ -1,6 +1,3 @@
-// The creed in the footer: "The future is gonna be ___". The orange cursor types the slang, holds, deletes, and loops
-// (an approved exception to the no-loop rule; it pauses off-screen and while the tab is hidden, and reduced motion
-// keeps the first combo still). Same words as branding/taglines/future-is.html. Mounts on every [data-creed].
 const WORDS = ['rad, bruh', 'lowkey lit', 'hella dope', 'such a vibe', 'bussin’, fr', 'epic sauce', 'so wild', 'pure magic', 'so fetch', 'mad fresh', 'friggin’ sick'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

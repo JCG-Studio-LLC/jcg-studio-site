@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Work — JCG Studio</title>
+<meta name="description" content="Case studies by JCG Studio.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../assets/mark/jcg-favicon.svg" type="image/svg+xml">
+<script>(function () { var r = document.documentElement, q = location.search, t = null, seen = null; try { t = /[?&]dark\b/.test(q) ? 'dark' : /[?&]light\b/.test(q) ? 'light' : localStorage.getItem('jcg-next-theme'); seen = sessionStorage.getItem('jcg-intro'); } catch (e) {} r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); r.classList.add('js'); if (!seen) r.classList.add('mark-intro'); })();</script>
+
+<style>
+  @font-face { font-family: 'Archivo'; src: url('../../assets/fonts/Archivo-VF.woff2') format('woff2'); font-weight: 400 700; font-stretch: 100% 125%; font-display: swap; }
+  @font-face { font-family: 'Departure Mono'; src: url('../../assets/fonts/DepartureMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  :root { --bg: #eef0f2; --ink: #0b0c0e; --dim: #5d636c; --line: rgba(11, 12, 14, .15); --box: #e0e3e7; --box-2: #d8dce1; --signal: #ff5b35; --pad: clamp(16px, 1.6vw, 26px); --gap: clamp(8px, .8vw, 12px); --r: 4px; --cell: 9.6px; color-scheme: light; }
+  :root[data-theme="dark"] { --bg: #0b0c0e; --ink: #e6e9ed; --dim: #8a919b; --line: rgba(230, 233, 237, .15); --box: #14171b; --box-2: #191d22; color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 'Archivo', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; } h1, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .hud { font: 400 11px/1.3 'Departure Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 var(--pad); padding-top: env(safe-area-inset-top); box-sizing: content-box; background: color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .brand { display: inline-flex; align-items: center; gap: var(--cell); min-height: 44px; margin-right: auto; }
+  .brand-pixel { line-height: 0; } .brand-pixel svg { display: block; height: calc(var(--cell) * 3); width: auto; fill: currentColor; overflow: visible; } .brand-pixel .neck { display: none; }
+  .brand-word svg { display: block; width: calc(var(--cell) * 5.625); height: var(--cell); overflow: visible; }
+  .links { display: flex; align-items: center; gap: clamp(0px, 1.2vw, 18px); font: 500 17px/1 'Archivo', sans-serif; letter-spacing: -.01em; text-transform: lowercase; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--dim); transition: color .2s; } .links a:hover, .links a[aria-current] { color: var(--ink); }
+  main { padding: 0 var(--pad) clamp(56px, 8vw, 120px); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: clamp(22px, 2.6vw, 38px) 0 clamp(12px, 1.2vw, 18px); }
+  .grid { display: grid; grid-template-columns: 1fr; gap: clamp(18px, 2vw, 30px) var(--gap); }
+  @media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .item { display: grid; gap: 10px; }
+  .card { position: relative; display: block; aspect-ratio: 10 / 7; border-radius: var(--r); background: var(--box); } li:nth-child(3n + 2) .card--tbc { background: var(--box-2); } .wip .cap b { color: var(--dim); font-weight: 400; } .item .tag { margin-top: -5px; padding: 0 2px; color: var(--dim); } .tabs { display: none; flex-wrap: wrap; gap: 4px clamp(18px, 2.6vw, 40px); } .tabs-on .tabs { display: flex; } .tabs-on .head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tabs button { all: unset; display: inline-flex; align-items: baseline; gap: 7px; min-height: 44px; padding: 4px 0 6px; cursor: pointer; color: var(--dim); font: 500 clamp(21px, 2.7vw, 34px)/1.15 'Archivo', sans-serif; letter-spacing: -.02em; box-shadow: inset 0 -2px 0 transparent; transition: color .2s, box-shadow .2s; } .tabs button:hover { color: var(--ink); } .tabs button[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); } .tabs button sup { position: relative; top: -.9em; font-size: 11px; letter-spacing: .08em; } .tabs button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; } .grid > li[hidden] { display: none; }
+  .card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); }
+  .cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px; } .cap b { font: 500 17px/1.2 'Archivo', sans-serif; letter-spacing: -.01em; } .cap { min-height: 21px; }
+  .ticks { position: relative; }
+  .ticks::before { --c: var(--ink); --t: 7px; content: ""; position: absolute; inset: -5px; pointer-events: none; background:
+    linear-gradient(var(--c), var(--c)) left top / var(--t) 1px no-repeat, linear-gradient(var(--c), var(--c)) left top / 1px var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--t) 1px no-repeat, linear-gradient(var(--c), var(--c)) right top / 1px var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--t) 1px no-repeat, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--t) 1px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--t) no-repeat; }
+  .card.ticks::before { inset: 9px; --t: 12px; z-index: 2; opacity: 0; transform: scale(1.06, 1.1); transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), opacity .12s linear; }
+  .item:hover .card.ticks::before, .item:focus-visible .card.ticks::before { opacity: 1; transform: none; } .item .card.ticks::before { --c: #f7f4ee; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 22px var(--pad) calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  @media (max-width: 559px) { .links a:not([aria-current]):not(.keep) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .card.ticks::before, .links a { transition: none; } }
+</style>
+<link rel="stylesheet" href="../../assets/css/nav.css?v=2">
+<style>.art { position: relative; height: clamp(230px, 28vw, 440px); overflow: hidden; touch-action: pan-y; cursor: crosshair; } .art canvas { display: block; width: 100%; height: 100%; }</style>
+<style>:root{--pad:clamp(22px,3.35vw,88px)}
+:root:not([data-theme=dark]){--bg:#f4f4f2}
+.sky{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y;contain:strict;background:var(--bg)}
+.sky>canvas,.sky>i,#top .sky>canvas{display:block;grid-area:1/1;position:static;image-rendering:pixelated;pointer-events:none}
+.sky>i{z-index:1}
+#top{display:block;position:relative;isolation:isolate;min-height:clamp(520px,72svh,960px);padding:0;border:0}
+#top .sky{position:absolute;inset:0;mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)}
+#top .hero-in{position:relative;padding:clamp(48px,6.6svh,102px) var(--pad) clamp(170px,22svh,290px);max-width:none;width:100%;pointer-events:none}
+#top .hero-in a{pointer-events:auto}
+#top .hero-in h1{display:block;font-size:clamp(58px,6.6vw,142px);line-height:.99;letter-spacing:-.061em;text-wrap:initial}
+#top .hero-in h1+p{margin-top:24px;font-size:clamp(17px,1.38vw,26px);color:var(--ink);line-height:1.42;max-width:45ch;text-wrap:balance}
+#top .hero-in p span{display:block;color:var(--dim);margin-top:4px;font-size:.88em}
+#top .actions{margin-top:24px}
+#top .hero-in:before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse 58% 71% at 15% 35%,var(--bg) 27%,transparent 86%)}
+#top .hero-in{z-index:2}
+main>section{padding-bottom:clamp(88px,10vw,188px)}
+#work.work-floor{margin-top:-48px;margin-bottom:clamp(70px,8vw,160px);padding-top:48px}
+#work.work-floor:before{mask-image:linear-gradient(transparent,#000 90px)}
+#work .grid{gap:clamp(32px,4vw,82px) clamp(22px,3vw,76px);align-items:center}
+#work .study .card{aspect-ratio:3/2}
+#work .study figcaption{padding-top:14px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+#work .study figcaption small{color:var(--dim);font-size:11px}
+@media(min-width:780px){
+#work .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+#work .study{grid-column:span 5}
+#work .study:nth-child(1),#work .study:nth-child(4){grid-column:span 6}
+#work .study:nth-child(2),#work .study:nth-child(3){grid-column:span 4}
+}
+#how .pipe{gap:clamp(16px,2vw,42px)}
+#how .scene{position:relative;aspect-ratio:4/5;background:var(--bg);isolation:isolate}
+#how .scene .sky{position:absolute;inset:0 0 36%;height:auto}
+#how .scene .ui{position:absolute;inset:auto 0 0;width:100%;height:auto;aspect-ratio:64/38;background:transparent;pointer-events:none}
+#how .scene .ui .win,#how .ui .src,#how .ui .tile{background:var(--box)}
+#how .seq{position:absolute;left:16px;top:14px;color:var(--dim);font-size:11px;pointer-events:none;z-index:2}
+#how .pipe>li>p{font-size:clamp(16px,1.2vw,22px);max-width:39ch;line-height:1.45}
+#how .scene+span.n{display:none}
+#how .pipe h3{margin-top:20px}
+#membership .plan{position:relative;display:flex;flex-direction:column;gap:22px}
+.plan .sky{width:100%;height:clamp(146px,12vw,220px);filter:grayscale(1);transition:filter .35s}
+.plan:is(:hover,:focus-within) .sky{filter:none}
+#membership .plan .btn{margin-top:auto}
+#membership .plan .bot{grid-template-columns:1fr}
+#about .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.78fr);align-items:center;gap:4vw}
+#about .shot{filter:grayscale(1);max-width:none}
+#about .sky{height:auto;aspect-ratio:3/4}
+#about .mid{font-size:clamp(35px,3.6vw,84px);line-height:1.04;letter-spacing:-.05em;text-wrap:balance}
+#about .mid+p{font-size:clamp(17px,1.35vw,28px);line-height:1.48;max-width:43ch;margin-top:24px}
+#contact{isolation:isolate;position:relative;overflow:hidden;padding:clamp(60px,7vw,160px) 0 0;border-top:1px solid var(--line)}
+#contact .end{display:block;text-align:center;position:relative;z-index:1;pointer-events:none;padding:0 var(--pad)}
+#contact .end .big{font-size:clamp(50px,7vw,160px);letter-spacing:-.065em;line-height:1.01;text-wrap:balance}
+#contact .end-go{justify-content:center;margin-top:28px}
+#contact a{pointer-events:auto}
+#contact .sky{height:clamp(380px,56vw,1020px);margin-top:-10vw}
+.mq.pics{cursor:grab;touch-action:pan-y}
+.mq.pics:active{cursor:grabbing}
+.mq.pics:is(:hover,:focus-within) ul.is-run{animation-play-state:paused}
+.mq img{-webkit-user-drag:none}
+@media(max-width:779px){
+:root{--pad:18px}
+#top{min-height:0}
+#top .hero-in{padding:40px var(--pad) clamp(198px,49vw,280px)}
+#top .hero-in h1{font-size:clamp(38px,10.2vw,72px);max-width:13ch}
+#top .hero-in h1+p{font-size:16px;margin-top:18px}
+#top .sky{top:24%}
+#work .grid{grid-template-columns:1fr}
+#how .pipe{gap:48px}
+#about .about{grid-template-columns:1fr .82fr;gap:32px 14px}
+#about .about>div:nth-child(2){grid-row:2;grid-column:1/-1}
+#about .sky{grid-area:1/2}
+#contact .end-go{gap:8px}
+#contact .end-go a{padding:0 11px;font-size:10px}
+#contact .sky{margin-top:-14px}
+}
+@media(hover:none){.plan .sky{filter:none}}
+#contact .end-go a:first-child{order:2}
+#work .head{padding-top:28px}
+#top h1 .keep{white-space:nowrap}
+@media(max-width:779px){
+#top .hero-in h1{font-size:min(10.6vw,69px);letter-spacing:-.055em}
+#top .hero-in{padding-bottom:clamp(204px,49vw,285px)}
+#work .head{padding-top:34px}
+}
+</style>
+</head>
+<body>
+<header class="top nav">
+  <a class="brand" href="../../" aria-label="JCG Studio — home"><span class="brand-mark brand-pixel" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 180" width="450" height="180" aria-hidden="true" focusable="false"><path d="M153 60L195 60L195 120L153 120C143.06 120 135 111.94 135 102L135 78C135 68.06 143.06 60 153 60ZM213 0L237 0C246.94 0 255 8.06 255 18L255 42C255 51.94 246.94 60 237 60L195 60L195 18C195 8.06 203.06 0 213 0ZM195 120L237 120C246.94 120 255 128.06 255 138L255 162C255 171.94 246.94 180 237 180L213 180C203.06 180 195 171.94 195 162L195 120ZM60 60L120 60L120 102C120 111.94 111.94 120 102 120L60 120L60 60ZM288 60L330 60L330 120L288 120C278.06 120 270 111.94 270 102L270 78C270 68.06 278.06 60 288 60ZM78 0L102 0C111.94 0 120 8.06 120 18L120 60L60 60L60 18C60 8.06 68.06 0 78 0ZM348 0L372 0C381.94 0 390 8.06 390 18L390 42C390 51.94 381.94 60 372 60L330 60L330 18C330 8.06 338.06 0 348 0ZM330 120L390 120L390 162C390 171.94 381.94 180 372 180L348 180C338.06 180 330 171.94 330 162L330 120ZM18 120L60 120L60 162C60 171.94 51.94 180 42 180L18 180C8.06 180 0 171.94 0 162L0 138C0 128.06 8.06 120 18 120ZM405 90L435 90C443.28 90 450 96.72 450 105L450 105C450 113.28 443.28 120 435 120L390 120L390 105C390 96.72 396.72 90 405 90Z"/></svg></span><span class="brand-word" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 8" width="67.5" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="butt"><g transform="translate(0 0)" stroke-linejoin="round"><path d="M4.5 2V1.75A1.25 1.25 0 0 0 3.25 0.5H1.75A1.25 1.25 0 0 0 0.5 1.75V2.25A1.25 1.25 0 0 0 1.75 3.5H3.25A1.25 1.25 0 0 1 4.5 4.75V6.25A1.25 1.25 0 0 1 3.25 7.5H1.75A1.25 1.25 0 0 1 0.5 6.25V6"/></g><g transform="translate(8 0)" stroke-linejoin="miter"><path d="M0 .5H5M2.5 .5V8"/></g><g transform="translate(16 0)" stroke-linejoin="round"><path d="M.5 0V6.25A1.25 1.25 0 0 0 1.75 7.5H3.25A1.25 1.25 0 0 0 4.5 6.25V0"/></g><g transform="translate(24 0)" stroke-linejoin="miter"><path d="M.5 .5H3.25A1.25 1.25 0 0 1 4.5 1.75V6.25A1.25 1.25 0 0 1 3.25 7.5H.5Z"/></g><g transform="translate(32 0)" stroke-linejoin="miter"><path d="M0 .5H5M2.5 .5V7.5M0 7.5H5"/></g><g transform="translate(40 0)" stroke-linejoin="round"><path d="M1.75 .5H3.25A1.25 1.25 0 0 1 4.5 1.75V6.25A1.25 1.25 0 0 1 3.25 7.5H1.75A1.25 1.25 0 0 1 0.5 6.25V1.75A1.25 1.25 0 0 1 1.75 0.5Z"/></g></svg></span></a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  <div class="menu" id="menu"><nav class="links" aria-label="Main"><a href="../../">Membership</a><a href="./" aria-current="page">Work</a><a href="../../about/">About</a></nav><button class="sun" type="button" id="sun" aria-label="Switch between light and dark" title="Light / dark"><canvas width="11" height="11" aria-hidden="true"></canvas></button></div>
+  <a class="btn hud ticks" data-flap href="../../#membership"><span class="flap">Subscribe</span></a>
+</header>
+<main>
+  <div class="head"><h1 class="hud">Work</h1></div>
+  <ul class="grid">
+      
+      <li><a class="item" href="../../work/719-studios/deck.html"><span class="card ticks" data-tile="719-studios"><img src="../../assets/img/work/719/deck/cover-719-1000.webp?v=20261204a" srcset="../../assets/img/work/719/deck/cover-719-1000.webp?v=20261204a 1000w, ../../assets/img/work/719/deck/cover-719.webp?v=20261204a 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="The 719 Studios logo over a dancer inside the circle of the Etherea room" fetchpriority="high"></span><span class="cap"><b>719 Studios</b></span><span class="hud tag">Brand · Product · Automation</span></a></li>
+      <li><a class="item" href="../../work/ethos-therapy/"><span class="card ticks" data-tile="ethos-therapy"><img src="../../assets/img/work/ethos/tile-20261221-1000.webp?v=20261221a" srcset="../../assets/img/work/ethos/tile-20261221-1000.webp?v=20261221a 1000w, ../../assets/img/work/ethos/tile-20261221.webp?v=20261221a 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="The Ethos Therapy website on a phone held on a sofa in late golden light" loading="lazy"></span><span class="cap"><b>Ethos Therapy</b></span><span class="hud tag">Brand · Website</span></a></li>
+      <li><a class="item" href="../../work/kolossal/"><span class="card ticks" data-tile="kolossal"><img src="../../assets/img/work/kolossal/tile-20261221-1000.webp?v=20261221a" srcset="../../assets/img/work/kolossal/tile-20261221-1000.webp?v=20261221a 1000w, ../../assets/img/work/kolossal/tile-20261221.webp?v=20261221a 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="The Kolossal website on a laptop on an expedition ship’s bridge, with an Antarctic ice coast through the windows" loading="lazy"></span><span class="cap"><b>Kolossal</b></span><span class="hud tag">Brand · Website</span></a></li>
+      <li><a class="item" href="../../work/events/"><span class="card ticks" data-tile="events"><img src="../../assets/img/work/events/cover-events-1000.webp?v=20261212b" srcset="../../assets/img/work/events/cover-events-1000.webp?v=20261212b 1000w, ../../assets/img/work/events/cover-events.webp?v=20261212b 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="e2k Events x Entertainment. The Pro Bowl 2022 halftime show, with the groups listed under it: NFL, Pixar, National Geographic, San Francisco 49ers, American India Foundation, XQ Institute, Elemental Excelerator, Bioneers" loading="lazy"></span><span class="cap"><b>e2k Events x Entertainment</b></span><span class="hud tag">Events</span></a></li>
+      <li><a class="item" href="../../work/studies/sprig/"><span class="card ticks" data-tile="sprig"><img src="../../work/studies/sprig/tile.webp?v=20261216u" width="800" height="533" alt="Sprig on iPhone Duo" loading="lazy"></span><span class="cap"><b>Sprig</b><span class="hud">Brand</span></span><span class="hud tag what">Plant care app</span></a></li>
+      <li><a class="item" href="../../work/studies/mare/"><span class="card ticks" data-tile="mare"><img src="../../work/studies/mare/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Maré</b><span class="hud">Brand</span></span><span class="hud tag what">Portuguese tinned seafood shop</span></a></li>
+      <li><a class="item" href="../../work/studies/drift/"><span class="card ticks" data-tile="drift"><img src="../../work/studies/drift/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Drift</b><span class="hud">Launch</span></span><span class="hud tag what">Electric car service for airport trips</span></a></li>
+      <li><a class="item" href="../../work/studies/playdate/"><span class="card ticks" data-tile="playdate"><img src="../../work/studies/playdate/tile.webp?v=20261216u" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Playdate</b><span class="hud">Brand</span></span><span class="hud tag what">Kids art supplies brand</span></a></li>
+      <li><a class="item" href="../../work/studies/sunday/"><span class="card ticks" data-tile="sunday"><img src="../../work/studies/sunday/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Sunday</b><span class="hud">Brand</span></span><span class="hud tag what">Illustrated Bible with maps</span></a></li>
+      <li><a class="item" href="../../work/studies/haven/"><span class="card ticks" data-tile="haven"><img src="../../work/studies/haven/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Haven</b><span class="hud">Launch</span></span><span class="hud tag what">Concealed living room cinema</span></a></li>
+      <li><a class="item" href="../../work/studies/solway/"><span class="card ticks" data-tile="solway"><img src="../../assets/img/work/solway/cover-solway-1000.webp?v=20261216a" srcset="../../assets/img/work/solway/cover-solway-1000.webp?v=20261216a 1000w, ../../assets/img/work/solway/cover-solway.webp?v=20261216a 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="The Solway tower at dusk, its glass column lit, over a ring of solar panels and a small desert town" loading="lazy"></span><span class="cap"><b>Solway</b><span class="hud">Launch</span></span><span class="hud tag what">Thermal energy storage company</span></a></li>
+      
+      <li><a class="item" href="../../work/studies/atelier/"><span class="card ticks" data-tile="atelier"><img src="../../work/studies/atelier/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Atelier</b><span class="hud">Brand</span></span><span class="hud tag what">Made-to-measure tailoring</span></a></li>
+      <li><a class="item" href="../../work/studies/in-bloom/"><span class="card ticks" data-tile="in-bloom"><img src="../../work/studies/in-bloom/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>In Bloom</b><span class="hud">Launch</span></span><span class="hud tag what">Flower photography exhibition and catalog</span></a></li>
+      
+      <li><a class="item" href="../../work/studies/formwork/"><span class="card ticks" data-tile="formwork"><img src="../../work/studies/formwork/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Formwork</b><span class="hud">Brand</span></span><span class="hud tag what">Prefab backyard studios</span></a></li>
+      <li><a class="item" href="../../work/studies/night-miles/"><span class="card ticks" data-tile="night-miles"><img src="../../work/studies/night-miles/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Night Miles</b><span class="hud">Launch</span></span><span class="hud tag what">Los Angeles nighttime 10K race</span></a></li>
+      <li><a class="item" href="../../work/studies/casa-alba/"><span class="card ticks" data-tile="casa-alba"><img src="../../work/studies/casa-alba/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Casa Alba</b><span class="hud">Brand</span></span><span class="hud tag what">Small hotel in Oaxaca</span></a></li>
+      <li><a class="item" href="../../work/studies/paleside/"><span class="card ticks" data-tile="paleside"><img src="../../assets/img/work/paleside/cover-paleside-1000.webp?v=20261216c" srcset="../../assets/img/work/paleside/cover-paleside-1000.webp?v=20261216c 1000w, ../../assets/img/work/paleside/cover-paleside.webp?v=20261216c 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="" loading="lazy"></span><span class="cap"><b>Paleside</b><span class="hud">Launch</span></span><span class="hud tag what">Sun care brand</span></a></li>
+      <li><a class="item" href="../../work/poppy/"><span class="card ticks" data-tile="poppy"><img src="../../assets/img/work/poppy/cover-poppy-1000.webp?v=20261204a" srcset="../../assets/img/work/poppy/cover-poppy-1000.webp?v=20261204a 1000w, ../../assets/img/work/poppy/cover-poppy.webp?v=20261204a 1246w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="The Poppy carton beside its amber glass bottle on warm stone" loading="lazy"></span><span class="cap"><b>Poppy</b><span class="hud">Brand · Product · AI</span></span><span class="hud tag what">California poppy fragrance brand</span></a></li>
+      
+      <li><a class="item" href="../../work/studies/baffle/"><span class="card ticks" data-tile="baffle"><img src="../../work/studies/baffle/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Baffle</b><span class="hud">Launch</span></span><span class="hud tag what">Acoustic panels for architects</span></a></li>
+      <li><a class="item" href="../../work/studies/supper/"><span class="card ticks" data-tile="supper"><img src="../../work/studies/supper/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Supper</b><span class="hud">Brand</span></span><span class="hud tag what">Family meal kits</span></a></li>
+      <li><a class="item" href="../../work/studies/presence/"><span class="card ticks" data-tile="presence"><img src="../../work/studies/presence/tile-20261221-1000.webp?v=20261221a" srcset="../../work/studies/presence/tile-20261221-1000.webp?v=20261221a 1000w, ../../work/studies/presence/tile-20261221.webp?v=20261221a 1400w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="" loading="lazy"></span><span class="cap"><b>Presence</b><span class="hud">Product</span></span><span class="hud tag what">Video calls with smart glasses</span></a></li>
+      <li><a class="item" href="../../work/studies/morrow/"><span class="card ticks" data-tile="morrow"><img src="../../work/studies/morrow/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Morrow</b><span class="hud">Product</span></span><span class="hud tag what">Banking for small creative studios</span></a></li>
+      <li><a class="item" href="../../work/kame/"><span class="card ticks" data-tile="kame"><img src="../../assets/img/work/kame/tile-20261221-1000.webp?v=20261221a" srcset="../../assets/img/work/kame/tile-20261221-1000.webp?v=20261221a 1000w, ../../assets/img/work/kame/tile-20261221.webp?v=20261221a 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="The Käme sign on a timber builders’ workshop above a misty green valley" loading="lazy"></span><span class="cap"><b>Käme</b><span class="hud">Brand · Website</span></span><span class="hud tag what">A fund for local builders</span></a></li>
+      <li><a class="item" href="../../work/studies/fathom/"><span class="card ticks" data-tile="fathom"><img src="../../work/studies/fathom/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Fathom</b><span class="hud">Brand</span></span><span class="hud tag what">Ocean data sharing platform</span></a></li>
+      <li><a class="item" href="../../work/studies/onda/"><span class="card ticks" data-tile="onda"><img src="../../work/studies/onda/tile-20261221-1000.webp?v=20261221a" srcset="../../work/studies/onda/tile-20261221-1000.webp?v=20261221a 1000w, ../../work/studies/onda/tile-20261221.webp?v=20261221a 2000w" sizes="(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw" width="1000" height="700" alt="" loading="lazy"></span><span class="cap"><b>Onda</b><span class="hud">Product</span></span><span class="hud tag what">Gold pendant that helps you remember conversations</span></a></li>
+      <li><a class="item" href="../../work/studies/lyceum/"><span class="card ticks" data-tile="lyceum"><img src="../../work/studies/lyceum/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Lyceum</b><span class="hud">Product</span></span><span class="hud tag what">AI tutor for the classics</span></a></li>
+      <li><a class="item" href="../../work/studies/phase/"><span class="card ticks" data-tile="phase"><img src="../../work/studies/phase/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Phase</b><span class="hud">Product</span></span><span class="hud tag what">Audio delay plug-in</span></a></li>
+      <li><a class="item" href="../../work/studies/first-edition/"><span class="card ticks" data-tile="first-edition"><img src="../../work/studies/first-edition/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>First Edition</b><span class="hud">Brand</span></span><span class="hud tag what">Family books from recorded conversations</span></a></li>
+      <li><a class="item" href="../../work/studies/hearth/"><span class="card ticks" data-tile="hearth"><img src="../../work/studies/hearth/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Hearth</b><span class="hud">Brand</span></span><span class="hud tag what">American-made furniture</span></a></li>
+      <li><a class="item" href="../../work/studies/acre/"><span class="card ticks" data-tile="acre"><img src="../../work/studies/acre/tile.webp?v=20261216t" width="800" height="533" alt="" loading="lazy"></span><span class="cap"><b>Acre</b><span class="hud">Product</span></span><span class="hud tag what">Autonomous lawn care robot</span></a></li>
+  </ul>
+</main>
+<div class="art" data-art="comet" aria-hidden="true"></div>
+<footer class="foot"><p class="hud">JCG Studio</p><p class="hud">Colorado Springs<span class="now"><i aria-hidden="true"></i><span data-now></span><span data-wx hidden></span></span></p><p class="hud"><a href="mailto:hello@jcg.studio">hello@jcg.studio</a> · <a href="../../privacy/">Privacy</a></p></footer>
+<script type="module" src="../../work/tiles.js?v=20261221b"></script>
+<script type="module" src="../../assets/js/nav.js?v=2"></script>
+<script type="module" src="../../assets/js/art.js?v=2"></script>
+<style>
+.work-floor{isolation:isolate;position:relative;--pitch:24px;--mx:-500px;--my:-500px;--dots:radial-gradient(circle at center,currentColor 1px,transparent 1.22px)}
+.work-floor:before,.work-floor:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--dots) 0 0/var(--pitch) var(--pitch);color:var(--ink);opacity:.18}
+.work-floor:after{opacity:.56;mask-image:radial-gradient(circle 180px at var(--mx) var(--my),black,transparent)}
+#work.work-floor{margin-inline:calc(-1 * var(--pad));padding:0 var(--pad) clamp(40px,5vw,88px);border-bottom:1px solid var(--line);margin-bottom:clamp(32px,4vw,68px)}
+.work-floor .grid{column-gap:clamp(16px,2.4vw,48px);row-gap:clamp(30px,3.4vw,68px)}
+.work-floor :is(figcaption,.cap,.what,.head h1,.head h2){text-shadow:0 0 3px var(--bg),0 0 4px var(--bg),0 0 7px var(--bg)}
+@media(prefers-reduced-motion:reduce){.work-floor:after{display:none}}
+</style>
+<script>
+(()=>{
+const floor=document.querySelector('#work')||document.querySelector('main');
+floor.classList.add('work-floor');
+floor.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch')return;
+ const rect=floor.getBoundingClientRect();
+ floor.style.setProperty('--mx',e.clientX-rect.left+'px');
+ floor.style.setProperty('--my',e.clientY-rect.top+'px')
+});
+floor.addEventListener('pointerleave',()=>floor.style.setProperty('--mx','-500px'))
+})();
+</script>
+
+<script src="../../assets/js/dither.js?v=be260625"></script><script src="../../assets/js/scenes.js?v=c940e53a"></script><script src="../../assets/js/mount.js?v=991119b6"></script></body>
+</html>

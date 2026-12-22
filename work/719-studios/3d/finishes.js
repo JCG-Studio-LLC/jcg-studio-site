@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { architecturalSurfaces } from './surfaces.js?v=20261017-grout';
 import { finishPaintCans } from './paint-cans.js';
 
-// Small shared procedural maps: no additional texture downloads.
 function surfaceMap(kind, repeat) {
   const size = 128, data = new Uint8Array(size * size * 4);
   let seed = 719;
@@ -47,7 +46,7 @@ export function finishMaterials(root, renderer, assetRoot, invalidate) {
         m.color.setRGB(.31, .29, .26); m.roughness = .72;
         m.bumpMap = grain; m.bumpScale = .018;
       }
-      if (n.includes('78246d9e')) { // Existing pool water material, retained geometry.
+      if (n.includes('78246d9e')) {
         m.color.setRGB(.018, .09, .095); m.roughness = .13; m.metalness = .12;
         m.envMapIntensity = 1.4; m.bumpMap = grain; m.bumpScale = .006;
       }
@@ -58,13 +57,9 @@ export function finishMaterials(root, renderer, assetRoot, invalidate) {
   const applySurface = architecturalSurfaces(renderer);
   root.traverse(o => { if(o.isMesh)applySurface(o); });
   finishPaintCans(root, renderer);
-  // Fill the entire rectangular recess, below the tiled lip (y=.281).
-  // The imported landscape was a rounded island, exposing tile in all four corners.
   const sand=root.getObjectByName('Landscape001');
   if(sand){
     const x0=3.822,x1=4.990,z0=2.616,z1=4.597;
-    // JC 2026-10-17: "the sand pit also looks overly flat". Soft mounds and hollows (up to ~7 cm) from layered value noise,
-    // faint raked ridges, all eased below the tile lip at the edges; a speckled grain map so it reads as sand up close.
     const g=new THREE.PlaneGeometry(x1-x0,z1-z0,120,200);
     g.rotateX(-Math.PI/2);
     const p=g.attributes.position;
@@ -80,7 +75,6 @@ export function finishMaterials(root, renderer, assetRoot, invalidate) {
       p.setY(i,.178+fade*(.014+mounds+raked));
     }
     g.computeVertexNormals();
-    // the pit sits in the set wall's shade, so light alone can't show the mounds: hollows a touch darker, crests lighter
     {const n=g.attributes.normal,col=new Float32Array(p.count*3);let lo=1e9,hi=-1e9;
      for(let i=0;i<p.count;i++){const y=p.getY(i);lo=Math.min(lo,y);hi=Math.max(hi,y);}
      for(let i=0;i<p.count;i++){const h=(p.getY(i)-lo)/(hi-lo||1),k=.78+.34*h-.5*(1-n.getY(i));col[i*3]=col[i*3+1]=col[i*3+2]=k;}
@@ -92,7 +86,7 @@ export function finishMaterials(root, renderer, assetRoot, invalidate) {
     sx.putImageData(img,0,0);
     const speck=new THREE.CanvasTexture(sc);speck.wrapS=speck.wrapT=THREE.RepeatWrapping;speck.repeat.set(5,8);speck.colorSpace=THREE.SRGBColorSpace;
     speck.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    sand.material=sand.material.clone();sand.material.color.set('#b49d70');sand.material.roughness=1;sand.material.vertexColors=true;sand.material.map=speck;   // khaki-tan, from the stage photos
+    sand.material=sand.material.clone();sand.material.color.set('#b49d70');sand.material.roughness=1;sand.material.vertexColors=true;sand.material.map=speck;
     sand.material.bumpMap=speck;sand.material.bumpScale=.003;
     sand.updateMatrixWorld(true);
   }

@@ -1,30 +1,20 @@
-// Studio floor engine — vanilla DOM + one transformed world element.
-// Camera: world→screen is  screen = world * s + (x, y).
-// Full mode (home /): pan (drag / wheel / trackpad), pinch + ctrl-wheel zoom,
-// −/+/Fit, fit-to-frame fly, drawer, Grid|List|Canvas toggle, deep links (#sc-01, #sc-01/tokens),
-// filter wiring, rubber-band edges, inertia, LOD, culling, keyboard.
-// Preview mode (membership #work): bounded window, never captures wheel or one-finger
-// scroll; Explore unlocks drag-pan on desktop, navigates to / on touch.
 import { reduced } from './reduce-motion.js';
 import { renderFrame } from './frames.js';
 import { shimmer, loadImage } from './shimmer.js';
 import { scan } from './scanline.js';
 import { initSplitFlap } from './splitflap.js';
-import { openLightbox, fullOf, reelStep, reelGo, reelIndex, wireReel } from './lightbox.js?v=20261027w';
+import { openLightbox, fullOf, reelStep, reelGo, reelIndex, wireReel } from './lightbox.js?v=20261113a';
 
 const MIN_S = 0.08;
-// what a cover is, for screen readers: a built project says what it was (719: "Photo studios"), not "Studio concept"
 const kindOf = (c) => (c.types ? c.workType : c.product ? 'Product' : c.tag === 'BUILT' ? (c.coverKind || 'Case study') : 'Studio concept');
 const MAX_S = 3;
 const FLY_MS = 450;
-const DIVE_MS = 700;     // opening / closing an item: the morph + camera dive
-const LOD_UP = 0.65;     // captions (and title-card detail) show at/above when zooming in
-const LOD_DOWN = 0.6;    // ...and hide below when zooming out (a narrow band stops flicker)
-const FAR = 0.2;         // hide cluster heads + per-frame labels below
-const HIT = 44;          // on-screen hit floor, px
-const CULL = 160;        // off-screen margin, px
-/* Floor layout grid (world CSS-px). Dot pitch on screen = GRID * cam.s
-   (LOD may multiply the painted pitch when tiny). Cover x/y/w/h snap here. */
+const DIVE_MS = 700;
+const LOD_UP = 0.65;
+const LOD_DOWN = 0.6;
+const FAR = 0.2;
+const HIT = 44;
+const CULL = 160;
 const DEFAULT_GRID = 24;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -36,13 +26,8 @@ const snapTo = (n, g) => Math.round(n / g) * g;
 const modPos = (n, m) => ((n % m) + m) % m;
 const rubber = (x, d) => (1 - 1 / ((x * 0.55) / d + 1)) * d;
 
-/* ── Cover / stage media ───────────────────────────────────────────
-   concepts.json: media: [{ type: 'image'|'video', src, poster? }].
-   Multi-media covers are manual-only: users advance with arrows/dots.
-   A single image/video is rendered as one static/looping cover, not a slideshow. */
 export function resolveMedia(c, cover = false) {
   const m = baseMedia(c);
-  // On phones the live 3D cover is a still of itself (c.phoneCover), not the photo under it.
   if (cover && c.phoneCover && m.length && (isPhoneClass() || saveData())) return [{ type: 'image', src: c.phoneCover }, ...m.slice(1)];
   return m;
 }
@@ -56,11 +41,6 @@ function baseMedia(c) {
   return [];
 }
 
-/* ── Concept art ────────────────────────────────────────────────────
-   Studio Concept artifacts are SVG files in assets/concepts/<id>/, written by
-   scripts/build-concept-art.py. They're inlined rather than used as <img>, so
-   their text sets in the page's own fonts and stays sharp at every zoom. A
-   failed fetch leaves the slot empty, which shows the flat grey behind it. */
 const isArt = (src) => /\.svg(\?|#|$)/i.test(src || '');
 const isStill = (src) => /\.(jpe?g|png|webp|gif)(\?|#|$)/i.test(src || '');
 const hasAsset = (src) => isArt(src) || isStill(src);
@@ -74,12 +54,9 @@ export function hydrateArt(scope) {
   });
 }
 
-// Phone-class screens (mobile pass 2026-10-27): a phone, or a phone turned on its side. They get poster stills instead of
-// autoplaying video and live WebGL covers, and covers sized for their screen.
 export const PHONE_Q = '(max-width: 759px), (pointer: coarse) and (max-height: 500px)';
 export const isPhoneClass = () => window.matchMedia(PHONE_Q).matches;
 const saveData = () => !!navigator.connection?.saveData;
-// assets/concepts/<name>.jpg has <name>-360.webp and <name>-540.webp beside it (the 720 original is the top of the set).
 const COVER_RE = /^(.*assets\/concepts\/[^?#]+)\.(jpe?g|png)(\?[^#]*)?$/i;
 const COVER_SIZES = '(max-width: 759px) 40vw, 720px';
 function coverSet(src) {
@@ -100,11 +77,9 @@ function slideMarkup(m, sizes = COVER_SIZES) {
 
 export function mountCarousel(host, media, { reduced: rm0 = false, sizes } = {}) {
   if (!host || !media.length) return null;
-  const rm = rm0 || isPhoneClass() || saveData();   // posters only on a phone: nothing autoplays
+  const rm = rm0 || isPhoneClass() || saveData();
   const slideHtml = (m) => slideMarkup(m, sizes);
 
-  // A lone asset is deliberately not treated as a carousel. Videos may loop,
-  // but there is no slideshow timer or crossfade state to advance.
   if (media.length === 1) {
     const root = make('div', 'cover-media-single');
     root.innerHTML = slideHtml(media[0]);
@@ -193,8 +168,6 @@ export function mountCarousel(host, media, { reduced: rm0 = false, sizes } = {})
     playActive();
   };
 
-  // Controls sit over a cover link, so keep their interaction from opening the
-  // portfolio item or starting a floor drag.
   controls.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
   controls.addEventListener('click', (e) => {
     e.preventDefault();
@@ -216,22 +189,18 @@ export function mountCarousel(host, media, { reduced: rm0 = false, sizes } = {})
 }
 
 export async function loadConcepts(url) {
-  // aria-busy drives the nav mark's snake loader (nav-mark.js) on slow loads.
   document.documentElement.setAttribute('aria-busy', 'true');
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`concepts.json ${res.status}`);
     const data = await res.json();
-    data.concepts = data.concepts.filter((c) => !c.hidden);   // hidden: kept in the file, off every page
+    data.concepts = data.concepts.filter((c) => !c.hidden);
     return resolvePaths(data, new URL(url, document.baseURI));
   } finally {
     document.documentElement.removeAttribute('aria-busy');
   }
 }
 
-// Media paths in concepts.json are site-relative ("assets/media/…"). Resolve them
-// against the site root (two levels above the JSON) so every page that loads it
-// (/, /membership/) and any deploy subpath reach the same files.
 function resolvePaths(data, jsonUrl) {
   const root = new URL('../../', jsonUrl);
   const fix = (o) => { for (const k of ['src', 'poster']) if (o?.[k]) o[k] = new URL(o[k], root).href; };
@@ -243,11 +212,6 @@ function resolvePaths(data, jsonUrl) {
   return data;
 }
 
-// A live 3D cover (belt-3d.js card mode) under the product HUD (product-3d.js hud()), on the floor and in the Grid.
-// Drag to turn a live 3D cover (JC 2026-10-22). A drag that starts on the cover turns the loft instead of panning the
-// floor (data-floor-ui keeps canvas.js's pan out of it); a sideways drag only, so on a phone an up-down swipe still
-// scrolls the Grid (touch-action: pan-y). The viewer inside (work/719-studios/3d/cover-sun.js, coverTurn) gets how far,
-// as a fraction of the cover's width. A tap or click without a drag still opens the item.
 function turnable(host, frame) {
   host.dataset.floorUi = '';
   let p = null, moved = false;
@@ -263,7 +227,7 @@ function turnable(host, frame) {
     if (!moved) {
       if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - p.y)) { if (Math.abs(e.clientY - p.y) > 10) p = null; return; }
       moved = true; host.classList.add('is-turning');
-      try { host.setPointerCapture(e.pointerId); } catch (_) { /* pointer gone */ }
+      try { host.setPointerCapture(e.pointerId); } catch (_) {   }
     }
     send({ type: 'cover:turn', dx: dx / p.w }); p.x = e.clientX;
   });
@@ -274,13 +238,9 @@ function turnable(host, frame) {
   };
   host.addEventListener('pointerup', end);
   host.addEventListener('pointercancel', end);
-  // after a turn, the click that ends it doesn't open the item
   host.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 }
 
-// The phone-class gate in mountCover3d is read when a cover mounts. If the screen later crosses into phone class (a
-// rotation, a resized window, "Request Desktop Site" toggled), tear the live covers down so no WebGL iframe is left
-// holding touches over a scrolling Grid (Task L).
 function retireLive3d() {
   if (!isPhoneClass() && !saveData()) return;
   document.querySelectorAll('.cover-3d').forEach((h) => h.remove());
@@ -290,10 +250,7 @@ window.addEventListener('resize', retireLive3d, { passive: true });
 window.addEventListener('orientationchange', retireLive3d, { passive: true });
 
 export function mountCover3d(into, c, fallback = null) {
-  // Phone-class screens and Save-Data keep the poster still on the cover (the live scene waits in the item's own page):
-  // each live cover is a WebGL iframe with a ~2 MB model, three of them on one phone is what made the page heavy.
   if (isPhoneClass() || saveData()) return;
-  // Other touch screens (iPad) mount a live cover only once it scrolls into view.
   if (window.matchMedia('(pointer: coarse)').matches && 'IntersectionObserver' in window && !into.dataset.live3d) {
     into.dataset.live3d = '1';
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); mountCover3d(into, c, fallback); } }, { rootMargin: '120px' });
@@ -303,13 +260,17 @@ export function mountCover3d(into, c, fallback = null) {
   const host = document.createElement('div');
   host.className = 'cover-3d';
   into.append(host);
-  if (c.embed3d) {                       // a live scene that is its own page (the Etherea Loft): its viewer, in cover mode, behind the same HUD
+  if (c.embed3d) {
     import('./product-3d.js?v=20261026b').then(({ hud }) => {
       host.classList.add('cover-3d--embed');
-      if (c.palette) { host.classList.add('cover-3d--warm'); for (const k of ['ground', 'mid', 'accent']) host.style.setProperty(`--${k}`, c.palette[k]); }   // the loft's palette (works.json)
-      host.innerHTML = `${hud(c)}<iframe src="${esc(new URL(c.embed3d, document.baseURI).href)}" title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>`;
+      if (c.palette) { host.classList.add('cover-3d--warm'); for (const k of ['ground', 'mid', 'accent']) host.style.setProperty(`--${k}`, c.palette[k]); }
+      host.innerHTML = `${c.coverPlain ? '' : hud(c)}<iframe src="${esc(new URL(c.embed3d, document.baseURI).href)}" title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>`;
       host.querySelector('iframe').addEventListener('load', () => { host.classList.add('belt3d-ready'); fallback?.classList.add('belt3d-hidden'); }, { once: true });
-      turnable(host, host.querySelector('iframe'));
+      if (c.coverPlain) {
+        host.classList.add('cover-3d--plain');
+        const fr = host.querySelector('iframe'), el = into.closest('a') || into, say = (on) => fr.contentWindow?.postMessage({ type: 'cover:hover', on }, location.origin);
+        el.addEventListener('pointerenter', () => say(true)); el.addEventListener('pointerleave', () => say(false));
+      } else turnable(host, host.querySelector('iframe'));
     }).catch(() => host.remove());
     return;
   }
@@ -324,7 +285,6 @@ export function createFloor(root, data, opts = {}) {
   const preview = o.mode === 'preview';
   let W = data.world.w;
   let H = data.world.h;
-  // The Work grid (works.json via works.js, 2026-10-21): one cluster per piece, laid out by layoutPieces() below.
   const AUTO = !!data.auto;
   let pieceFilter = 'all';
   const cam = { x: 0, y: 0, s: 1 };
@@ -332,8 +292,6 @@ export function createFloor(root, data, opts = {}) {
   let vw = root.clientWidth || 1;
   let vh = root.clientHeight || 1;
   let rootRect = root.getBoundingClientRect();
-  // The floor moves by its camera, never by scrolling. A deep link (#719-studios) made the browser scroll this fixed box to
-  // the item's element and shift everything, the open panel included, under the top edge (2026-10-19).
   root.addEventListener('scroll', () => { if (root.scrollTop || root.scrollLeft) root.scrollTo(0, 0); });
   if (root.scrollTop || root.scrollLeft) root.scrollTo(0, 0);
   const listeners = new Set();
@@ -347,9 +305,8 @@ export function createFloor(root, data, opts = {}) {
   let view = 'canvas';
   let unlocked = !preview;
   let lastInput = 'pointer';
-  let coverPointer = '';                       // the input that last pressed a cover: a first touch locks on, the second opens
+  let coverPointer = '';
 
-  /* ── Build the world ─────────────────────────────────────────── */
   root.classList.add('floor', preview ? 'floor--preview' : 'floor--full');
   if (AUTO) root.classList.add('floor--pieces');
   const grid = make('div', 'floor-grid');
@@ -359,20 +316,14 @@ export function createFloor(root, data, opts = {}) {
   world.style.height = `${H}px`;
   if (preview) world.setAttribute('aria-hidden', 'true');
 
-  // Layout: each concept is one big cover tile (always visible), laid out as an
-  // equal-width masonry by scripts/layout-masonry.py: art + a caption strip
-  // (layout.caption) shown from ~60–65% zoom up. Click/tap/Enter opens the
-  // full-screen item. Every coordinate snaps to the floor grid (layout.grid).
-  // `expand: "left"` concepts open toward the floor centre.
   const { cover: CV, cell: CELL, gutter: G0, cols: COLS, head: HEAD } = data.layout;
   const GRID = data.layout.grid || G0 || DEFAULT_GRID;
-  const G = GRID; // gutters share the same unit so edges meet grid lines
+  const G = GRID;
   const PAD = G / 2;
   root.style.setProperty('--floor-grid', `${GRID}px`);
   root.style.setProperty('--floor-grid-n', String(GRID));
   const CAPTION = data.layout.caption || 0;
   root.style.setProperty('--caption-h', `${CAPTION}px`);
-  // Per-concept cover footprint (art + caption); snapped so JSON drift can't subpixel.
   const coverOf = (c) => ({
     w: snapTo(c.coverW || CV.w, GRID),
     h: snapTo(c.coverH || CV.h, GRID) + CAPTION,
@@ -385,8 +336,6 @@ export function createFloor(root, data, opts = {}) {
     const kids = c.frames;
     const { w: cw, h: ch } = coverOf(c);
     const motif = motifOf(c);
-    // Title-card band: one card matching this cover's footprint (not a 3x2 kid grid).
-    // Narrow covers (poster, doc) get a 480 floor so the card stays readable.
     const bandW = Math.max(cw, 480);
     const bandH = ch;
     const band = { x: dir > 0 ? cw : -bandW, y: HEAD, w: bandW, h: bandH };
@@ -400,10 +349,8 @@ export function createFloor(root, data, opts = {}) {
     sec.setAttribute('aria-labelledby', nameId);
     const cx = snapCoord(c.x);
     const cy = snapCoord(c.y);
-    // Keep runtime geometry on the snapped origin (JSON may already be clean).
     c.x = cx; c.y = cy;
     Object.assign(sec.style, { left: `${cx}px`, top: `${cy}px`, width: `${cw}px`, height: `${HEAD + ch}px` });
-    // Rest state is quiet — titles live on the click title card (sr-only name for a11y).
     sec.innerHTML = `<h2 class="cluster-name sr-only" id="${nameId}">${esc(c.concept)}</h2>`;
 
     const artifacts = kids.filter((f) => f.kind !== 'plan');
@@ -444,8 +391,6 @@ export function createFloor(root, data, opts = {}) {
         fe.setAttribute('aria-label', `${f.label}: Membership plans`);
       } else {
         fe.draggable = false;
-        // Covers: no STUDIO CONCEPT scan chip over media (carousel chrome stays).
-        // Kid frames keep the scan tag if they ever reappear on the floor.
         if (f.kind !== 'cover') fe.dataset.scan = c.tag;
       }
       if (preview) fe.tabIndex = -1;
@@ -469,32 +414,23 @@ export function createFloor(root, data, opts = {}) {
     };
 
     const cov = tile({ id: 'cover', label: c.label, kind: 'cover', poster: c.poster, src: c.src }, c.id, 0, HEAD, cw, ch, `frame--motif-${motif}`);
-    // Caption under the art (reference grid style); CSS hides it when zoomed out past LOD_DOWN.
     cov.el.insertAdjacentHTML('beforeend', `
       <div class="frame-caption" aria-hidden="true">
         <p class="frame-caption-text"><b>${esc(c.concept)}.</b> ${esc(c.description || c.blurb || '')}</p>
         <p class="frame-caption-meta hud">${AUTO ? `${c.handle ? `<a class="frame-caption-handle" href="${esc(c.handle.url)}" target="_blank" rel="noopener" data-world-link data-floor-ui>${esc(c.handle.text)}</a>` : `<span>${esc(c.tag)}</span>`}${c.staged ? '<span class="chip chip--staged">Staged</span>' : ''}` : `<span class="chip chip--tag">${esc(c.tag)}</span><span>${esc(data.kinds[c.kind])}</span>`}<span class="frame-caption-open" data-flap><span class="flap">Open</span><span class="arr">→</span></span></p>
       </div>`);
-    // Target acquired (play layer): while the cover is locked on, mono tags show real facts from concepts.json.
-    // (2026-10-08: the lock-on chips removed; JC: "please remove the chips that appear when I hover on a portfolio item")
     if (AUTO && c.staged) sec.dataset.staged = '';
     cov.el.href = c.openPage && c.page ? new URL(c.page, document.baseURI).href : `${o.work}#${c.id}`;
     cov.el.setAttribute('aria-label', `${c.concept}: ${kindOf(c)}`);
     cov.el.setAttribute('aria-expanded', 'false');
     cl.cover = cov;
     sec.append(cov.el, bandEl);
-    // A live 3D model on the cover (concepts.json `model3d`; 2026-10-12, the JCG Belt in the drone's cover language:
-    // asleep at rest, awake on hover). The poster stays underneath until the model has loaded.
     if (c.model3d || c.embed3d) mountCover3d(cov.body, c, cov.body.querySelector('.frame-poster'));
-    // A photo cover in the same HUD as the live ones (concepts.json `coverHud`: Terra and Solaris beside Etherea, JC 2026-10-19).
     else if (c.coverHud) import('./product-3d.js?v=20261026b').then(({ hud }) => {
       const h = make('div', 'cover-3d cover-3d--photo belt3d-ready'); h.innerHTML = hud(c); cov.body.append(h);
     }).catch(() => {});
-    // Cover media: manual carousel or one static/looping asset inside the cover frame.
     const coverMedia = resolveMedia(c, true);
     if (coverMedia.length) {
-      // Dedicated slot on frame-body so living tiles stay visible in lod-poster
-      // without wiping .frame-poster / .frame-full.
       cov.el.classList.add('has-media');
       const slot = document.createElement('div');
       slot.className = 'cover-media-slot';
@@ -518,7 +454,6 @@ export function createFloor(root, data, opts = {}) {
     });
 
     wireReel(bandEl);
-    // The whole title card opens the item (its Open button included).
     bandEl.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -528,7 +463,7 @@ export function createFloor(root, data, opts = {}) {
         return;
       }
       if (c.openPage && c.page && preview) { window.location.href = new URL(c.page, document.baseURI).href; return; }
-      openStage(c.id);   // its own page: openStage dives into the cover first
+      openStage(c.id);
     });
 
     world.append(sec);
@@ -536,10 +471,6 @@ export function createFloor(root, data, opts = {}) {
 
   root.append(grid, world);
 
-  /* ── The Work grid: computed masonry (2026-10-21) ─────────────────
-     Equal columns of layout.col, snapped to the floor grid; the count follows the number of pieces, so hundreds of
-     pieces need no coordinates. Each piece's title card opens toward the floor centre. Filtering re-runs it with
-     only the matches; the clusters glide to their new places (CSS on .is-relayout). */
   function pieceCard(c) {
     const p = data.projects[c.project] || {};
     const sibs = (p.pieces || []).map((id) => data.concepts.find((x) => x.id === id)).filter(Boolean);
@@ -573,7 +504,6 @@ export function createFloor(root, data, opts = {}) {
         </article>
       </div>`;
   }
-  // A piece's media, the same list the card's reel shows: the lightbox opens on the slide that was tapped.
   function lightboxItems(c) {
     return (c.highlights || []).map((h) => {
       const vid = /\.(mp4|webm)(\?|$)/i.test(h.src);
@@ -589,14 +519,14 @@ export function createFloor(root, data, opts = {}) {
       if (!c) return;
       openLightbox({
         items: lightboxItems(c), index: Number(lb.dataset.lb) || 0, title: c.concept, opener: lb, phone: isPhoneClass() || saveData(),
-        onClose: (i) => { if (track && document.contains(track) && reelIndex(track) !== i) reelGo(track, i, false); },   // the card lands on the slide you were viewing
+        onClose: (i) => { if (track && document.contains(track) && reelIndex(track) !== i) reelGo(track, i, false); },
       });
       return;
     }
     const t = e.target.closest('[data-piece]');
     if (t) { if (t.dataset.piece !== id) go(`#${t.dataset.piece}`); return; }
     const b = e.target.closest('[data-open-stage]');
-    if (b) { stageJump = b.dataset.jump || ''; openStage(id); }   // Explore in 3D / Read the case study: the page opens at that place
+    if (b) { stageJump = b.dataset.jump || ''; openStage(id); }
   }
   let stageJump = '';
   const pieceOn = (c) => pieceFilter === 'all' || c.types.includes(pieceFilter);
@@ -604,7 +534,7 @@ export function createFloor(root, data, opts = {}) {
     const L = data.layout;
     const on = data.concepts.filter(pieceOn);
     const n = Math.max(1, on.length);
-    const cols = isSheet() ? Math.min(2, n) : L.across ? Math.min(n, L.across) : clamp(Math.round(Math.sqrt(n * 1.6)), 1, 12);   // a phone reads two columns
+    const cols = isSheet() ? Math.min(2, n) : L.across ? Math.min(n, L.across) : clamp(Math.round(Math.sqrt(n * 1.6)), 1, 12);
     layoutPieces.phone = isSheet();
     const M = snapCoord(L.margin || 96), GAP = snapCoord(L.gap || 48);
     const heights = Array(cols).fill(M);
@@ -618,7 +548,7 @@ export function createFloor(root, data, opts = {}) {
       c.x = snapCoord(M + k * (cl.cw + GAP));
       c.y = snapCoord(heights[k]);
       heights[k] += cl.ch + GAP;
-      cl.dir = 1;   // every card opens to the right of its poster (JC 2026-10-22), so its media reel never meets the poster
+      cl.dir = 1;
       cl.el.dataset.dir = cl.dir > 0 ? 'right' : 'left';
       cl.el.style.left = `${c.x}px`;
       cl.el.style.top = `${c.y}px`;
@@ -636,16 +566,13 @@ export function createFloor(root, data, opts = {}) {
     }
     schedule();
   }
-  // Desktop: the card opens beside the cover, toward the floor centre. Phone: it is a screen-space bottom sheet instead.
   function setBand(cl) {
     const bw = snapCoord(Math.max(cl.cw * 1.2, data.layout.bandW || 576));
     const bh = Math.max(cl.ch, snapCoord(bw * 0.84));
     cl.band = { x: cl.dir > 0 ? cl.cw : -bw, y: HEAD, w: bw, h: bh };
     Object.assign(cl.bandEl.style, { left: `${cl.band.x}px`, top: `${cl.band.y}px`, width: `${cl.band.w}px`, height: `${cl.band.h}px` });
-    // the corner brackets take in the open card too (CSS .cluster.is-open::before)
     cl.el.style.setProperty('--band-w', `${bw}px`); cl.el.style.setProperty('--band-xh', `${Math.max(0, bh - cl.ch)}px`);
   }
-  // Phone sheet: the same card (hairline, then the clip-path sheet) in screen space, so its type stays readable.
   const pSheet = AUTO && !preview ? make('aside', 'piece-sheet') : null;
   if (pSheet) {
     pSheet.setAttribute('data-floor-ui', '');
@@ -680,8 +607,7 @@ export function createFloor(root, data, opts = {}) {
     flyTo(target, fly && !reduced() ? FLY_MS : 0);
   }
 
-  /* ── Geometry ────────────────────────────────────────────────── */
-  const isSheet = () => window.matchMedia(PHONE_Q).matches;   // phone portrait AND a phone on its side (Task O): the full-height panel
+  const isSheet = () => window.matchMedia(PHONE_Q).matches;
 
   function insets() {
     const base = typeof o.insets === 'function' ? o.insets() : { t: 16, r: 16, b: 16, l: 16, ...o.insets };
@@ -702,8 +628,6 @@ export function createFloor(root, data, opts = {}) {
     return snapCam(target, { quantizeS: true });
   }
 
-  // Collapsed: head + cover. Expanded: that plus the band.
-  // Heads grow upward as the camera zooms out (--inv), so give them headroom.
   const conceptRect = (c) => {
     const cl = clusters.get(c.id);
     const w = cl ? cl.cw : coverOf(c).w;
@@ -722,7 +646,6 @@ export function createFloor(root, data, opts = {}) {
   }
   const allRect = () => boundsOf((AUTO ? data.concepts.filter(pieceOn) : data.concepts).map(conceptRect));
 
-  // Keep the view centre inside the world; s inside [MIN_S, MAX_S].
   function clampCam(c) {
     const s = clamp(c.s, MIN_S, MAX_S);
     const cx = clamp((vw / 2 - c.x) / s, 0, W);
@@ -730,7 +653,6 @@ export function createFloor(root, data, opts = {}) {
     return { s, x: vw / 2 - cx * s, y: vh / 2 - cy * s };
   }
 
-  // Soft edges while the finger is still down.
   function rubberize(c) {
     const s = clamp(c.s, MIN_S, MAX_S);
     let cx = (vw / 2 - c.x) / s;
@@ -740,7 +662,6 @@ export function createFloor(root, data, opts = {}) {
     return { s, x: vw / 2 - cx * s, y: vh / 2 - cy * s };
   }
 
-  /* ── Render ──────────────────────────────────────────────────── */
   let dirty = false;
   function schedule() {
     if (dirty) return;
@@ -748,8 +669,6 @@ export function createFloor(root, data, opts = {}) {
     requestAnimationFrame(() => { dirty = false; apply(); });
   }
 
-  /* Paint-time camera: device-pixel translation so GRID-aligned world edges
-     don't land between physical pixels (blur) under arbitrary zoom. */
   function paintCam(c = cam) {
     const dpr = window.devicePixelRatio || 1;
     return {
@@ -759,8 +678,6 @@ export function createFloor(root, data, opts = {}) {
     };
   }
 
-  /* Settle/fit: also quantize scale so GRID * s is an integer device-pixel pitch.
-     Keeps every grid line (and cover edge) on a physical pixel across DPR. */
   function quantizeScale(s) {
     const dpr = window.devicePixelRatio || 1;
     const pitchDev = Math.max(1, Math.round(GRID * s * dpr));
@@ -788,7 +705,7 @@ export function createFloor(root, data, opts = {}) {
       `${modPos(p.x, step)}px ${modPos(p.y, step)}px, ${modPos(p.x, major)}px ${modPos(p.y, major)}px`;
 
     const nextFull = (lodFull === null ? cam.s >= LOD_DOWN : lodFull ? cam.s >= LOD_DOWN : cam.s >= LOD_UP)
-      || (!!open && cam.s >= 0.5);   // an open card is always read: iPad portrait (820 wide) fits the card at 0.5997, just under LOD_DOWN, and showed an empty card (lightbox pass)
+      || (!!open && cam.s >= 0.5);
     if (nextFull !== lodFull) { lodFull = nextFull; world.classList.toggle('lod-poster', !lodFull); }
     const nextFar = cam.s < FAR;
     if (nextFar !== far) { far = nextFar; world.classList.toggle('lod-far', far); }
@@ -802,7 +719,7 @@ export function createFloor(root, data, opts = {}) {
       if (vis !== r.vis) {
         r.vis = vis;
         if (!r.plan) r.el.classList.toggle('is-off', !vis);
-        if (AUTO && r.cover && r.c.video) clusters.get(r.c.id)?.carousel?.[vis && !r.hidden ? 'start' : 'stop']?.();   // only on-screen loops play
+        if (AUTO && r.cover && r.c.video) clusters.get(r.c.id)?.carousel?.[vis && !r.hidden ? 'start' : 'stop']?.();
       }
       const tiny = Math.min(sw, sh) < HIT;
       if (tiny !== r.tiny) { r.tiny = tiny; r.el.classList.toggle('is-tiny', tiny); }
@@ -813,22 +730,13 @@ export function createFloor(root, data, opts = {}) {
     listeners.forEach((fn) => fn(cam));
   }
 
-  // Grey placeholders have nothing to mount (no shimmer-as-artwork). Only real
-  // media shimmers, and only until it has loaded. Covers with media[] mount their
-  // carousel at build time (above); frame-level src still uses this path.
   function mount(r) {
     r.mounted = true;
-    if (r.cover) return; // cover carousel already mounted (or flat grey)
-    if (!r.f.src || r.el.hidden) return; // band frames stay hidden; their art shows in the item page
+    if (r.cover) return;
+    if (!r.f.src || r.el.hidden) return;
     shimmer(r.body, loadImage(r.f.src).then((img) => { img.alt = ''; r.full.append(img); }), 360);
   }
 
-  /* ── Full-screen item (cover or title-card click) ───────────────────
-     One morph (see morph()): the item's tile grows straight into the page's
-     frame while the camera dives in (the dot grid zooms, neighbors fly off
-     and fade) and the page crossfades in over the art. Close / Esc / outside
-     runs it backwards to where you were. The panel lives in screen space over
-     the floor, so it never scales with zoom. */
   let stageOpen = false;
   let stageId = null;
   let stageFocus = null;
@@ -845,19 +753,14 @@ export function createFloor(root, data, opts = {}) {
     </div>`;
   const stageBody = panel.querySelector('[data-stage-body]');
   const sheet = panel.querySelector('.folio-panel-sheet');
-  // Alias kept so older call sites / comments still read cleanly.
   const stage = panel;
 
-  // One asset link. Every motif keeps data-asset-key / href / is-focus so the
-  // stage click handler works unchanged; only the wrapper structure differs.
-  // `chrome` adds structural furniture (browser bar) — never drawn product art.
   function assetLink(c, f, focusKey, { i = 0, chrome = '', ratio = true, cls = '', no = '' } = {}) {
     const key = `${c.id}/${f.id}`;
     const ar = (f.w / f.h).toFixed(4);
     const shape = ar >= 1.6 ? 'wide' : ar >= 1.15 ? 'land' : ar >= 0.9 ? 'square' : ar >= 0.7 ? 'portrait' : 'tall';
     const art = isArt(f.src) ? artMarkup(f.src) : (isStill(f.src) ? `<img class="concept-still" src="${esc(f.src)}" alt="">` : '');
     const view = `<span class="folio-asset-view"${ratio ? ` style="aspect-ratio:${f.w} / ${f.h}"` : ''}>${art}</span>`;
-    // fa-lg: artwork drawn 560+ px wide (tables, pages), laid out bigger than sheets.
     return `
       <a class="folio-asset fa-shape--${shape}${f.w >= 560 ? ' fa-lg' : ''}${art ? ' has-art' : ''}${cls ? ` ${cls}` : ''}${focusKey === key ? ' is-focus' : ''}" href="#${esc(key)}" data-asset-key="${esc(key)}" style="--ar:${ar};--w:${f.w};--i:${i}">
         <span class="folio-asset-thumb" aria-hidden="true">${chrome}${view}</span>
@@ -866,8 +769,6 @@ export function createFloor(root, data, opts = {}) {
       </a>`;
   }
 
-  // Asset section structure per layoutMotif. CSS carries the personality;
-  // this only decides grouping (hero vs rail vs shelves) and chrome.
   function assetsMarkup(c, arts, focusKey, motif) {
     const link = (f, i, extra) => assetLink(c, f, focusKey, { i, ...extra });
     const all = (extra) => arts.map((f, i) => link(f, i, extra)).join('');
@@ -876,7 +777,6 @@ export function createFloor(root, data, opts = {}) {
       case 'swatch-grid':
         return `<div class="fa-swatch">${arts.map((f, i) => link(f, i, { no: String(i + 1).padStart(2, '0') })).join('')}</div>`;
       case 'browser-stack':
-        // Phones get a rounded screen instead of a desktop browser bar.
         return `<div class="fa-browser">${arts.map((f, i) => link(f, i, f.kind === 'mobile' ? { cls: 'fa-phone' }
           : { chrome: '<span class="fa-chrome"><i></i><i></i><i></i></span>' })).join('')}</div>`;
       case 'deck-spread':
@@ -905,8 +805,6 @@ export function createFloor(root, data, opts = {}) {
     }
   }
 
-  // Cover media at the top of the item. Concept art keeps the cover's own
-  // shape (CSS fits it to the old 16:9 box's height) so nothing is cropped.
   function coverHero(c) {
     const media = resolveMedia(c);
     if (!media.length) return '';
@@ -915,8 +813,6 @@ export function createFloor(root, data, opts = {}) {
     return `<div class="folio-stage-cover-media${art ? ' is-art' : ''}" data-stage-carousel${art ? ` style="--ar:${ar}"` : ''}></div>`;
   }
 
-  // A product (concepts.json `product`, 2026-10-08): its own page. The hero is an empty stage that product-3d.js
-  // flies the live model into; then what it does, its facts, its renders, and the rest of the suite.
   function productMarkup(c, focusKey) {
     const p = c.product;
     const arts = c.frames.filter((f) => f.kind !== 'plan');
@@ -955,7 +851,6 @@ export function createFloor(root, data, opts = {}) {
   }
 
   function stageMarkup(c, focusKey, motif) {
-    // A live page shown inside the panel (the Etherea Loft's 3D story, JC 2026-10-19: open like every item, under the nav)
     if (c.stageEmbed) { const jump = stageJump; stageJump = ''; return `<iframe class="folio-stage-embed" src="${esc(new URL(c.stageEmbed + (jump ? `#${jump}` : ''), document.baseURI).href)}" title="${c.group === '719' ? '719 Studios: Etherea, Terra and Solaris' : `${esc(c.concept)}: interactive 3D model and story`}" allow="fullscreen"></iframe>`; }
     if (c.product) return productMarkup(c, focusKey);
     const arts = c.frames.filter((f) => f.kind !== 'plan');
@@ -999,8 +894,6 @@ export function createFloor(root, data, opts = {}) {
     else delete panel.dataset.motif;
   }
 
-  // Dive target: the camera that makes the cover's art (not its caption) fill
-  // the item panel's rect, centred on it.
   function diveCam(cl) {
     const p = panel.getBoundingClientRect();
     const aw = cl.cw, ah = cl.ch - CAPTION;
@@ -1009,13 +902,7 @@ export function createFloor(root, data, opts = {}) {
     return { s, x: cx - (cl.c.x + aw / 2) * s, y: cy - (cl.c.y + HEAD + ah / 2) * s };
   }
 
-  // The item morph: one rect R eases from the cover tile's on-screen rect to
-  // the page's frame (open) or back (close). The camera dives along the same
-  // curve; the cover is clipped to R in its own world units and the page to R
-  // in panel units, so the item reads as one shape. The page crossfades in
-  // over the last 40% (out over the first 40% on close). A morph started
-  // mid-flight picks up from the current rect and fade, so nothing jumps.
-  let morphing = null; // { R, op, cancel } while a morph runs
+  let morphing = null;
   function morph(cl, to, opening, done) {
     const running = morphing && { R: morphing.R, op: morphing.op };
     stopMotion();
@@ -1040,7 +927,6 @@ export function createFloor(root, data, opts = {}) {
     const lerp = (a, b, e) => a + (b - a) * e;
     const cover = cl.cover.el;
     const clear = () => { cover.style.clipPath = ''; sheet.style.clipPath = ''; sheet.style.opacity = ''; };
-    // A close cut short (Back fires popstate + hashchange, the second flies the camera) still puts the panel away.
     const state = { R: R0, op: op0, cancel: () => { morphing = null; if (!opening) done?.(); clear(); } };
     const frame = (e) => {
       cam.s = Math.exp(lerp(l0, l1, e));
@@ -1066,7 +952,7 @@ export function createFloor(root, data, opts = {}) {
       if (t < 1) { flyRaf = requestAnimationFrame(step); return; }
       flyRaf = 0;
       morphing = null;
-      done?.(); // runs before the clips clear, so the hand-off never flashes
+      done?.();
       clear();
       setCam(target, { snap: true });
       settle();
@@ -1074,10 +960,8 @@ export function createFloor(root, data, opts = {}) {
     flyRaf = requestAnimationFrame(step);
   }
 
-  // A slim HUD thumb instead of the browser's scrollbar: it shows while the
-  // item scrolls (and briefly on open when there's more below), then fades.
   const thumb = panel.querySelector('.folio-panel-thumb');
-  const THUMB_TOP = 64;    // clears the × button
+  const THUMB_TOP = 64;
   const THUMB_BOTTOM = 12;
   let thumbTimer = 0;
   function syncThumb() {
@@ -1095,10 +979,6 @@ export function createFloor(root, data, opts = {}) {
   }
   stageBody.addEventListener('scroll', syncThumb, { passive: true });
 
-  // An item that is its own page (ORBIT, the Etherea Loft): the same dive (DIVE_MS, ease in-out, log-scale zoom, the
-  // neighbours fade) until the cover's art fills the screen, then the page loads from there, so opening still reads as
-  // diving into the cover (JC 2026-10-16: "we seem to have lost the way we designed the portfolio items to open").
-  // Back (bfcache) puts the floor as it was.
   function diveToPage(cl) {
     const url = new URL(cl.c.page, document.baseURI).href;
     if (reduced()) { window.location.href = url; return; }
@@ -1141,8 +1021,6 @@ export function createFloor(root, data, opts = {}) {
     const cl = clusters.get(id);
     if (!cl || preview) return;
     if (cl.c.openPage && cl.c.page) { diveToPage(cl); return; }
-    // One page, several items (concepts.json `group`, JC 2026-10-19: Etherea, Terra and Solaris share the 719 Studios
-    // page). With a sibling already open, the page stays and switches studio; the hash moves so Back walks the switches.
     const was = stageOpen && stageId && stageId !== id ? clusters.get(stageId) : null;
     if (was && cl.c.group && was.c.group === cl.c.group) {
       was.el.classList.remove('is-open', 'is-picked', 'is-solo', 'is-solo-open'); was.el.classList.add('is-exiting');
@@ -1160,7 +1038,6 @@ export function createFloor(root, data, opts = {}) {
     stopMotion();
     rootRect = root.getBoundingClientRect();
 
-    // Neighbors fade as the dive flings them off-screen.
     world.classList.add('has-solo');
     document.documentElement.classList.add('solo-open');
     clusters.forEach((other, oid) => {
@@ -1170,7 +1047,6 @@ export function createFloor(root, data, opts = {}) {
       other.el.classList.toggle('is-solo-open', solo);
       other.el.classList.remove('is-hot');
     });
-    // Title-card band yields to the panel (same concept, richer content).
     cl.bandEl?.setAttribute('aria-hidden', 'true');
 
     stageId = id;
@@ -1188,7 +1064,6 @@ export function createFloor(root, data, opts = {}) {
     panel.setAttribute('aria-labelledby', 'folio-stage-title');
     panel.hidden = false;
     thumb.hidden = true;
-    // Morph the tile into the page; the cover hides once the page covers it.
     const hideCover = () => cl.cover.el.classList.add('is-under-solo');
     if (quick()) hideCover();
     else morph(cl, diveCam(cl), true, hideCover);
@@ -1197,7 +1072,6 @@ export function createFloor(root, data, opts = {}) {
     setTimeout(() => {
       if (!stageOpen || stageId !== id) return;
       syncThumb();
-      // An embedded viewer (Etherea) refits to the full-screen panel once the morph lands.
       try { stageBody.querySelector('.folio-stage-embed')?.contentWindow?.dispatchEvent(new Event('resize')); } catch (e) {}
     }, DIVE_MS + 200);
     stageOpen = true;
@@ -1218,7 +1092,6 @@ export function createFloor(root, data, opts = {}) {
     stageOpen = false;
     const id = stageId;
     const cl = id ? clusters.get(id) : null;
-    // The morph runs backwards and flies the camera home itself. The Work grid goes back to the piece's title card.
     const mid = AUTO && cl && open === id;
     const home = mid ? (isSheet() ? fitCam(conceptRect(cl.c), 12, 2) : titleFitCam(cl.c)) : savedCam;
     if (!mid) savedCam = null;
@@ -1242,7 +1115,6 @@ export function createFloor(root, data, opts = {}) {
     };
     if (cl && !quick()) morph(cl, home || cam, false, hidePanel);
     else { hidePanel(); if (home) setCam(home); }
-    // Collapse clears the hash and returns key focus (the morph owns the camera).
     if (mid) {
       setTimeout(() => { if (!stageOpen && open === id) showSheet(cl); }, quick() ? 0 : DIVE_MS);
       if (user && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
@@ -1251,9 +1123,6 @@ export function createFloor(root, data, opts = {}) {
     if (user && id) collapse(true);
   }
 
-  /* Task P (2026-10-28): the project stage opened FROM the Grid or List (Explore 3D / Case study / View project). The visitor
-     stays in their view: the floor is un-hidden only as a backdrop for the stage panel (no camera dive, no switch to Canvas),
-     and closing it puts them back on the open card they came from. */
   let stageOver = false;
   const quick = () => reduced() || stageOver;
   function openStageOver(id, jump = '') {
@@ -1269,14 +1138,13 @@ export function createFloor(root, data, opts = {}) {
     const before = location.hash;
     openStage(id, null, { hash: true });
     if (location.hash !== before) history.replaceState({ fxStage: 1 }, '', location.href);
-    // the embedded 3D scene grabs keyboard focus on load, which would swallow Esc: hand focus back to the panel's close button
-    for (const t of [500, 1400, 2800]) setTimeout(() => { if (stageOver && document.activeElement?.tagName === 'IFRAME') document.querySelector('.folio-panel-x')?.focus({ preventScroll: true }); }, t);   // we pushed #id/project: closing steps Back over it
+    for (const t of [500, 1400, 2800]) setTimeout(() => { if (stageOver && document.activeElement?.tagName === 'IFRAME') document.querySelector('.folio-panel-x')?.focus({ preventScroll: true }); }, t);
     return true;
   }
   const closeStageUser = () => (stageOver ? closeStageOver(true) : closeStage(true));
   function closeStageOver(user = false) {
     if (!stageOver) return;
-    if (user && history.state?.fxStage) { history.back(); return; }   // popstate → folio-views calls this again with user=false
+    if (user && history.state?.fxStage) { history.back(); return; }
     const id = stageId || open;
     if (stageOpen) closeStage(false);
     collapse(false, { restore: false });
@@ -1301,25 +1169,18 @@ export function createFloor(root, data, opts = {}) {
     }
   });
 
-  /* ── Expand: the open cluster ───────────────────────────────────
-     Only the full-screen item opens one now (openStage); captions carry the
-     info on the floor, so the title-card band is never shown there. Esc /
-     Close / outside restores the camera from before the item opened. */
-  let open = null;        // expanded cluster id
-  let savedCam = null;    // camera before the item opened — restored on collapse
+  let open = null;
+  let savedCam = null;
 
-  // Fit open cover+band so the title card paints ~half the viewport (readable, sexy).
   const titleFitCam = (c) => fitCam(openRect(c), 56, 2.2);
 
   function expand(id) {
     const cl = clusters.get(id);
     if (!cl) return;
     if (open !== id) {
-      // Switch clusters without restoring — savedCam stays the pre-open view.
       if (open) collapse(false, { restore: false });
       if (!savedCam) savedCam = { x: cam.x, y: cam.y, s: cam.s };
       open = id;
-      // Phone: the bottom sheet is the card, so the cover only takes a quiet "picked" outline (no in-canvas title card).
       cl.el.classList.add(AUTO && isSheet() ? 'is-picked' : 'is-open');
       world.classList.add('has-open');
       cl.cover.el.setAttribute('aria-expanded', 'true');
@@ -1352,7 +1213,6 @@ export function createFloor(root, data, opts = {}) {
     if (restore && prior) flyTo(prior);
   }
 
-  /* ── Motion ──────────────────────────────────────────────────── */
   let flyRaf = 0;
   let inertiaRaf = 0;
   let movingTimer = 0;
@@ -1426,7 +1286,6 @@ export function createFloor(root, data, opts = {}) {
   let speakTimer = 0;
   function settle() {
     moving(false);
-    // Pixel-lock after pan/zoom/inertia so cover edges sit on device pixels.
     Object.assign(cam, snapCam(clampCam(cam), { quantizeS: true }));
     raw = { ...cam };
     schedule();
@@ -1453,20 +1312,14 @@ export function createFloor(root, data, opts = {}) {
   }
 
   const fitAll = (fly = true) => flyTo(fitCam(allRect(), 40, 1), fly ? FLY_MS : 0);
-  // An item centred at 100%, or fitted when the screen is too small for that.
   const itemCam = (id) => fitCam(conceptRect(clusters.get(id).c), 24, 1);
-  // Landing view (2026-10-08, JC: "default zoom ... about what you see in this pic": a moodboard where three and a bit
-  // covers sit across the screen). Covers land about 27% of the width on desktop, 42% on a tablet, 78% on a phone; the
-  // start concept (layout.start, else the first) sits top left with a gutter, or centred across on a phone.
   const startCam = () => {
     const id = AUTO ? (data.concepts.find(pieceOn) || data.concepts[0]).id : clusters.has(data.layout.start) ? data.layout.start : clusters.keys().next().value;
     const c = clusters.get(id).c;
     const I = insets();
     const frac = AUTO ? (vw >= 900 ? 0.2 : vw >= 600 ? 0.3 : 0.44) : vw >= 900 ? 0.27 : vw >= 600 ? 0.42 : 0.78;
     let s = clamp((vw * frac) / coverOf(c).w, MIN_S, 1);
-    if (AUTO && vw < 600) s = clamp((vw - I.l - I.r) / allRect().w, MIN_S, 1);   // the phone's two columns fill the width
-    // When every cover fits across the screen (one item on the public site, 2026-10-19: "center the 719 cover"), the
-    // whole set sits centred instead of top left.
+    if (AUTO && vw < 600) s = clamp((vw - I.l - I.r) / allRect().w, MIN_S, 1);
     const all = allRect(), aw = vw - I.l - I.r, ah = vh - I.t - I.b;
     if (all.w * s <= aw) {
       const y = all.h * s <= ah ? I.t + (ah - all.h * s) / 2 - all.y * s : I.t + 24 - c.y * s;
@@ -1478,12 +1331,10 @@ export function createFloor(root, data, opts = {}) {
   function fitConcept(id, fly = true) {
     const cl = clusters.get(id);
     if (!cl) return;
-    // Title card → ~half viewport; else the cover.
     const target = open === id ? titleFitCam(cl.c) : fitCam(conceptRect(cl.c), 56, 2.2);
     flyTo(target, fly ? FLY_MS : 0);
   }
 
-  /* ── Pointer: pan, pinch, click-vs-drag ──────────────────────── */
   const pts = new Map();
   let drag = null;
   let pinch = null;
@@ -1511,14 +1362,14 @@ export function createFloor(root, data, opts = {}) {
       drag = { id: e.pointerId, moved: false, sx: p.x, sy: p.y, type: e.pointerType, samples: [{ t: e.timeStamp, x: p.x, y: p.y }] };
     } else if (pts.size === 2) {
       pinch = pinchState();
-      for (const id of pts.keys()) { try { root.setPointerCapture(id); } catch (_) { /* pointer gone */ } }
+      for (const id of pts.keys()) { try { root.setPointerCapture(id); } catch (_) {   } }
       if (drag) drag.moved = true;
       moving(true);
     }
   });
 
   root.addEventListener('pointermove', (e) => {
-    if (!pts.has(e.pointerId) || stageOpen) return; // camera locked under an open item
+    if (!pts.has(e.pointerId) || stageOpen) return;
     const p = local(e);
     const prev = pts.get(e.pointerId);
     pts.set(e.pointerId, p);
@@ -1539,7 +1390,7 @@ export function createFloor(root, data, opts = {}) {
     if (!drag.moved) {
       if (Math.hypot(p.x - drag.sx, p.y - drag.sy) < (drag.type === 'mouse' ? 4 : 8)) return;
       drag.moved = true;
-      try { root.setPointerCapture(e.pointerId); } catch (_) { /* pointer gone */ }
+      try { root.setPointerCapture(e.pointerId); } catch (_) {   }
       root.classList.add('is-panning');
       moving(true);
     }
@@ -1559,7 +1410,6 @@ export function createFloor(root, data, opts = {}) {
       return;
     }
     raw = { ...cam };
-    // Throw only if the pointer was still moving when let go (a move in its last 60 ms); held still, the samples are stale.
     if (withInertia && !reduced() && samples && samples.length > 1 && t - samples[samples.length - 1].t < 60) {
       const a = samples[0];
       const b = samples[samples.length - 1];
@@ -1592,12 +1442,10 @@ export function createFloor(root, data, opts = {}) {
       const d = drag;
       drag = null;
       if (d.moved) { suppress = true; release(e.type === 'pointerup', d.samples, e.timeStamp); return; }
-      // Tap / click on empty floor: close solo panel first, else collapse title card.
       if (!preview && open && e.type === 'pointerup' && !e.target.closest('.cluster, [data-floor-ui]')) {
         if (stageOpen) closeStageUser();
         else collapse(true);
       }
-      // Double-tap on empty floor zooms in at the tap (touch only; mouse uses dblclick).
       if (d.type !== 'mouse' && !e.target.closest('.frame')) {
         const p = local(e);
         const now = e.timeStamp;
@@ -1622,7 +1470,6 @@ export function createFloor(root, data, opts = {}) {
 
   world.addEventListener('dragstart', (e) => e.preventDefault());
 
-  // Frame selection (full mode). Preview frames are plain links into /work.
   world.addEventListener('click', (e) => {
     if (preview) return;
     const link = e.target.closest('a');
@@ -1637,12 +1484,10 @@ export function createFloor(root, data, opts = {}) {
       zoomAt(p.x, p.y, 2.5, 240);
       return;
     }
-    // Cover: click/tap/Enter opens the full-screen item; with one open, closes it. On a touch screen the first tap locks
-    // on (brackets, a scan, the facts) and the second opens: a phone has no hover to say "this opens" first.
     if (r.cover && AUTO) {
       if (stageOpen) closeStageUser();
-      else if (open === r.c.id) openStage(r.c.id);          // second click: the full project
-      else go(`#${r.c.id}`, { kb: e.detail === 0 });        // first: the title card opens to one side
+      else if (open === r.c.id) openStage(r.c.id);
+      else go(`#${r.c.id}`, { kb: e.detail === 0 });
       return;
     }
     if (r.cover) {
@@ -1658,11 +1503,7 @@ export function createFloor(root, data, opts = {}) {
     go(`#${r.key}`, { kb: e.detail === 0 });
   });
 
-  // Tile hover (mouse) and key focus: a HUD lock-on that says "this opens".
-  // The corner ticks snap in (CSS on .is-hot), a scanline sweeps the art and
-  // the caption flips to Open →.
   initSplitFlap(world);
-  // Each lock-on tells the page (floor:lock, a block in play.js), whatever the input: mouse, keys or a first tap.
   function lockOn(cl, on, how = '') {
     cl.el.classList.toggle('is-hot', on);
     cl.lockedBy = on ? how : '';
@@ -1677,17 +1518,15 @@ export function createFloor(root, data, opts = {}) {
     cover.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse' && !stageOpen && !drag?.moved) lockOn(cl, true, 'mouse');
     });
-    cover.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') lockOn(cl, false); });   // a lifted finger leaves too: touch keeps its lock
+    cover.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') lockOn(cl, false); });
     cover.addEventListener('focus', () => { if (cover.matches(':focus-visible') && !stageOpen) lockOn(cl, true, 'key'); });
     cover.addEventListener('blur', () => { if (cl.lockedBy !== 'touch' && cl.lockedBy !== 'pen') lockOn(cl, false); });
   });
-  // A touch anywhere else lets a touch lock go.
   root.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
     clusters.forEach((cl) => { if (cl.el.classList.contains('is-hot') && !cl.cover.el.contains(e.target)) lockOn(cl, false); });
   }, true);
 
-  // Scanline Reveal on frame hover (mouse, not mid-pan).
   let hoverEl = null;
   world.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse' || drag?.moved) return;
@@ -1696,12 +1535,10 @@ export function createFloor(root, data, opts = {}) {
     hoverEl = fe;
   });
 
-  /* ── Wheel / trackpad (full mode only; the preview never captures) ── */
   if (!preview) {
     root.addEventListener('wheel', (e) => {
       if (view !== 'canvas') return;
-      // Native scroll inside the open item; the floor stays put around it.
-      if (e.target.closest('[data-stage-body], .folio-panel-scroll, .piece-reel')) return;   // a card's media reel scrolls itself
+      if (e.target.closest('[data-stage-body], .folio-panel-scroll, .piece-reel')) return;
       e.preventDefault();
       if (stageOpen) return;
       stopMotion();
@@ -1710,7 +1547,7 @@ export function createFloor(root, data, opts = {}) {
       if (e.deltaMode === 1) { dx *= 16; dy *= 16; } else if (e.deltaMode === 2) { dx *= vw; dy *= vh; }
       if (e.ctrlKey || e.metaKey) {
         const p = local(e);
-        zoomAt(p.x, p.y, Math.exp(-clamp(dy, -50, 50) * 0.0075)); // cap mouse-wheel notches; trackpads send small deltas
+        zoomAt(p.x, p.y, Math.exp(-clamp(dy, -50, 50) * 0.0075));
       } else {
         if (e.shiftKey && !dx) { dx = dy; dy = 0; }
         setCam(clampCam({ s: cam.s, x: cam.x - dx, y: cam.y - dy }));
@@ -1719,20 +1556,18 @@ export function createFloor(root, data, opts = {}) {
       }
     }, { passive: false });
 
-    // Safari trackpad pinch arrives as gesture events.
     let g0 = 1;
     root.addEventListener('gesturestart', (e) => { e.preventDefault(); g0 = cam.s; });
     root.addEventListener('gesturechange', (e) => {
       e.preventDefault();
       if (stageOpen) return;
-      if (pts.size >= 2) return; // touch pinch already handled by pointers
+      if (pts.size >= 2) return;
       rootRect = root.getBoundingClientRect();
       const p = local(e);
       zoomAt(p.x, p.y, (g0 * e.scale) / cam.s);
     });
   }
 
-  /* ── Keyboard ────────────────────────────────────────────────── */
   document.addEventListener('keydown', () => { lastInput = 'key'; }, true);
   document.addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
 
@@ -1749,7 +1584,7 @@ export function createFloor(root, data, opts = {}) {
       else if (preview && unlocked) { e.preventDefault(); lock(); }
       return;
     }
-    if (inDrawer || stageOpen || e.metaKey || e.ctrlKey || e.altKey) return; // arrows scroll an open item
+    if (inDrawer || stageOpen || e.metaKey || e.ctrlKey || e.altKey) return;
     const step = e.shiftKey ? 240 : 64;
     const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[k];
     if (pan) {
@@ -1763,7 +1598,6 @@ export function createFloor(root, data, opts = {}) {
   }
   document.addEventListener('keydown', onKey);
 
-  // Camera follows keyboard focus through frames (Tab walks reading order).
   world.addEventListener('focusin', (e) => {
     if (lastInput !== 'key' || preview || morphing) return;
     const fe = e.target.closest('.frame');
@@ -1775,7 +1609,6 @@ export function createFloor(root, data, opts = {}) {
     if (!inView || r.tiny) flyTo(fitCam(r, 72, Math.max(cam.s, 0.7)));
   });
 
-  /* ── Routing: #sc-01 · #sc-01/tokens · #index ────────────────── */
   function go(hash, { kb = false } = {}) {
     if (location.hash !== hash) history.pushState(null, '', hash);
     route(hash, { kb });
@@ -1784,7 +1617,6 @@ export function createFloor(root, data, opts = {}) {
   function route(hash, { fly = true, kb = false } = {}) {
     const h = decodeURIComponent((hash || '').replace(/^#/, ''));
     if (h === 'index') { setView('index', fly); return; }
-    // Task P: Grid and List open a piece in place (folio-views.js listens to the hash itself); only Index hops to Canvas.
     if (view === 'grid' || view === 'list') return;
     if (view !== 'canvas') setView('canvas', false, !isPhoneClass());
     const [cid, fid] = h.split('/');
@@ -1796,19 +1628,14 @@ export function createFloor(root, data, opts = {}) {
       return;
     }
     closeDrawer(false);
-    const sib = stageOpen && cid && clusters.get(cid)?.c.group && clusters.get(cid).c.group === clusters.get(stageId)?.c.group;   // a sibling switches in place
+    const sib = stageOpen && cid && clusters.get(cid)?.c.group && clusters.get(cid).c.group === clusters.get(stageId)?.c.group;
     if (stageOpen && cid && stageId !== cid && !sib) closeStage(false);
     if (clusters.has(cid)) {
-      // Concept hash = the full-screen item, same as a cover click (keeps one
-      // already open). Frame hashes open/focus it too. Esc/closeStage handles exit.
-      // Deep links / history: centre the item first, so closing lands somewhere sensible.
       if (!(stageOpen && stageId === cid)) {
         if (!stageOpen) flyTo(itemCam(cid), 0);
         openStage(cid, null, { hash: false });
       }
     } else if (!h) {
-      // Bare floor: back to the view an item was opened from, else the landing view.
-      // Read before closeStage clears it, so Back runs the item's own close morph instead of cutting it off mid-way.
       const back = savedCam;
       if (stageOpen) closeStage(false);
       collapse();
@@ -1816,7 +1643,6 @@ export function createFloor(root, data, opts = {}) {
     }
   }
 
-  // Work grid routes: #piece → its title card · #piece/project → the full project · #project → its lead piece's project.
   function routePiece(h, cid, fid, fly) {
     closeDrawer(false);
     const proj = !clusters.has(cid) && data.projects?.[cid];
@@ -1844,7 +1670,6 @@ export function createFloor(root, data, opts = {}) {
     openStage(r.c.id, r.plan ? null : r.key);
   }
 
-  /* ── Drawer ──────────────────────────────────────────────────── */
   const drawer = o.drawer;
   const drawerBody = drawer?.querySelector('[data-drawer-body]');
 
@@ -1912,7 +1737,6 @@ export function createFloor(root, data, opts = {}) {
     drawer.addEventListener('click', (e) => {
       if (e.target.closest('[data-close]')) closeDrawer(true);
     });
-    // Bottom sheet: drag the grip down to dismiss.
     const grip = drawer.querySelector('.drawer-grip');
     if (grip) {
       let y0 = null, dy = 0;
@@ -1933,7 +1757,6 @@ export function createFloor(root, data, opts = {}) {
     }
   }
 
-  /* ── Filter rail (applies to canvas clusters + Grid/List cards) ─ */
   let filterKind = 'all';
   function filter(kind, { fly = true, url = true } = {}) {
     if (AUTO) {
@@ -1984,10 +1807,9 @@ export function createFloor(root, data, opts = {}) {
     document.querySelectorAll('.folio-item').forEach((el) => { el.hidden = !(pieceFilter === 'all' || (el.dataset.types || '').split(' ').includes(pieceFilter)); });
   }
 
-  /* ── Grid | List | Canvas (+ Index keep for #index / no-JS) ──── */
   const VIEWS = new Set(['canvas', 'grid', 'list', 'index']);
   const VIEW_KEY = 'jcg-work-view';
-  const VIEW_REV = 'jcg-work-view-rev';   // 's' = the saved view was written by a build that knows implicit vs chosen Canvas
+  const VIEW_REV = 'jcg-work-view-rev';
   function setView(v, animate = true, persist = true, { keepHash = false } = {}) {
     if (!VIEWS.has(v) || v === view) return;
     if (v === 'index' && !o.index) return;
@@ -2007,18 +1829,14 @@ export function createFloor(root, data, opts = {}) {
       (o.hud.views || []).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
       if (v === 'canvas') resize();
       try {
-        // Persist the three portfolio modes; Index stays a deep-link/a11y path.
-        // An implicit hop to Canvas on a phone (opening a piece from Grid/List, a #piece link) is not a choice of view: it
-        // isn't saved, so a reload or the sheet closing lands back on the scrolling Grid/List (Task L, 2026-10-28).
         if (v !== 'index' && persist) { sessionStorage.setItem(VIEW_KEY, v); sessionStorage.setItem(VIEW_REV, 's'); }
-      } catch (_) { /* private mode */ }
+      } catch (_) {   }
     };
     if (animate && document.startViewTransition && !reduced()) {
       const vt = document.startViewTransition(swap);
-      vt.ready.catch(() => {}); // skipped transitions (e.g. hidden tab) still swap
+      vt.ready.catch(() => {});
     } else swap();
     if (v === 'index' && location.hash !== '#index') history.replaceState(null, '', '#index');
-    // Grid/List (and Canvas with no pin) drop concept hashes so reload restores the view.
     if (v === 'grid' || v === 'list') {
       if (!keepHash && location.hash && location.hash !== '#index') history.replaceState(null, '', location.pathname + location.search);
     } else if (v === 'canvas' && location.hash === '#index') {
@@ -2027,12 +1845,10 @@ export function createFloor(root, data, opts = {}) {
   }
   (o.hud.views || []).forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 
-  /* ── HUD buttons ─────────────────────────────────────────────── */
   o.hud.zoomIn?.addEventListener('click', () => zoomBy(1.25));
   o.hud.zoomOut?.addEventListener('click', () => zoomBy(0.8));
   o.hud.fit?.addEventListener('click', () => (selected ? flyTo(fitCam(selected, 56, 1.6)) : fitAll()));
 
-  /* ── Resize: keep the view centre fixed ──────────────────────── */
   function resize() {
     if (AUTO && layoutPieces.phone !== isSheet()) { if (open) collapse(false, { restore: false }); savedCam = null; layoutPieces(false); setCam(startCam()); }
     const cx = (vw / 2 - cam.x) / cam.s;
@@ -2046,7 +1862,6 @@ export function createFloor(root, data, opts = {}) {
   }
   new ResizeObserver(() => { if (!root.hidden) resize(); }).observe(root);
 
-  /* ── Preview: Explore unlock (desktop) or hand-off to /work (touch) ── */
   let home = null;
   function lock() {
     unlocked = false;
@@ -2057,7 +1872,7 @@ export function createFloor(root, data, opts = {}) {
   }
   if (preview) {
     const cl = clusters.get(o.focus) || [...clusters.values()][0];
-    clusters.forEach((x) => x.el.classList.toggle('is-away', x !== cl)); // one big tile; its band peeks past the window edge
+    clusters.forEach((x) => x.el.classList.toggle('is-away', x !== cl));
     const fit = fitCam(conceptRect(cl.c), 16, 1);
     const s = Math.min(o.scale ?? 0.6, fit.s);
     const r = conceptRect(cl.c);
@@ -2073,7 +1888,6 @@ export function createFloor(root, data, opts = {}) {
       o.explore.querySelector('[data-label]').textContent = 'Lock';
     });
     new IntersectionObserver(([e]) => { if (!e.isIntersecting && unlocked) lock(); }).observe(root);
-    // Re-centre the preview when the window resizes (it is a framed view, not a free camera).
     new ResizeObserver(() => {
       if (unlocked) return;
       const s2 = Math.min(o.scale ?? 0.6, fitCam(conceptRect(cl.c), 16, 1).s);
@@ -2081,26 +1895,20 @@ export function createFloor(root, data, opts = {}) {
       setCam(home);
     }).observe(root);
   } else {
-    // The 719 Studios page asks to switch studio (its 3-way control): same path as a cover click, so the hash follows.
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || e.data?.type !== 'studio:switch' || !stageOpen) return;
       if (clusters.has(e.data.id) && e.data.id !== stageId) openStage(e.data.id);
     });
     window.addEventListener('popstate', () => route(location.hash));
     window.addEventListener('hashchange', () => route(location.hash));
-    // Task P: the saved view decides first. A piece link in Grid or List opens in place (folio-views.js reads the hash); only an
-    // unsaved desktop visit with a piece link lands on Canvas, as before.
     let saved = null;
     try {
       saved = sessionStorage.getItem(VIEW_KEY);
-      // a 'canvas' saved by an older build was often an implicit hop (opening a piece), not a choice: on a phone it
-      // would land a reload on the non-scrolling Canvas, so only a Canvas saved by this build counts there
       if (saved === 'canvas' && isPhoneClass() && sessionStorage.getItem(VIEW_REV) !== 's') saved = null;
     } catch (_) { saved = null; }
     const pinned = location.hash && location.hash !== '#index';
     const phoneLike = isSheet() || isPhoneClass();
     let want = saved && saved !== 'canvas' && VIEWS.has(saved) && saved !== 'index' ? saved : null;
-    // on a phone the canvas is too small to read captions, so it opens on the Grid (JC 2026-10-22); Canvas stays a tap away
     if (!want && !saved && phoneLike && o.grid) want = 'grid';
     if (location.hash === '#index') route(location.hash, { fly: false });
     else if (want && (o.grid || o.list)) setView(want, false, true, { keepHash: !!pinned });

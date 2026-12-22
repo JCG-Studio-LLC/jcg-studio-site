@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Terra Loft 3D — 719 Studios — JCG Studio</title>
 <meta name="description" content="Walk around the Terra Loft in 3D, from daylight to studio light.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0C0E">
 <link rel="stylesheet" href="../../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../../assets/css/base.css">
@@ -19,8 +19,6 @@
 <script>if (/[?&]cover\b/.test(location.search)) document.documentElement.classList.add('is-cover');</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>
-/* Start the model and the Draco decoder downloading now, in parallel with the module graph (they used to be requested only
-   after every script had loaded). The URLs match the ones the viewer asks for, so its own request is served from this one. */
 (function () {
   var phone = matchMedia('(max-width: 760px)').matches, coarse = matchMedia('(pointer: coarse)').matches, cover = /[?&]cover\b/.test(location.search);
   var model = new URL('terra-lowres.glb?v=20261019-shelves', location.href).href, d = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
@@ -32,9 +30,7 @@
   html, body { margin: 0; height: 100%; background: #c8c4bd; color: var(--chrome); overflow: hidden; }
   body { font: 15px/1.45 var(--font-sans, Arial, sans-serif); -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
-  /* cover = a backdrop inside another page (hero, Work-floor card): it must never take a touch. iOS/iPadOS WebKit lets a touch-action:none canvas inside an iframe swallow the swipe even when the iframe has pointer-events:none, so the cover itself says pan-y + no hit-testing (!important beats the inline touch-action OrbitControls sets) */
   html.is-cover, html.is-cover body, html.is-cover canvas { touch-action: pan-y !important; pointer-events: none !important; -webkit-user-select: none; user-select: none; }
-  /* a cover shows nothing until its model is in, then fades it up (a lone wall used to sit there while the rest loaded) */
   html.is-cover canvas { opacity: 0; transition: opacity .7s ease; }
   html.is-cover.is-ready canvas { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { html.is-cover canvas { transition: none; } }
@@ -65,7 +61,7 @@
   .track-imgs { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px; align-items: center; scrollbar-width: none; overscroll-behavior-x: contain; }
   .track-imgs::-webkit-scrollbar { display: none; }
   .track-imgs figure { flex: none; margin: 0; scroll-snap-align: center; display: grid; gap: 8px; }
-  .track-imgs::before, .track-imgs::after { content: ''; flex: none; width: max(0px, calc(50vw - 19dvh - 28px)); }   /* end spacers: any item, even a narrow portrait clip, can sit centred */
+  .track-imgs::before, .track-imgs::after { content: ''; flex: none; width: max(0px, calc(50vw - 19dvh - 28px)); }
   .track-imgs img, .track-imgs video { display: block; height: min(66dvh, 120vw); max-width: 92vw; width: auto; object-fit: cover; background: #15171a; }
   .track-imgs figcaption a { color: var(--chrome-3); text-decoration: none; text-transform: none; display: inline-block; padding: 6px 0; }
   .track-imgs figcaption a:hover, .track-imgs figcaption a:focus-visible { color: var(--chrome); }
@@ -83,13 +79,9 @@
   .explore-controls button,.tour-actions button,.comparison>button,.panel-top button,.sheet footer button { border:1px solid var(--line); background:rgba(20,22,24,.9); color:var(--chrome); padding:11px 15px; cursor:pointer; border-radius:3px; min-height:44px; }
   .explore-controls button:first-child { background:var(--chrome); color:var(--void); }
   .explore-controls span { margin-left:20px; }
-  /* bottom right: the overview button, always on screen */
   .corner { position:fixed; right:24px; bottom:24px; display:flex; align-items:flex-end; gap:12px; }
   .corner .fit { width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--line); background:rgba(20,22,24,.9); color:var(--chrome); border-radius:3px; cursor:pointer; padding:0; }
   .corner .fit svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:square; }
-  /* The tour (JC 2026-10-18): each chapter is a short, media-heavy article that scrolls inside the panel: big title, a
-     wide lead image, the story with photos and carousels through it. Back / Next stay pinned under a fade.
-     Phones: a drawer that opens at half the screen and drags to any height. */
   .tour-panel { position:fixed; left:24px; bottom:84px; width:min(400px,calc(100vw - 80px)); max-height:calc(100dvh - 230px); display:flex; flex-direction:column; padding:14px 20px 16px; background:rgba(15,17,19,.95); border:1px solid var(--line); backdrop-filter:blur(12px); border-radius:6px; }
   .panel-top { flex:none; display:flex; justify-content:space-between; align-items:center; color:var(--chrome-3); }
   .panel-top button { padding:4px 12px; border:0; background:none; }
@@ -136,7 +128,6 @@
     .bar .switch button { font-size:10px; padding:0 11px; }
     .explore-controls { left:14px; bottom:calc(env(safe-area-inset-bottom) + 16px); }
     .corner { right:14px; bottom:calc(env(safe-area-inset-bottom) + 16px); gap:8px; }
-    /* the tour drawer (JC 2026-10-18): opens at half the screen, drag the top to any height; the article scrolls inside */
     .tour-panel { left:0; right:0; bottom:0; width:auto; height:50dvh; max-height:none; padding:0 16px calc(env(safe-area-inset-bottom) + 10px); border-radius:14px 14px 0 0; border-width:1px 0 0; }
     .sheet-grip { display:block; flex:none; height:18px; margin:0 -16px; touch-action:none; cursor:grab; position:relative; }
     .sheet-grip::after { content:''; position:absolute; left:50%; top:7px; width:38px; height:4px; margin-left:-19px; border-radius:2px; background:var(--chrome-3); }
@@ -172,8 +163,6 @@
   .is-cover, .is-cover body { background: transparent; }
   .is-cover .bar, .is-cover .hint, .is-cover #load, .is-cover #markers, .is-cover .explore-controls, .is-cover .corner, .is-cover .pick { display: none !important; }
   @media(prefers-reduced-motion:reduce){.sheet{transition:none;}}
-  /* the site's own nav (JC 2026-10-18): back + logo top left, Subscribe + menu top right, the same panels as every page;
-     the viewer's title and lighting switch sit in a row below them */
   .art-award { display:flex; align-items:center; gap:16px; margin:4px 0 16px; padding:14px 16px; border-radius:4px; background:#ece8e1; color:#252724; text-decoration:none; transition:transform .2s; }
   .art-award:hover, .art-award:focus-visible { transform:translateY(-2px); }
   .art-award img { flex:none; width:64px; height:auto; }
@@ -185,15 +174,14 @@
   .hud-brand .hud-back:hover, .hud-brand .hud-back:focus-visible { color:var(--chrome); background:var(--void-3); }
   .bar { padding:calc(var(--nav-h) + 12px) var(--edge) 0; }
   .is-cover .hud-brand, .is-cover .hud-actions { display:none !important; }
-  .is-embed .hud-brand, .is-embed .hud-actions { display:none !important; }   /* ?embed: in the Work floor's panel, under the site's own nav */
-  .is-embed .bar { padding:14px 64px 0 16px; }   /* room for the panel's × */
-  .is-hub .bar { padding:12px 16px 0; justify-content:flex-end; }   /* ?hub: inside the 719 Studios page, under its studio switch (JC 2026-10-19) */
+  .is-embed .hud-brand, .is-embed .hud-actions { display:none !important; }
+  .is-embed .bar { padding:14px 64px 0 16px; }
+  .is-hub .bar { padding:12px 16px 0; justify-content:flex-end; }
   .is-hub .bar .title { display:none; }
   @media(max-width:760px) { .is-hub .bar { padding:10px 14px 0; } }
-  @media (max-width:520px) { .hud-actions .hud-subscribe { display:none; } .hud-actions .site-menu-btn { border-left:0; min-width:44px; } }   /* phone: back + logo + menu fit one row; Subscribe stays in the menu */
+  @media (max-width:520px) { .hud-actions .hud-subscribe { display:none; } .hud-actions .site-menu-btn { border-left:0; min-width:44px; } }
 </style>
 <style>
-  /* Terra (2026-10-19): the Etherea viewer's look, without the tour, markers or galleries */
   .corner { right:24px; bottom:24px; }
   .load .err button { all:unset; cursor:pointer; border:1px solid var(--line); padding:8px 14px; margin-top:8px; color:#252724; }
 </style>
@@ -219,7 +207,6 @@
   </details>
 </div>
 <script>
-// Back: to wherever the visitor came from on this site (the Work floor keeps its place); otherwise to the Work floor.
 document.getElementById('back').addEventListener('click', (e) => {
   try { if (history.length > 1 && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } } catch (err) {}
 });

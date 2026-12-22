@@ -1,6 +1,3 @@
-/* Case-study page (work/<id>/), built by scripts/build-case-study.py from assets/data/work/<id>.json.
-   Grey figures use the --ph-* placeholder tones; a real image replaces one at the same aspect ratio.
-   [Text in brackets] is an open slot: dashed underline, removed once filled. */
 
 .cs { --cs-gap: clamp(56px, 8vw, 112px); --cs-cols: minmax(0, 4fr) minmax(0, 8fr); }
 .cs a { -webkit-tap-highlight-color: transparent; }
@@ -17,7 +14,6 @@
 .cs-note::before { content: "Mock note · "; color: var(--chrome-2); }
 .cs-body { margin-top: var(--s-7); }
 
-/* Draft strip: shown only while the data file says draft */
 .cs-draft {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
   padding: 12px var(--gutter);
@@ -26,7 +22,6 @@
   line-height: 1.4;
 }
 
-/* Header */
 .cs-head { padding-top: clamp(40px, 7vw, 88px); padding-bottom: var(--s-8); }
 .cs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cs-title {
@@ -50,7 +45,6 @@
 .cs-facts dd { font-size: 15px; line-height: 1.35; color: var(--chrome-2); overflow-wrap: anywhere; }
 @media (min-width: 760px) { .cs-facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
 
-/* Blocks */
 .cs-block { padding-block: var(--cs-gap); border-top: 1px solid var(--line); }
 .cs-block--hero { padding-top: 0; border-top: 0; }
 .cs-split { display: grid; gap: var(--s-6); }
@@ -66,7 +60,6 @@
 .cs-by { margin-top: var(--s-4); color: var(--chrome-3); }
 .cs-context { margin-top: var(--s-6); max-width: 52ch; color: var(--chrome-2); line-height: 1.55; }
 
-/* Shipped */
 .cs-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: row; }
 .cs-row {
   display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: var(--s-4); row-gap: 6px;
@@ -80,13 +73,11 @@
   .cs-row-detail { grid-column: auto; }
 }
 
-/* Moves */
 .cs-moves { display: grid; gap: var(--s-6); margin-top: var(--s-7); }
 .cs-move { display: grid; gap: 12px; align-content: start; padding-top: var(--s-4); border-top: 1px solid var(--line-strong); }
 .cs-move p { font-size: 15px; line-height: 1.55; color: var(--chrome-2); }
 @media (min-width: 900px) { .cs-moves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); } }
 
-/* Figures: flat grey at the true aspect ratio */
 .fig { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .fig-frame { position: relative; overflow: hidden; background: var(--ph-1); border: 1px solid var(--line); border-radius: var(--r-chip); }
 .fig--phone .fig-frame { border-radius: 22px; border-color: var(--line-strong); }
@@ -105,7 +96,6 @@
 .fig-cap .hud { flex: none; padding-top: 2px; color: var(--chrome-3); }
 .lay-cap { margin-top: var(--s-4); max-width: 52ch; font-size: 13px; line-height: 1.45; color: var(--chrome-2); }
 
-/* Figure layouts */
 .lay { display: grid; gap: var(--s-6) var(--s-5); }
 .lay-wrap + .lay-wrap { margin-top: var(--s-8); }
 .lay--pair { align-items: end; }
@@ -115,7 +105,6 @@
   .lay--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Triptych: swipeable row on a phone, three columns from 760 px */
 .lay--triptych {
   grid-auto-flow: column; grid-auto-columns: 72%;
   overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
@@ -127,7 +116,6 @@
   .lay--triptych { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; }
 }
 
-/* Mosaic: one wide view and two supporting views; all three share one ratio so the grid tiles exactly */
 .lay--mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 .lay--mosaic > .fig:first-child { grid-column: 1 / -1; }
 @media (min-width: 760px) {
@@ -137,7 +125,6 @@
   .lay--mosaic > .fig:first-child .fig-view { aspect-ratio: auto; height: 100%; }
 }
 
-/* Before / after stays side by side at every width */
 .lay--ba { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 @media (min-width: 760px) { .lay--ba { gap: var(--s-5); } }
 .cs-headline {
@@ -145,7 +132,6 @@
   max-width: 40ch; margin-bottom: var(--s-6); text-wrap: balance;
 }
 
-/* Rail: the caption stays in view beside the figures on a wide screen */
 .lay--rail { align-items: start; }
 .rail-figs { display: grid; gap: var(--s-6); min-width: 0; }
 @media (min-width: 900px) {
@@ -154,7 +140,6 @@
 }
 .rail-side p { max-width: 36ch; color: var(--chrome-2); line-height: 1.55; }
 
-/* Outcome */
 .cs-stats { display: grid; gap: var(--s-6); margin-top: var(--s-7); }
 .cs-stat { display: grid; gap: 10px; align-content: start; padding-top: var(--s-4); border-top: 1px solid var(--line-strong); }
 .cs-stat-n { font-size: var(--t-h2); font-stretch: var(--wdth-display); font-weight: 540; line-height: 1; letter-spacing: var(--track-display); }
@@ -162,7 +147,6 @@
 .cs-stat-src { color: var(--chrome-3); }
 @media (min-width: 760px) { .cs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Credits and the way out */
 .cs-credits { display: grid; margin-top: var(--s-6); border-top: 1px solid var(--line); }
 .cs-credits div { display: grid; grid-template-columns: 10ch minmax(0, 1fr); gap: var(--s-4); padding: 14px 0; border-bottom: 1px solid var(--line); }
 .cs-credits dt { padding-top: 2px; color: var(--chrome-3); }

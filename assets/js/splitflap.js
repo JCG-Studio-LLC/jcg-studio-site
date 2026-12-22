@@ -1,10 +1,8 @@
-// Split-Flap CTA — label glyphs cascade like a departures board on hover/focus,
-// settling left to right. Reduced motion: the label never flips.
 import { reduced } from './reduce-motion.js';
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·+-';
-const TICK = 38;       // ms per flip
-const SETTLE = 2;      // extra flips per character index (left-to-right cascade)
+const TICK = 38;
+const SETTLE = 2;
 
 function wrap(label) {
   const text = label.textContent;
@@ -41,7 +39,7 @@ function run(btn, chars) {
       }
       c.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
       c.classList.remove('is-flip');
-      void c.offsetWidth; // restart the flap keyframe
+      void c.offsetWidth;
       c.classList.add('is-flip');
       setTimeout(step, TICK);
     };
@@ -52,11 +50,11 @@ function run(btn, chars) {
 export function initSplitFlap(root = document) {
   root.querySelectorAll('[data-flap]').forEach((btn) => {
     const label = btn.querySelector('.flap');
-    if (!label || btn._flapReady) return; // the shared nav inits its CTA too: wrap once
+    if (!label || btn._flapReady) return;
     btn._flapReady = true;
     const chars = wrap(label);
     const go = () => run(btn, chars);
-    btn.flap = go; // lets a parent's hover trigger it (canvas tiles)
+    btn.flap = go;
     btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') go(); });
     btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) go(); });
   });

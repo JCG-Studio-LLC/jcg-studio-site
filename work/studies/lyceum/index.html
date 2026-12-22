@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyceum · An AI tutor for the classics</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/lyceum/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lyceum · An AI tutor for the classics">
+<meta property="og:description" content="Mark a line in the Meno. Lyceum asks a question in the margin. Product design, identity and reading editions.">
+<meta property="og:url" content="https://jcg.studio/work/studies/lyceum/">
+<meta property="og:image" content="https://jcg.studio/work/studies/lyceum/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Mark a line in the Meno. Lyceum asks a question in the margin. Product design, identity and reading editions.">
+<meta name="theme-color" content="#581932">
+<link rel="preload" href="fonts/CrimsonPro-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lyceum.css">
+<link rel="stylesheet" href="duo.css">
+<script defer src="lyceum.js"></script>
+<script defer src="duo.js"></script>
+<script defer src="dawn-light.js"></script>
+</head>
+<body>
+<svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 72 46">
+    <path stroke="currentColor" stroke-width="3.8" d="M0 3H48M0 13H48M0 23H48M0 33H48M0 43H48"/>
+    <path stroke="var(--foil,#d6a055)" stroke-width="2.8" d="M54 18H72M54 24H72M54 30H65"/>
+  </symbol>
+  <symbol id="signature" viewBox="0 0 530 100">
+    <use href="#mark" x="0" y="17" width="100" height="64"/>
+    <text x="124" y="80" font-size="100" letter-spacing="7" font-weight="420">LYCEUM</text>
+  </symbol>
+  <pattern id="etch" width="4" height="4" patternUnits="userSpaceOnUse">
+    <path d="M-1 1L1 -1M0 4L4 0M3 5L5 3" stroke="var(--rose)" stroke-width=".65"/>
+  </pattern>
+</svg>
+<main>
+  <header class="mast">
+    <div class="wrap">
+      <div class="masthead">
+        <h1><svg aria-hidden="true" viewBox="0 0 72 46"><use href="#mark"/></svg>Lyceum</h1>
+        <p>An AI tutor for the classics,<br><i>in the margin of the book.</i></p>
+      </div>
+      <ul class="services mono"><li>Product design</li><li>Brand identity</li><li>Print design</li><li>Launch social</li><li>AI automations</li></ul>
+    </div>
+  </header>
+  <section class="lesson wrap" aria-label="Argue in the margin">
+    <div class="running mono"><span>Meno &nbsp; / &nbsp; Doubling the square</span><span class="invitation">Argue in the margin</span><span id="hint">Tap a line</span></div>
+    <div class="reader">
+      <div class="passage">
+        <button class="line"><span><em>Each side of this square is two feet long.</em></span></button>
+        <button class="line"><span><em>Can you draw a square with twice the area?</em></span></button>
+        <button class="line"><span><em>I think I just double the side.</em></span></button>
+        <button class="line"><span><em>Then let me try a side of three feet.</em></span></button>
+        <button class="line"><span><em>Now draw the diagonal from corner to corner.</em></span></button>
+      </div>
+      <div class="margin"></div>
+      <div class="drawing"></div>
+    </div>
+    <div class="finish" hidden><i>The first square’s diagonal is a side of the second.</i><button class="mono">Read again</button></div>
+    <div class="announce" role="status"></div>
+  </section>
+
+  <section class="idea">
+    <div class="intro wrap"><h2>Where the argument goes</h2>
+      <p>A summary gives away the ending. Readers have always argued with books in the margins. I put the tutor there, beside the line you mark.</p></div>
+    <div class="pair photos"><img src="img/edition.webp" alt="The claret reading edition beside a pencil in morning light." width="1600" height="2000"><img src="img/spread.webp" alt="An open edition with a diagonal pencilled in the wide outer margin." width="1600" height="2000"></div>
+  </section>
+
+  <section class="identity">
+    <div class="intro wrap"><h2>Identity</h2><p>Five lines of type and a note in gilt. The mark is the page in miniature.</p></div>
+    <div class="lockup"><svg viewBox="0 0 530 100" role="img" aria-label="Lyceum"><use href="#signature"/></svg></div>
+    <div class="palette mono" aria-label="Colours by area in print and on screen">
+      <div><span>Claret<br>#581932</span></div><div><span>Plum<br>#281523</span></div><div><span>Rose<br>#B37669</span></div><div><span>Gilt<br>#D6A055</span></div><div><span>Vellum<br>#F7EDD6</span></div>
+    </div>
+    <div class="specimen wrap">
+      <div><div class="running mono"><span>Crimson Pro</span><span>Book text</span></div>
+        <p>From corner<br><i>to corner.</i></p></div>
+      <div><div class="running mono"><span>IBM Plex Mono</span><span>Lines &amp; keys</span></div>
+        <p>01 02 03 04 05<br>a&nbsp; b&nbsp; c&nbsp; d&nbsp; e</p></div>
+    </div>
+  </section>
+
+  <section class="print">
+    <div class="intro wrap"><h2>Room for a pencil</h2><p>I borrow the layout of a glossed page. A letter and a fine rule tie each note to its line, even on the classroom wall.</p></div>
+    <div id="paper"></div>
+  </section>
+
+  <section class="product">
+    <div class="intro wrap"><h2>A question beside the line</h2><p>The book gets the whole screen until you mark a line. The tutor quotes it and asks a question. You see its reading only after you write yours.</p></div>
+    <div class="devices"></div>
+    <div class="detail photos"><div><img src="img/spread.webp" alt="Detail of the printed margin and its letter keys." width="1600" height="2000" loading="lazy"></div><div><img src="img/edition.webp" alt="Gilt lettering on the cover." width="1600" height="2000" loading="lazy"></div></div>
+  </section>
+
+  <section id="duo" data-duo aria-labelledby="duo-title">
+    <div class="intro wrap">
+      <h2 id="duo-title">On the iPhone Duo</h2>
+      <p>Open, the screen is a book spread with the text on the left and the margin on the right. Closed, it shows one question about the line you mark.</p>
+    </div>
+    <div class="duo-demo">
+      <button type="button" class="toggle-duo" aria-controls="duo-screen" aria-expanded="true">Fold the Duo</button>
+      <div class="stage" id="duo-screen"></div>
+    </div>
+    <div class="compare" aria-hidden="true">
+      <span>Open spread</span><span>One question</span>
+    </div>
+    <div class="announce" role="status"></div>
+  </section>
+
+  <section class="wild">
+    <div class="intro wrap"><h2>In the wild</h2></div>
+    <img src="img/wild-seminar.webp" alt="Five readers and their teacher mid-argument." width="1600" height="1067" loading="lazy">
+    <div class="pair photos"><img src="img/wild-library.webp" alt="A few pages by the library window." width="1600" height="2000" loading="lazy"><img src="img/wild-tote.webp" alt="Two editions in a canvas bag on the back of a chair." width="1600" height="2000" loading="lazy"></div>
+    <img class="evening" src="img/wild-desk.webp" alt="A reader writing in the margin by lamplight." width="1600" height="2000" loading="lazy">
+  </section>
+
+  <section class="social">
+    <div class="intro wrap"><h2>Launch social</h2><p class="mono">@readlyceum</p></div>
+    <div class="kit"></div>
+  </section>
+
+  <section class="automation" id="automations">
+    <div class="intro wrap"><h2>AI automations</h2><p>I set up Claude to run Lyceum’s weekly work.</p></div>
+    <ul class="autos" data-autos>
+<li><button type="button" class="auto" data-path='[[0, &quot;Thursday evening: “Make a one-page seminar sheet.”&quot;], [1, &quot;Reads the class’s notes on this week’s reading&quot;], [0, &quot;Finds the three lines the class argues over most&quot;], [0, &quot;Quotes each line and adds one open question below it&quot;], [2, &quot;Saves a draft to the teacher without sending&quot;]]'><span class="nm">Seminar sheet</span><span class="pr">A week of class notes becomes one page for the teacher.</span><span class="flow" aria-hidden="true"><span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#D97757" stroke="#D97757" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span></span><span class="now" aria-hidden="true"><b></b><em>Thursday evening: “Make a one-page seminar sheet.”</em></span><span class="sr-only">Steps: Thursday evening: “Make a one-page seminar sheet.” Reads the class’s notes on this week’s reading Finds the three lines the class argues over most Quotes each line and adds one open question below it Saves a draft to the teacher without sending</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b></b><i></i><i></i></span><span class="lt"><i></i>Seminar sheet draft</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;When a teacher asks in Zendesk for a missing text: “Check for a public-domain translation.”&quot;], [0, &quot;Checks for a translation in the public domain&quot;], [0, &quot;Examines the scan&quot;], [2, &quot;Records the source, edition date and standard line numbering&quot;], [1, &quot;Drafts a reply with the findings&quot;], [1, &quot;Saves it as an internal note without sending&quot;]]'><span class="nm">Library requests</span><span class="pr">A teacher’s request becomes a library entry and a draft reply.</span><span class="flow" aria-hidden="true"><span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#D97757" stroke="#D97757" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span><span class="ln"><i></i></span><span class="nd zendesk"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><g fill="#03363D"><path d="M6 16a9 9 0 0 1 18 0z"/><path d="M26 7h12L26 22z"/><path d="M6 37L18 22v15z"/><path d="M20 37a9 9 0 0 1 18 0z"/></g></svg></span><small>Zendesk</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span></span><span class="now" aria-hidden="true"><b></b><em>When a teacher asks in Zendesk for a missing text: “Check for a public-domain translation.”</em></span><span class="sr-only">Steps: When a teacher asks in Zendesk for a missing text: “Check for a public-domain translation.” Checks for a translation in the public domain Examines the scan Records the source, edition date and standard line numbering Drafts a reply with the findings Saves it as an internal note without sending</span><span class="landed" aria-hidden="true"><span class="lp lp-note"><i></i><i></i><i></i></span><span class="lt"><i></i>Internal reply draft</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;Sunday: “Write a note home for families on a home plan.”&quot;], [1, &quot;Reads the week’s marked lines and answered questions&quot;], [0, &quot;Picks two of the student’s own margin notes&quot;], [0, &quot;Adds one question to ask at dinner&quot;], [2, &quot;Builds the email and schedules it for Sunday evening&quot;]]'><span class="nm">Note home</span><span class="pr">A student’s reading log becomes a Sunday email for the family.</span><span class="flow" aria-hidden="true"><span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#D97757" stroke="#D97757" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span><span class="ln"><i></i></span><span class="nd klaviyo"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#232426" d="M7 9h30l-7 8.5L37 26H7z"/><path fill="#232426" d="M7 9h3v27H7z"/></svg></span><small>Klaviyo</small></span></span><span class="now" aria-hidden="true"><b></b><em>Sunday: “Write a note home for families on a home plan.”</em></span><span class="sr-only">Steps: Sunday: “Write a note home for families on a home plan.” Reads the week’s marked lines and answered questions Picks two of the student’s own margin notes Adds one question to ask at dinner Builds the email and schedules it for Sunday evening</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b></b><i></i><i></i></span><span class="lt"><i></i>Sunday email scheduled</span></span></button></li>
+</ul>
+  </section>
+  <section class="ending">
+    <div class="dawn" data-dawn data-rise="scroll" data-x=".5" aria-hidden="true"></div>
+    <h2>The notes stay on the page<br>for the <i>next reading.</i></h2>
+    <a href="../../../#membership">Work with me</a>
+  </section>
+</main>
+<footer class="wrap mono"><span>Lyceum</span><span>Photographs of people are made with AI. App screens show demo data.</span></footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

@@ -1,20 +1,9 @@
-// Feedback (assets/css/feedback.css): the parts that need script.
-//   toast({ title, text, state, label, action, life, root }): a message that drops in under the top HUD row and leaves
-//     on its own: 4 s, 6 s with an action, never for an error. Hovering or focusing it pauses the time; the fuse along
-//     its bottom is the timer. state and label make its status line (queued, active, review, done, paused, error,
-//     note). action is { label, onClick }. Three at most; the oldest goes. Returns { el, dismiss }.
-//   busy(el, on): marks a button or a region busy (aria-busy; a button also turns aria-disabled). The button's lamp
-//     blinks (feedback.css) and, on a site page, the nav mark buds as the loader.
-//   initFeedback(root): .mark-loader buds while it is on screen (still with reduced motion); [data-dismiss] closes
-//     the notice it sits in; .empty-art[data-art="seed"|"mark"] gets its drawing.
-// Toasts are announced politely from one live region per root; an error toast is role="alert".
 import { reduced } from './reduce-motion.js';
 import { markD, FINAL_D, FPS } from './jcg-bud.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LIFE = 4000, LIFE_ACTION = 6000, MAX = 3;
 
-// ── Toast ─────────────────────────────────────────────────────────────
 function regionIn(root) {
   const host = root === document ? document.body : root.querySelector('.live-root') || root;
   let region = host.querySelector(':scope > .toasts');
@@ -41,14 +30,12 @@ export function toast({ title = '', text = '', state = '', label = '', action = 
     (ms ? `<i class="toast-fuse" aria-hidden="true" style="--life:${ms}ms"></i>` : '');
 
   let gone = false, timer = 0, left = ms, started = 0, held = false;
-  // Dismissed by hand (play layer), the toast breaks into grid cells that fold back into one block, the seed the mark
-  // grows from; timed out or pushed out, it just goes.
   const dismiss = (byHand = false) => {
     if (gone) return;
     gone = true;
     clearTimeout(timer);
     if (byHand === true && !reduced()) {
-      const COLS = 8, ROWS = 3, sc = 0, sr = 1;                        // the seed: the left cell of the middle row
+      const COLS = 8, ROWS = 3, sc = 0, sr = 1;
       const cells = document.createElement('span');
       cells.className = 'toast-cells';
       cells.setAttribute('aria-hidden', 'true');
@@ -69,7 +56,6 @@ export function toast({ title = '', text = '', state = '', label = '', action = 
   if (action) el.querySelector('.toast-action').addEventListener('click', () => { action.onClick?.(); dismiss(true); });
 
   if (ms && reduced()) {
-    // No fuse with reduced motion: a plain timer that holds while the toast is hovered or has focus.
     const run = () => { if (gone) return; held = false; started = performance.now(); timer = setTimeout(dismiss, Math.max(600, left)); };
     const hold = () => { if (held || gone) return; held = true; clearTimeout(timer); left -= performance.now() - started; };
     el.addEventListener('pointerenter', hold);
@@ -78,7 +64,7 @@ export function toast({ title = '', text = '', state = '', label = '', action = 
     el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget) && !el.matches(':hover')) run(); });
     run();
   } else if (ms) {
-    el.querySelector('.toast-fuse').addEventListener('animationend', dismiss);   // CSS pauses it on hover and focus
+    el.querySelector('.toast-fuse').addEventListener('animationend', dismiss);
   }
 
   const show = () => {
@@ -86,18 +72,15 @@ export function toast({ title = '', text = '', state = '', label = '', action = 
     [...region.children].slice(MAX).forEach((old) => old._dismiss?.());
     requestAnimationFrame(() => el.classList.add('is-in'));
   };
-  if (fresh) setTimeout(show, 100); else show();   // a new live region needs a moment before screen readers watch it
+  if (fresh) setTimeout(show, 100); else show();
   return { el, dismiss };
 }
 
-// ── Busy ──────────────────────────────────────────────────────────────
 export function busy(el, on = true) {
   if (on) el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
   if (el.matches('button, .btn')) { if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); }
 }
 
-// ── Mark loader ───────────────────────────────────────────────────────
-// The Motion tab's loader loop: one block buds out to the logo, holds, buds back, holds. 128 frames at 60 fps.
 const LOOP = 128;
 const loopFrame = (f) => { const c = f % LOOP; return c < 52 ? 8 + c : c < 64 ? 60 : c < 116 ? 60 - (c - 64) : 8; };
 function initLoader(el) {
@@ -119,7 +102,6 @@ function initLoader(el) {
   }).observe(el);
 }
 
-// ── Notice ────────────────────────────────────────────────────────────
 function initDismiss(btn) {
   const notice = btn.closest('.notice');
   if (!notice) return;
@@ -133,7 +115,6 @@ function initDismiss(btn) {
   });
 }
 
-// ── Empty-state art: the budding's first block, or the whole mark ─────
 const SEED = '<svg viewBox="133.75 58.75 62.5 62.5" aria-hidden="true" focusable="false"><path d="' + markD(8) + '"/></svg>';
 const MARK = '<svg viewBox="0 0 450 180" aria-hidden="true" focusable="false"><path d="' + FINAL_D + '"/></svg>';
 

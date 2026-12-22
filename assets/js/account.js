@@ -1,8 +1,5 @@
-// The nav's sign-in status. Signed out: "Login". Signed in: "Dashboard" and "Logout".
-// Reads only whether this browser holds an unexpired session; the server checks every request to the queue itself.
-// Loaded by site-menu.js before it builds the menu, so the links added here behave like the rest.
 
-const KEY = 'jcgq.session';                                   // same key as login/login.js
+const KEY = 'jcgq.session';
 const LOGIN = new URL('../../login/', import.meta.url).href;
 const DASHBOARD = new URL('../../dashboard/', import.meta.url).href;
 
@@ -29,7 +26,7 @@ for (const hud of document.querySelectorAll('.hud-actions')) {
     entry.after(exit);
     entries.push(entry); exits.push(exit);
   }
-  if (!hud.querySelector('.hud-subscribe')) {                 // the bar has room for one more button, not two
+  if (!hud.querySelector('.hud-subscribe')) {
     const entry = link('Login', 'hud-subscribe hud-account');
     const exit = link('Logout', 'hud-subscribe hud-account hud-logout');
     hud.prepend(entry, exit);
@@ -46,11 +43,11 @@ function render() {
 exits.forEach((a) => {
   a.addEventListener('click', (e) => {
     e.preventDefault();
-    try { localStorage.removeItem(KEY); } catch { /* storage blocked: nothing was kept */ }
+    try { localStorage.removeItem(KEY); } catch {   }
     render();
   });
 });
 
 render();
-addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) render(); });   // signed in or out in another tab
-addEventListener('pageshow', (e) => { if (e.persisted) render(); });                      // back button
+addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) render(); });
+addEventListener('pageshow', (e) => { if (e.persisted) render(); });

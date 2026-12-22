@@ -1,15 +1,3 @@
-// Forms and controls (assets/css/controls.css): the behaviour that needs script. Every control works as plain HTML;
-// this adds what HTML can't do alone:
-//   - character counters (.field-meta[data-counter] next to an input or textarea with maxlength), padded so they never jitter
-//   - slider readouts and fill (.range: the <output> in its field, --f for the fill, --n for the dots)
-//   - the stepper's buttons (.stepper: tap to step, hold to repeat, ends disabled at min and max)
-//   - the upload list (.dropzone[data-dropzone]: drop or choose, remove, one scan when files land)
-//   - password reveal ([data-show-password] in a control)
-//   - validation for form[data-validate]: nothing is wrong until you leave a field that has something in it, or send.
-//     Then each field says what to do, an error summary at the top lists them, and fixing a field clears it at once.
-//   - form[data-confirm="QUEUED"]: a valid send blinks the button's lamp and raises the chip (Signal Confirm), then
-//     fires "controls:sent" (detail.data is the FormData) for the page to act on.
-// initControls(root) wires everything under root (a document or a shadow root), once per element.
 import { reduced } from './reduce-motion.js';
 import { scan } from './scanline.js';
 import { markD, FINAL_D, MARK_END, FPS } from './jcg-bud.js';
@@ -21,7 +9,6 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 let uid = 0;
 const ensureId = (el) => el.id || (el.id = `ctl-${++uid}`);
 
-// ── Counter ───────────────────────────────────────────────────────────
 function initCounter(meta) {
   const el = fieldOf(meta)?.querySelector('input[maxlength], textarea[maxlength]');
   if (!el) return;
@@ -36,7 +23,6 @@ function initCounter(meta) {
   update();
 }
 
-// ── Range ─────────────────────────────────────────────────────────────
 function initRange(input) {
   const out = fieldOf(input)?.querySelector('output');
   const min = input.min === '' ? 0 : +input.min, max = input.max === '' ? 100 : +input.max;
@@ -48,14 +34,12 @@ function initRange(input) {
   const update = () => {
     const f = ((+input.value - min) / (max - min || 1)).toFixed(4);
     input.style.setProperty('--f', f);
-    field?.style.setProperty('--f', f);                                // for the handle's bracket, a sibling of the input
+    field?.style.setProperty('--f', f);
     if (out) out.textContent = `${input.value}${unit}`;
   };
   input.addEventListener('input', update);
   input.form?.addEventListener('reset', () => requestAnimationFrame(update));
   update();
-  // The handle's bracket (play layer): corner brackets round the needle that follow it from step to step on the HUD
-  // overshoot (controls.css .range-thumb; left comes from --f, so the transition does the snapping).
   const bracket = document.createElement('span');
   bracket.className = 'range-thumb ticks';
   bracket.setAttribute('aria-hidden', 'true');
@@ -65,7 +49,6 @@ function initRange(input) {
   new ResizeObserver(() => { sit(); if (steps) input.classList.toggle('range--dense', (input.clientWidth - 10) / steps < 6); }).observe(input);
 }
 
-// ── Stepper ───────────────────────────────────────────────────────────
 function initStepper(box) {
   const input = box.querySelector('input');
   if (!input) return;
@@ -85,7 +68,6 @@ function initStepper(box) {
     const d = +btn.dataset.step, off = () => btn.getAttribute('aria-disabled') === 'true';
     let wait = 0, repeat = 0, pressed = false;
     const stop = () => { clearTimeout(wait); clearInterval(repeat); };
-    // Pointer: step on press, hold to repeat (after 400 ms, every 80 ms). Keyboard: Enter and Space step once.
     btn.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || off()) return;
       pressed = true;
@@ -103,7 +85,6 @@ function initStepper(box) {
   sync();
 }
 
-// ── Upload ────────────────────────────────────────────────────────────
 const size = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 function initDropzone(zone) {
   const input = zone.querySelector('input[type="file"]');
@@ -112,7 +93,7 @@ function initDropzone(zone) {
   let list = field.querySelector('.file-list');
   if (!list) { list = document.createElement('ul'); list.className = 'file-list'; list.hidden = true; zone.after(list); }
   const host = zone.querySelector('.dropzone-scan');
-  const held = new DataTransfer();                     // the files the field holds; the input mirrors it
+  const held = new DataTransfer();
   const render = () => {
     input.files = held.files;
     list.innerHTML = [...held.files].map((f, i) =>
@@ -127,7 +108,7 @@ function initDropzone(zone) {
       held.items.add(f); added++;
     }
     render();
-    if (added && host) scan(host);                    // one sweep: the files landed
+    if (added && host) scan(host);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   };
   input.addEventListener('change', () => add([...input.files]));
@@ -145,7 +126,6 @@ function initDropzone(zone) {
   input.form?.addEventListener('reset', () => { held.items.clear(); requestAnimationFrame(render); });
 }
 
-// ── Password ──────────────────────────────────────────────────────────
 function initShowPassword(btn) {
   const input = btn.closest('.control')?.querySelector('input');
   if (!input) return;
@@ -158,8 +138,6 @@ function initShowPassword(btn) {
   });
 }
 
-// ── Validation ────────────────────────────────────────────────────────
-// Messages say what to do. A field can override any of them: data-msg-required, data-msg-type, data-msg-pattern.
 const MSG = {
   valueMissing: (el) => el.dataset.msgRequired || (el.type === 'radio' ? 'Choose one.' : el.type === 'file' ? 'Add a file.' : el.type === 'checkbox' ? 'Tick this to go on.' : 'This one is needed.'),
   typeMismatch: (el) => el.dataset.msgType || (el.type === 'email' ? 'Enter an email like name@company.com.' : el.type === 'url' ? 'Enter a full link, starting https://' : 'Check the format.'),
@@ -250,7 +228,6 @@ function signal(form) {
   live.textContent = `${chip.textContent}.`;
   clearTimeout(form._signal);
   form._signal = setTimeout(() => { btn.classList.remove('is-confirming'); chip.classList.remove('is-on'); live.textContent = ''; bud.classList.remove('is-on'); }, 2400);
-  // The bud (play layer): beside the button, one block grows into the whole mark, the logo's own build.
   let bud = form.querySelector('.send-bud');
   if (!bud) { bud = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); bud.setAttribute('class', 'send-bud'); bud.setAttribute('viewBox', '0 0 450 180'); bud.setAttribute('aria-hidden', 'true'); bud.innerHTML = '<path/>'; btn.after(bud); }
   const path = bud.querySelector('path');
@@ -264,10 +241,9 @@ function signal(form) {
   form.dispatchEvent(new CustomEvent('controls:sent', { bubbles: true, detail: { data: new FormData(form) } }));
 }
 function initForm(form) {
-  form.noValidate = true;                              // our messages instead of the browser's bubbles (without JS, the bubbles stay)
+  form.noValidate = true;
   let tried = false;
   const fields = () => [...form.querySelectorAll('.field')].filter((f) => controlsOf(f).length);
-  // Punish late: leaving a field that has something in it, or any field after a first send.
   form.addEventListener('focusout', (e) => {
     const field = fieldOf(e.target);
     if (!field || field.contains(e.relatedTarget)) return;
@@ -275,7 +251,6 @@ function initForm(form) {
     if (!found) { mark(field, null); return; }
     if (tried || controlsOf(field).some(valueOf) || field.classList.contains('is-invalid')) mark(field, found);
   });
-  // Reward early: a field already marked wrong updates as you fix it.
   const recheck = (e) => { const field = fieldOf(e.target); if (field?.classList.contains('is-invalid')) mark(field, problem(field)); };
   form.addEventListener('input', recheck);
   form.addEventListener('change', recheck);
@@ -292,13 +267,10 @@ function initForm(form) {
     tried = false;
     requestAnimationFrame(() => { fields().forEach((f) => mark(f, null)); summarise(form, []); });
   });
-  // Hold to send (play layer, press.js fuse): once everything checks out, Send is a hold, so a stray tap never sends.
-  // While something is wrong, a click sends as before and the form shows what to fix.
   const send = form.querySelector('[type="submit"]');
   if (send && form.dataset.confirm !== undefined) fuse(send, { onConfirm: () => form.requestSubmit(send), active: () => fields().every((f) => !problem(f)) });
 }
 
-// ── Wire-up ───────────────────────────────────────────────────────────
 export function initControls(root = document) {
   const each = (sel, fn) => root.querySelectorAll(sel).forEach((el) => { if (el._ctl) return; el._ctl = true; fn(el); });
   each('.field-meta[data-counter]', initCounter);

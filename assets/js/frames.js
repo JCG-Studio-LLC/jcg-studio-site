@@ -1,9 +1,3 @@
-// Frame interiors for Studio Concept tiles.
-// Portfolio tiles are FLAT GREY until real media lands: no drawn "art", fake UI,
-// or procedural content inside a portfolio rect (real work will be JPG/GIF/MP4
-// via `poster` / `src` in concepts.json). canvas.js renders the grey tile plus a
-// quiet mono label itself. The only live interior is the end-of-floor plan card,
-// which is real HTML (Membership plans), not pretend portfolio media.
 
 const T = {
   plan: (c, f, o) => `

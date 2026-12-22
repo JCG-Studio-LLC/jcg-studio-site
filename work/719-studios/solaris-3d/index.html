@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solaris Loft 3D — 719 Studios — JCG Studio</title>
 <meta name="description" content="Walk around the Solaris Loft in 3D, in daylight, golden hour or studio light.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0C0E">
 <link rel="stylesheet" href="../../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../../assets/css/base.css">
@@ -20,8 +20,6 @@
 <script>if (/[?&]cover\b/.test(location.search)) document.documentElement.classList.add('is-cover');</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>
-/* Start the model and the Draco decoder downloading now, in parallel with the module graph (they used to be requested only
-   after every script had loaded). The URLs match the ones the viewer asks for, so its own request is served from this one. */
 (function () {
   var phone = matchMedia('(max-width: 760px)').matches, coarse = matchMedia('(pointer: coarse)').matches, cover = /[?&]cover\b/.test(location.search);
   var model = new URL('assets/solaris.glb?v=20261019-1', location.href).href, d = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
@@ -33,9 +31,7 @@
   html, body { margin: 0; height: 100%; background: #c8c4bd; color: var(--chrome); overflow: hidden; }
   body { font: 15px/1.45 var(--font-sans, Arial, sans-serif); -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
-  /* cover = a backdrop inside another page (hero, Work-floor card): it must never take a touch. iOS/iPadOS WebKit lets a touch-action:none canvas inside an iframe swallow the swipe even when the iframe has pointer-events:none, so the cover itself says pan-y + no hit-testing (!important beats the inline touch-action OrbitControls sets) */
   html.is-cover, html.is-cover body, html.is-cover canvas { touch-action: pan-y !important; pointer-events: none !important; -webkit-user-select: none; user-select: none; }
-  /* a cover shows nothing until its model is in, then fades it up (a lone wall used to sit there while the rest loaded) */
   html.is-cover canvas { opacity: 0; transition: opacity .7s ease; }
   html.is-cover.is-ready canvas { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { html.is-cover canvas { transition: none; } }
@@ -57,7 +53,6 @@
   button:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
   button:disabled { opacity: .35; cursor: default; }
   [hidden] { display: none !important; }
-  /* bottom right: the overview button, always on screen */
   .corner { position:fixed; right:24px; bottom:24px; display:flex; align-items:flex-end; gap:12px; }
   .corner .fit { width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--line); background:rgba(20,22,24,.9); color:var(--chrome); border-radius:3px; cursor:pointer; padding:0; }
   .corner .fit svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:square; }
@@ -78,9 +73,9 @@
   .hud-brand .hud-back:hover, .hud-brand .hud-back:focus-visible { color:var(--chrome); background:var(--void-3); }
   .bar { padding:calc(var(--nav-h) + 12px) var(--edge) 0; }
   .is-cover .hud-brand, .is-cover .hud-actions { display:none !important; }
-  .is-embed .hud-brand, .is-embed .hud-actions { display:none !important; }   /* ?embed: in the Work floor's panel, under the site's own nav */
-  .is-embed .bar { padding:14px 64px 0 16px; }   /* room for the panel's × */
-  .is-hub .bar { padding:12px 16px 0; justify-content:flex-end; }   /* ?hub: inside the 719 Studios page, under its studio switch (JC 2026-10-19) */
+  .is-embed .hud-brand, .is-embed .hud-actions { display:none !important; }
+  .is-embed .bar { padding:14px 64px 0 16px; }
+  .is-hub .bar { padding:12px 16px 0; justify-content:flex-end; }
   .is-hub .bar .title { display:none; }
   @media(max-width:760px) { .is-hub .bar { padding:10px 10px 0; } .is-hub .bar .switch button { padding:0 9px; } }
 </style>
@@ -106,7 +101,6 @@
   </details>
 </div>
 <script>
-// Back: to wherever the visitor came from on this site (the Work floor keeps its place); otherwise to the Work floor.
 document.getElementById('back').addEventListener('click', (e) => {
   try { if (history.length > 1 && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } } catch (err) {}
 });

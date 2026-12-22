@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baffle — Launch | JCG Studio</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/baffle/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Baffle — Launch | JCG Studio">
+<meta property="og:description" content="A product launch in section. Identity, print, packaging, digital design and spec desk automation for Baffle acoustic panels.">
+<meta property="og:url" content="https://jcg.studio/work/studies/baffle/">
+<meta property="og:image" content="https://jcg.studio/work/studies/baffle/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A product launch in section. Identity, print, packaging, digital design and spec desk automation for Baffle acoustic panels.">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Archivo-VF.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/DepartureMono-Regular.woff2">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="pieces.css">
+<script defer src="drawing.js"></script>
+<script defer src="room.js"></script>
+<script defer src="pieces.js"></script>
+<script defer src="screens.js"></script>
+<script defer src="desk.js"></script>
+<script defer src="dawn-light.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+ <g id="mark" fill="currentColor"><path d="M0 0h39v31H0zM51 0h39v31H51z"/><path fill="#FF5123" d="M0 34h90v9H0z"/></g>
+ <g id="logo" fill="currentColor" fill-rule="evenodd">
+  <use href="#mark" y="25"/>
+  <path d="M105 1h47q25 0 25 17 0 11-11 14 14 3 14 16 0 20-27 20h-48zM125 16v11h25q7 0 7-5.5T150 16zM125 41v12h27q8 0 8-6t-8-6z"/>
+  <path d="M184 33q1-18 31-18 29 0 29 21v21q0 7 2 11h-19l-1.5-6Q218 70 203 70q-21 0-21-16 0-14 21-16l18-2q5-.6 5-3.5 0-5-11-5-11 0-12 5.5zM226 44l-18 2.8q-7 1.2-7 5.4 0 5 9 5 16 0 16-12z"/>
+  <path d="M255 68V31h-8V17h8q0-17 22-17h10v12h-7q-6 0-6 5h22q0-17 22-17h10v12h-7q-6 0-6 5h13v14h-13v37h-19V31h-22v37zM333 1h19v67h-19z"/>
+  <path d="M421 47h-45q1 10 14 10 9 0 12-5h19q-5 18-31 18-33 0-33-27 0-28 32-28 34 0 32 32zM376 37h26q-1-9-13-9-11 0-13 9z"/>
+ </g>
+ <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M-1 1L1-1M0 5L5 0M4 6L6 4" fill="none" stroke="currentColor" stroke-width=".45"/></pattern>
+ <pattern id="fine" patternUnits="userSpaceOnUse" width="2.5" height="2.5"><path d="M-1 1L1-1M0 2.5L2.5 0M1.5 3.5L3.5 1.5" fill="none" stroke="currentColor" stroke-width=".2"/></pattern>
+</defs>
+</svg>
+<header class="wrap mast">
+ <span><b>JCG Studio</b></span>
+ <details><summary>Project index</summary><nav>
+ <a href="#idea">The idea</a><a href="#panel">The panel</a><a href="#identity">Identity</a><a href="#print">Print and packaging</a><a href="#library">Spec library</a><a href="#photos">In the wild</a><a href="#social">Social kit</a><a href="#desk">AI automations</a>
+ </nav></details>
+</header>
+<main>
+ <section class="hero">
+  <div class="wrap title">
+   <h1 aria-label="Baffle"><svg viewBox="0 0 422 70" aria-hidden="true"><use href="#logo"/></svg></h1>
+   <p>Oak and felt acoustic panels<br>for walls and ceilings.</p>
+  </div>
+  <div class="wrap roomTools">
+   <button class="clap mono" id="clap"><svg width="29" height="29" viewBox="-15 -15 30 30" fill="none" stroke="currentColor"><circle r="13.5"/><circle r="9"/><circle r="4.5" fill="currentColor"/></svg>Tap to clap</button>
+   <div class="toggle" role="group" aria-label="Room treatment"><button aria-pressed="false">Panels off</button><button aria-pressed="true">Panels on</button></div>
+  </div>
+  <button id="room" aria-label="Clap in the dining room. The glass, floor and ceiling reflect sound. Baffle absorbs it on the right."></button>
+  <ul class="wrap services mono"><li>Brand identity</li><li>Print and packaging</li><li>Trade-show stand</li><li>Website and spec library</li><li>Spec desk automation</li></ul>
+ </section>
+ <section class="chapter wrap" id="idea">
+  <div class="intro"><h2>The photograph<br>and the section</h2><p>The photograph shows how the dining room feels at dusk. I draw a section to show what holds the wall together.</p></div>
+  <div class="diptych"><img src="img/room-restaurant.webp" alt="Evening light on the dining room’s oak wall."><div id="detail"></div></div>
+ </section>
+ <section class="wrap chapter" id="panel">
+  <div class="intro"><h2>Every panel<br>comes apart</h2><p>Screws hold the layers together. At the next fit-out, Baffle takes the oak back for another room.</p></div>
+  <div class="explore">
+   <label for="pull" class="mono">Drag the panel apart <span aria-hidden="true">↔</span></label>
+   <input type="range" id="pull" min="0" max="100" value="0">
+   <div id="assembly"></div>
+   <ol id="key"></ol>
+  </div>
+ </section>
+ <section class="wrap chapter" id="identity">
+  <div class="intro"><h2>Identity</h2><p>Two oak slats and a strip of felt make the mark. I keep the orange for the felt in section.</p></div>
+  <div class="brand"><svg viewBox="0 0 422 70" role="img" aria-label="Baffle"><use href="#logo"/></svg></div>
+  <div id="palette"></div><p class="mono legend">Colour by area across print and screens</p>
+  <div class="type"><div><span class="mono">Archivo / Expanded</span><div>Solid oak</div></div><div><span class="mono">Departure Mono</span><div>27 × 21 mm</div></div></div>
+ </section>
+ <section class="chapter wrap" id="print">
+  <div class="intro"><h2>A section on<br>every piece</h2><p>I follow one cut through oak, felt and air to the wall. The same line runs across a sample box and along a street.</p></div>
+  <div class="gallery" id="objects"></div>
+ </section>
+ <section class="chapter wrap" id="library">
+  <div class="intro"><h2>A file set for<br>each mounting</h2><p>I organise the spec library by the gap behind the felt. Each mounting has its own drawing, test report and Revit file. All three are free, with no sign-up.</p></div>
+  <div id="devices"></div>
+ </section>
+ <section class="chapter wrap" id="photos">
+  <div class="intro"><h2>In the wild</h2></div>
+  <div id="wild" class="gallery"></div>
+ </section>
+ <section class="chapter wrap" id="social">
+  <div class="intro"><h2>Social kit</h2><p>On Instagram, I take the section one layer at a time.</p></div>
+  <div id="feed"></div>
+ </section>
+ <section class="chapter wrap automation" id="desk">
+  <div class="intro"><h2>AI automations</h2><p>I set rules in Claude.</p></div>
+  
+  <ul class="autos" data-autos>
+   <li><button type="button" class="auto"
+    data-steps='[&quot;Claude checks the finish and mounting (0, 25 or 50 mm air gap).&quot;,&quot;Claude drafts a reply with all three files in the architect’s Gmail thread and never sends it.&quot;,&quot;Claude finds the matching section drawing, test report and Revit file in Baffle’s spec folder in Drive.&quot;]'
+    data-path='[[0,&quot;When an architect emails the spec desk: “Draft a reply with the matching files.”&quot;],[1,&quot;Claude reads the request in Gmail.&quot;],[0,&quot;Claude checks the finish and air gap (0, 25 or 50 mm).&quot;],[2,&quot;Claude finds the section drawing, test report and Revit file in Drive.&quot;],[1,&quot;Claude leaves a draft with all three files in the same thread.&quot;]]'>
+    <span class="nm">Spec requests</span>
+    <span class="pr">Claude drafts a reply to each spec request.</span>
+    <span class="flow" aria-hidden="true">
+     <span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd gmail"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26V8q0-5 5-2l10 7.6L26 6q5-3 5 2v18h-6V14.3L16 21l-9-6.7V26z"/></svg></span><small>Gmail</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd drive"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M10.8 2h10.4L32 21H21.6zM9.9 3.8l5.2 9.1-9.4 16.3L.3 20zM11.7 22.6h19.6L27 30H7.4z"/></svg></span><small>Drive</small></span>
+    </span>
+    <span class="now" aria-hidden="true"><b></b><em>When an architect emails the spec desk: “Draft a reply with the matching files.”</em></span>
+    <span class="sr-only">Claude checks the finish and mounting (0, 25 or 50 mm air gap). Claude drafts a reply with all three files in the architect’s Gmail thread and never sends it. Claude finds the matching section drawing, test report and Revit file in Baffle’s spec folder in Drive.</span>
+    <span class="landed" aria-hidden="true"><span class="lp"><svg viewBox="0 0 108 64" fill="currentColor" aria-hidden="true"><path d="M6 6h16v12h-3v-7l-5 4-5-4v7H6z"/><path fill="var(--paper)" d="M6 6h16l-8 6z"/><text x="29" y="15" font-family="Departure,monospace" font-size="10">Draft</text><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M6 23h96M7 30h70M7 35h51"/><g transform="translate(6 41)"><path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M0 0h28v17H0zM6 4v7q0 4 4 2l1-2V5q-2-3-3 0v6M15 6h9m-9 4h6"/></g><g transform="translate(40 41)"><path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M0 0h28v17H0zM6 4v7q0 4 4 2l1-2V5q-2-3-3 0v6M15 6h9m-9 4h6"/></g><g transform="translate(74 41)"><path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M0 0h28v17H0zM6 4v7q0 4 4 2l1-2V5q-2-3-3 0v6M15 6h9m-9 4h6"/></g></svg></span><span class="lt"><i></i>Draft · 3 files</span></span>
+   </button></li>
+   <li><button type="button" class="auto"
+    data-steps='[&quot;Claude starts a collection booking when a contractor submits the form before a fit-out.&quot;,&quot;Claude reads the site address, panel count, access notes and preferred dates in Forms.&quot;,&quot;Claude logs the form in a new “Take-back” row in Sheets.&quot;,&quot;Claude drafts a collection booking email to the carrier in Gmail.&quot;]'
+    data-path='[[0,&quot;When a contractor submits the form: “Prepare the collection booking.”&quot;],[1,&quot;Claude reads the site address, panel count, access notes and preferred dates.&quot;],[2,&quot;Claude adds a row to the “Take-back” sheet.&quot;],[3,&quot;Claude drafts a collection email to the carrier in Gmail.&quot;]]'>
+    <span class="nm">Panel take-back</span>
+    <span class="pr">Claude logs the form and drafts a booking.</span>
+    <span class="flow" aria-hidden="true">
+     <span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd forms"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M6 2h13l7 7v19q0 2-2 2H6z"/><g fill="var(--paper)"><path d="M19 3v6h6z"/><path d="M9 13h2v2H9zm4 0h10v2H13z"/><path d="M9 18h2v2H9zm4 0h10v2H13z"/><path d="M9 23h2v2H9zm4 0h10v2H13z"/></g></svg></span><small>Forms</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd sheets"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M6 2h13l7 7v19q0 2-2 2H6z"/><g fill="var(--paper)"><path d="M19 3v6h6z"/><path fill-rule="evenodd" d="M9 13h14v12H9zm2 2v3h4v-3zm6 0v3h4v-3zm-6 5v3h4v-3zm6 0v3h4v-3z"/></g></svg></span><small>Sheets</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd gmail"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26V8q0-5 5-2l10 7.6L26 6q5-3 5 2v18h-6V14.3L16 21l-9-6.7V26z"/></svg></span><small>Gmail</small></span>
+    </span>
+    <span class="now" aria-hidden="true"><b></b><em>When a contractor submits the form: “Prepare the collection booking.”</em></span>
+    <span class="sr-only">Claude starts a collection booking when a contractor submits the form before a fit-out. Claude reads the site address, panel count, access notes and preferred dates in Forms. Claude logs the form in a new “Take-back” row in Sheets. Claude drafts a collection booking email to the carrier in Gmail.</span>
+    <span class="landed" aria-hidden="true"><span class="lp"><svg viewBox="0 0 108 64" fill="currentColor" aria-hidden="true"><text x="6" y="14" font-family="Departure,monospace" font-size="10">Take-back</text><path fill="var(--chalk)" d="M1 20h106v37H1z"/><path fill="none" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round" d="M0 20h108M0 31h108M0 45h108M0 56h108M33 20v36m17 0V20m28 0v36"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M1 31h106v14H1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 38h21m11 0h6m11 0h14m15 0h17"/></svg></span><span class="lt"><i></i>Take-back row</span></span>
+   </button></li>
+   <li><button type="button" class="auto"
+    data-steps='[&quot;Every Monday morning, Claude lists last week’s tenders.&quot;,&quot;Claude reads the projects in HubSpot that specify Baffle.&quot;,&quot;Claude posts a draft list of firms, rooms and contacts for the sales lead in Slack’s #projects channel.&quot;]'
+    data-path='[[0,&quot;Every Monday morning: “List the projects that went out to tender last week.”&quot;],[1,&quot;Claude reads the projects in HubSpot that specify Baffle.&quot;],[0,&quot;Claude lists the firm, room and contact for each tender.&quot;],[2,&quot;Claude posts a draft for the sales lead in #projects.&quot;]]'>
+    <span class="nm">Monday tenders</span>
+    <span class="pr">Last week’s tenders go into a Slack draft.</span>
+    <span class="flow" aria-hidden="true">
+     <span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd hubspot"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 6l14 11V5m1 13L10 28"/><circle cx="21" cy="18" r="7"/><circle cx="5" cy="5" r="3.5"/><circle cx="20" cy="4" r="3"/><circle cx="10" cy="28" r="2.6"/></svg></span><small>HubSpot</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd slack"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><g transform="rotate(0 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g><g transform="rotate(90 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g><g transform="rotate(180 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g><g transform="rotate(270 16 16)"><rect x="2" y="10" width="13" height="5" rx="2.5"/><path d="M15 8h-2.5A2.5 2.5 0 1 1 15 5.5z"/></g></svg></span><small>Slack</small></span>
+    </span>
+    <span class="now" aria-hidden="true"><b></b><em>Every Monday morning: “List the projects that went out to tender last week.”</em></span>
+    <span class="sr-only">Every Monday morning, Claude lists last week’s tenders. Claude reads the projects in HubSpot that specify Baffle. Claude posts a draft list of firms, rooms and contacts for the sales lead in Slack’s #projects channel.</span>
+    <span class="landed" aria-hidden="true"><span class="lp"><svg viewBox="0 0 108 64" fill="currentColor" aria-hidden="true"><text x="6" y="14" font-family="Departure,monospace" font-size="10">#projects</text><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M0 20h108"/><path d="M7 27h4v4H7z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M17 29h26m6 0h17m6 0h23"/><path d="M7 38h4v4H7z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M17 40h26m6 0h17m6 0h23"/><path d="M7 49h4v4H7z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M17 51h26m6 0h17m6 0h23"/></svg></span><span class="lt"><i></i>Draft · #projects</span></span>
+   </button></li>
+   <li><button type="button" class="auto"
+    data-steps='[&quot;Claude runs the rule when someone orders a sample box.&quot;,&quot;Claude reads the Shopify order for four oak finishes and two felts.&quot;,&quot;Claude makes the shipping label in ShipStation.&quot;,&quot;Claude logs the project and contact in HubSpot and sets a follow-up for two weeks later.&quot;]'
+    data-path='[[0,&quot;On each sample order: “Make the label and set a follow-up.”&quot;],[1,&quot;Claude reads the Shopify order for four oak finishes and two felts.&quot;],[2,&quot;Claude makes the shipping label in ShipStation.&quot;],[3,&quot;Claude logs the project and contact in HubSpot.&quot;],[3,&quot;Claude schedules a two-week follow-up to ask what the project needs next.&quot;]]'>
+    <span class="nm">Sample boxes</span>
+    <span class="pr">Each order gets a label and a follow-up.</span>
+    <span class="flow" aria-hidden="true">
+     <span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd shopify"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 11C10 -1 17 -1 17 8M11 10C13 0 19 -1 20 7"/><path d="M5 10l16-5 2 26-21-4zm17.5-4 4.5 2 3 21-5.5 1.8z"/><path fill="var(--paper)" d="M17 11q-8-1-8 5c0 3 5 4 4 6-.5 1-2 1-4-1l-1 3q7 4 8-2c1-4-5-5-4-7q1-1.5 4-.5z"/></svg></span><small>Shopify</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd shipstation"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path fill="var(--paper)" d="M16 4l2.7 8.3H28l-7.4 5.4 2.9 9L16 21l-7.5 5.7 2.9-9L4 12.3h9.3z"/></svg></span><small>ShipStation</small></span>
+     <span class="ln"><i></i></span>
+     <span class="nd hubspot"><span class="chip"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 6l14 11V5m1 13L10 28"/><circle cx="21" cy="18" r="7"/><circle cx="5" cy="5" r="3.5"/><circle cx="20" cy="4" r="3"/><circle cx="10" cy="28" r="2.6"/></svg></span><small>HubSpot</small></span>
+    </span>
+    <span class="now" aria-hidden="true"><b></b><em>On each sample order: “Make the label and set a follow-up.”</em></span>
+    <span class="sr-only">Claude runs the rule when someone orders a sample box. Claude reads the Shopify order for four oak finishes and two felts. Claude makes the shipping label in ShipStation. Claude logs the project and contact in HubSpot and sets a follow-up for two weeks later.</span>
+    <span class="landed" aria-hidden="true"><span class="lp"><svg viewBox="0 0 108 64" fill="currentColor" aria-hidden="true"><path d="M6 6h9v8H6zm12 0h9v8h-9zM6 16h21v2H6z"/><text x="34" y="15" font-family="Departure,monospace" font-size="10">Baffle</text><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M0 23h108M6 29h46m-46 5h31M80 0v23"/><path d="M85 4h5v5h-5zm9 0h8v4h-8zm-9 8h4v6h-4zm6-2h4v4h-4zm6 0h5v8h-8v-2h3z"/><path d="M6 41h1v17h-1z"/><path d="M9 41h2v17h-2z"/><path d="M12 41h1v17h-1z"/><path d="M15 41h1v17h-1z"/><path d="M18 41h2v17h-2z"/><path d="M21 41h2v17h-2z"/><path d="M24 41h1v17h-1z"/><path d="M27 41h2v17h-2z"/><path d="M30 41h1v17h-1z"/><path d="M33 41h1v17h-1z"/><path d="M36 41h1v17h-1z"/><path d="M39 41h2v17h-2z"/><path d="M42 41h2v17h-2z"/><path d="M45 41h1v17h-1z"/><path d="M48 41h2v17h-2z"/><path d="M51 41h1v17h-1z"/><path d="M54 41h2v17h-2z"/><path d="M57 41h2v17h-2z"/><path d="M60 41h2v17h-2z"/><path d="M63 41h1v17h-1z"/><path d="M66 41h1v17h-1z"/><path d="M69 41h2v17h-2z"/><path d="M72 41h1v17h-1z"/><path d="M75 41h2v17h-2z"/><path d="M78 41h1v17h-1z"/><path d="M81 41h1v17h-1z"/><path d="M84 41h2v17h-2z"/><path d="M87 41h2v17h-2z"/><path d="M90 41h1v17h-1z"/><path d="M93 41h1v17h-1z"/><path d="M96 41h2v17h-2z"/><path d="M99 41h1v17h-1z"/></svg></span><span class="lt"><i></i>Shipping label</span></span>
+   </button></li>
+  </ul>
+ </section>
+ <section class="ending">
+  <div class="dawn" data-dawn data-rise="scroll" data-x=".5" data-y="1" data-reach=".92"></div>
+  <h2>The oak goes back up<br>in another room.</h2>
+  <a href="../../../#membership">Work with me <span>↗</span></a>
+ </section>
+</main>
+<footer class="wrap"><span><b>Baffle</b></span><a href="#top">Back to top ↑</a></footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

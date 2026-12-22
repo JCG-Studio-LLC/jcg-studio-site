@@ -1,4 +1,3 @@
-// Home boot: global behaviors, one effect per section, lazy studio-floor preview.
 import { initHudSnap } from './hud-snap.js';
 import { initSplitFlap } from './splitflap.js';
 import { initQueue } from './queue.js';
@@ -11,7 +10,6 @@ import { initInfiniteFaq } from './infinite-faq.js';
 import { initTypeChoreo } from './type-choreo.js';
 import { reduced } from './reduce-motion.js';
 
-// Baseline reveal (not a section effect): fade + 10px rise, once.
 function initReveal() {
   const els = document.querySelectorAll('[data-reveal]');
   if (reduced() || !('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return; }
@@ -21,14 +19,12 @@ function initReveal() {
   els.forEach((el) => io.observe(el));
 }
 
-// The preview window loads the engine + data only when #work approaches.
 function initPreview() {
   const win = document.querySelector('[data-vt-floor]');
   const root = win?.querySelector('[data-floor]');
   if (!root) return;
   const boot = async () => {
     try {
-      // Same loader as /work, so media paths resolve from this page too.
       const { createFloor, loadConcepts } = await import('./canvas.js');
       const data = await loadConcepts('../assets/data/concepts.json');
       root.replaceChildren();
@@ -52,7 +48,6 @@ function initPreview() {
   io.observe(win);
 }
 
-// Heavier dream-pass pieces (X feed) load as they approach.
 function lazy(el, load) {
   if (!el) return;
   const run = () => load().catch((err) => console.warn('[jcg] lazy module failed:', err));

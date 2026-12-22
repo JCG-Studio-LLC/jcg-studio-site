@@ -1,11 +1,3 @@
-// Build the mark (play layer, PLAY-BREAKDOWN.md item 2, JC, 2026-10-05): the logo's ten pieces (nine blocks and the
-// G's half-height spur, cut from the real geometry in jcg-bud.js) lie scattered on the dot grid. Drag each into its faint
-// place in the ghost of the logo; near enough, it lands with the HUD overshoot. When all ten are in, the mark buds from
-// one block, the way the nav's does, and STUDIO types in under it. A mono bar reads the pieces placed, the time since the
-// first touch, and this device's best time (play-store.js). Finishing fires `build:done` on the host (a block, play.js).
-// On the 404 page and the brand Logo tab: initBuild(host) fills an empty <div class="build" data-build>.
-// Touch-first: a piece takes the finger at once (touch-action: none on pieces only), so the empty board still scrolls the
-// page. Reduced motion: pieces land without the overshoot and the finished mark appears whole.
 import { BLOCKS, blockD, markD, FINAL_D, MARK_W, MARK_H, MARK_END, FPS, wordSVG } from './jcg-bud.js';
 import { easeSnap } from './jcg-hud.js';
 import { best, record } from './play-store.js';
@@ -47,7 +39,6 @@ export function initBuild(host) {
     out.best.textContent = b ? clock(b) : '--:--.-';
   };
 
-  // The board: the logo's size from the width (a block is at most 48 px), with a band above and below it to scatter into.
   function layout(keep) {
     const w = board.clientWidth;
     if (!w) return;
@@ -69,8 +60,6 @@ export function initBuild(host) {
     p.x = Math.min(Math.max(4, p.x), W - p.w * k - 4);
     p.y = Math.min(Math.max(4, p.y), H - p.h * k - 4);
   }
-  // Scatter: five pieces in the band above the logo and five below, in random order, each in its own column so none
-  // hides another, and none on its own place.
   function scatter() {
     done = false; t0 = 0; clearInterval(timer); timer = 0;
     host.classList.remove('is-built');
@@ -90,7 +79,6 @@ export function initBuild(host) {
   }
   function tick() { if (t0) out.time.textContent = clock(performance.now() - t0); }
 
-  // Landing: near its place, a piece snaps in on the HUD overshoot; anywhere else it stays where it was put down.
   function land(p) {
     const s = slot(p);
     if (Math.hypot(p.x - s.x, p.y - s.y) > NEAR * 60 * k) { clampIn(p); place(p); return; }
@@ -110,7 +98,6 @@ export function initBuild(host) {
     if (pieces.every((q) => q.placed)) setTimeout(finish, reduced() ? 0 : LAND);
   }
 
-  // All ten: the time is kept, the pieces give way to the logo budding from one block, and STUDIO types in under it.
   function finish() {
     if (done) return;
     done = true;
@@ -132,7 +119,6 @@ export function initBuild(host) {
     };
     requestAnimationFrame(step);
   }
-  // STUDIO under the mark: capitals one block tall, centred, half a block below it.
   function setWord(n) {
     const unit = (60 * k) / 8;
     word.style.translate = `${Math.round(mx + (MARK_W * k - 45 * unit) / 2)}px ${Math.round(my + MARK_H * k + 30 * k)}px`;
@@ -140,7 +126,6 @@ export function initBuild(host) {
     word.querySelectorAll('svg > g').forEach((g, i) => { g.style.visibility = i < n ? '' : 'hidden'; });
   }
 
-  // Hands
   let held = null;
   board.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.build-piece');
@@ -149,7 +134,7 @@ export function initBuild(host) {
     e.preventDefault();
     cancelAnimationFrame(p.anim);
     held = { p, id: e.pointerId, ox: e.clientX - p.x, oy: e.clientY - p.y };
-    try { el.setPointerCapture(e.pointerId); } catch (_) { /* pointer gone */ }
+    try { el.setPointerCapture(e.pointerId); } catch (_) {   }
     el.classList.add('is-held'); el.style.zIndex = ++z;
     if (!t0) { t0 = performance.now(); timer = setInterval(tick, 100); }
   });

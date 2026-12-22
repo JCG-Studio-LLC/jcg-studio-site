@@ -1,19 +1,9 @@
-// Infinite FAQ — an exploratory thread instead of a dead accordion.
-// Source of truth is the static <details> list (copy + data-next branch map);
-// it stays as the no-JS and reduced-motion experience. Enhanced:
-//   · two drifting lanes of every question (pause on hover/focus, Pause button,
-//     paused offscreen) — click one to pull it into the thread
-//   · a thread: the newest answer is open, earlier ones fold to one line
-//   · every answer offers three related questions, unread first, so the thread
-//     never dead-ends; once all eleven are read it loops from Q.01
-// No scroll capture: the page scrolls normally; a picked answer is brought into
-// view with block:'nearest' only.
 import { reduced } from './reduce-motion.js';
 
-const LANE_SPEED = 26; // px per second
+const LANE_SPEED = 26;
 
 export function initInfiniteFaq(section) {
-  if (!section || reduced()) return; // reduced motion: stacked <details> stay
+  if (!section || reduced()) return;
   const source = section.querySelector('[data-faq-source]');
   const mount = section.querySelector('[data-ifaq]');
   if (!source || !mount) return;
@@ -28,7 +18,6 @@ export function initInfiniteFaq(section) {
   const byId = Object.fromEntries(Q.map((x) => [x.id, x]));
   const read = new Set();
 
-  // The static list hands its deep-link id to the thread.
   const anchorId = source.querySelector('details[id]')?.id;
   const anchorQ = anchorId && source.querySelector(`#${anchorId}`).dataset.q;
   source.querySelector(`#${anchorId}`)?.removeAttribute('id');
@@ -61,7 +50,6 @@ export function initInfiniteFaq(section) {
   const live = $('[data-live]');
   const pad = (n) => String(n).padStart(2, '0');
 
-  // ── Lanes: two marquees, each track holds its set twice for a seamless loop.
   const lanes = [...mount.querySelectorAll('.ifaq-lane')];
   const half = Math.ceil(Q.length / 2);
   const sets = [Q.slice(0, half), Q.slice(half)];
@@ -87,7 +75,6 @@ export function initInfiniteFaq(section) {
     new IntersectionObserver(([e]) => mount.classList.toggle('is-offscreen', !e.isIntersecting)).observe($('.ifaq-lanes'));
   }
 
-  // ── Index (the keyboard path to every question).
   const index = $('.ifaq-index');
   index.innerHTML = Q.map((x) => `<li><button type="button" class="ifaq-row" data-open="${x.id}"><span class="hud">Q.${x.id}</span><span>${x.q}</span></button></li>`).join('');
   const indexBtn = $('[data-index]');
@@ -97,7 +84,6 @@ export function initInfiniteFaq(section) {
     indexBtn.setAttribute('aria-expanded', String(open));
   });
 
-  // ── Thread
   function entry(x) {
     const li = document.createElement('li');
     li.className = 'ifaq-entry is-new';
@@ -135,7 +121,6 @@ export function initInfiniteFaq(section) {
 
   function renderNext(cur) {
     const unread = Q.filter((x) => !read.has(x.id));
-    // Related first (unread), then fill with the next unread in order, then loop.
     const picks = cur.next.filter((id) => !read.has(id) && byId[id]);
     for (const x of unread) { if (picks.length >= 3) break; if (!picks.includes(x.id)) picks.push(x.id); }
     for (const id of cur.next) { if (picks.length >= 3) break; if (!picks.includes(id) && id !== cur.id) picks.push(id); }
@@ -145,7 +130,7 @@ export function initInfiniteFaq(section) {
     $('[data-progress]').style.transform = `scaleX(${n / Q.length})`;
     $('[data-done]').hidden = n < Q.length;
     index.querySelectorAll('[data-open]').forEach((b) => b.classList.toggle('is-read', read.has(b.dataset.open)));
-    mount.dispatchEvent(new CustomEvent('faq:read', { bubbles: true, detail: { n, total: Q.length } }));   // reading all eleven is a block (play.js)
+    mount.dispatchEvent(new CustomEvent('faq:read', { bubbles: true, detail: { n, total: Q.length } }));
   }
 
   mount.addEventListener('click', (e) => {
@@ -158,7 +143,6 @@ export function initInfiniteFaq(section) {
     }
   });
 
-  // Deep links (#faq-scope from the scope section) open their question.
   const followHash = (focus) => {
     if (anchorId && location.hash === `#${anchorId}`) { open(anchorQ, { focus, scroll: false }); thread.querySelector(`#${anchorId}`)?.scrollIntoView({ block: 'start' }); }
   };
@@ -171,7 +155,6 @@ export function initInfiniteFaq(section) {
   });
   window.addEventListener('hashchange', () => followHash(true));
 
-  // Swap in.
   source.hidden = true;
   mount.hidden = false;
   section.classList.add('is-infinite');

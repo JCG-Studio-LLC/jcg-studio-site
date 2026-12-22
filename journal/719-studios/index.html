@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Two photographers, three dream spaces — Journal — JCG Studio</title>
 <meta name="description" content="The story of 719 Studios: three production studios Kristi and I designed in 3D and built in downtown Los Angeles, 2021 to 2026.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0C0E">
 <link rel="stylesheet" href="../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../assets/css/base.css">
@@ -183,7 +182,6 @@
 <dialog class="lightbox" id="lb" aria-label="Photo"><div class="lb-in"><img id="lb-img" alt=""></div><button type="button" class="lb-x" id="lb-x" aria-label="Close">×</button></dialog>
 <script type="module" src="../../assets/js/dawn.js?v=20261020c"></script>
 <script>
-  // one fade-in as each paragraph and picture arrives; photos open full screen
   const rv = [...document.querySelectorAll('.rv')];
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); rv.forEach((el) => io.observe(el)); } else rv.forEach((el) => el.classList.add('in'));
   const lb = document.getElementById('lb'), img = document.getElementById('lb-img');

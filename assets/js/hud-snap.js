@@ -1,5 +1,3 @@
-// HUD Label Snap — corner brackets overshoot then seat, once.
-// Nav snaps on load; eyebrows snap the first time they enter view.
 import { reduced, onceInView } from './reduce-motion.js';
 
 export function initHudSnap(root = document) {

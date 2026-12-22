@@ -13,12 +13,11 @@ function randomGenerator(seed) { return () => ((seed=(1664525*seed+1013904223)>>
 function subway(renderer) {
   const color=canvas(512,256),height=canvas(512,256),rough=canvas(512,256);
   const c=color.getContext('2d'),h=height.getContext('2d'),r=rough.getContext('2d');
-  c.fillStyle='#a8a399';c.fillRect(0,0,512,256);   // grout: a shade darker and ~3.5 mm wide so the pattern reads from the overview (JC 2026-10-17)
+  c.fillStyle='#a8a399';c.fillRect(0,0,512,256);
   h.fillStyle='#303030';h.fillRect(0,0,512,256);
   r.fillStyle='#ededed';r.fillRect(0,0,512,256);
   const random=randomGenerator(719);
   const tints=Array.from({length:16},()=>Math.floor(random()*5));
-  // Four 6-inch tiles across, four 3-inch courses. Half-bond stagger repeats seamlessly.
   for(let row=0;row<4;row++)for(let col=-1;col<5;col++) {
     const x=col*128+(row%2)*64,y=row*64,tint=tints[row*4+((col%4)+4)%4];
     c.fillStyle=`rgb(${239-tint},${237-tint},${230-tint})`;
@@ -30,7 +29,6 @@ function subway(renderer) {
   }
   return {map:texture(color,true,renderer),bumpMap:texture(height,false,renderer),roughnessMap:texture(rough,false,renderer),bumpScale:.003,roughness:.85,period:[.6096,.3048]};
 }
-// look (optional): palette, grout, cells, seed, stretch (flat river pebbles: each cell elongated along its own angle)
 function pebble(renderer, look={}) {
   const size=512,cells=look.cells||28,random=randomGenerator(look.seed||2026719),sites=[];
   const palette=look.palette||[[224,218,201],[236,232,218],[205,198,178],[239,235,222],[218,214,199],[195,191,177]];
@@ -62,13 +60,11 @@ function pebble(renderer, look={}) {
 
 export function architecturalSurfaces(renderer) {
   const tile=subway(renderer),stone=pebble(renderer),materials=new Map();
-  // The green-wall corner's top level (photo): flat white-to-charcoal river pebbles in grey grout, larger than the desert set's.
   const grey=pebble(renderer,{cells:18,seed:91,stretch:1.4,grout:[172,171,167],palette:[[242,241,237],[242,241,237],[236,235,231],[236,235,231],[226,226,222],[226,226,222],[214,214,210],[200,200,196],[184,184,180],[150,150,147],[118,118,115]]});
   const pick=(name)=>/subway/i.test(name)?tile:/charcoal/i.test(name)?grey:stone;
   return (o)=>{
     const original=Array.isArray(o.material)?o.material:[o.material];
     if(!original.some(m=>/subway|pebble mosaic/i.test(m.name)))return;
-    // Independent face UVs use world metres, so tops and risers share the same real tile size.
     const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();o.geometry=g;
     const positions=g.attributes.position,uv=new Float32Array(positions.count*2);
     const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();

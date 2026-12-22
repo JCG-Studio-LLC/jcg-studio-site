@@ -1,8 +1,4 @@
-/* JCG Studio: the play layer (PLAY-BREAKDOWN.md Phase 1, JC, 2026-10-05). The menu's Play section, the Work floor's
-   game sheet, the field and Build the mark. The keycap press and the bracket fuse live in base.css, the footer game's bar
-   in footer-game.css and the lock-on tags in canvas.css. Loaded on every site page after base.css. */
 
-/* ── The menu's Play section (play.js): this device's visits, blocks and best, Play, and the reward at nine ── */
 .play-menu {
   display: grid; gap: 12px;
   margin-top: 18px; padding-top: 18px;
@@ -26,7 +22,6 @@
 .play-menu-btn:hover, .play-menu-btn:focus-visible { background: var(--void-3); border-color: var(--chrome-3); }
 .play-menu-btn[aria-pressed="true"] { background: var(--chrome); color: var(--void); border-color: var(--chrome); }
 
-/* ── The Work floor's Play sheet (play.js): the footer game, risen from the bottom edge over the floor ── */
 .play-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
   max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
@@ -58,9 +53,6 @@
 .play-sheet .foot-game { border-top: 0; }
 @media (prefers-reduced-motion: reduce) { .play-sheet { transition: none; } }
 
-/* ── The field (dot-field.js): the dot grid lights where you press and slowly forgets ──
-   A patch is the floor's lattice (dots at the centres of 24 px cells, every fifth one brighter, as canvas.css
-   .floor-grid) lit up and faded out at its edge. It sits behind its host's content. */
 .has-field { position: relative; isolation: isolate; }
 footer.has-field { overflow: hidden; }
 .dot-field {
@@ -83,7 +75,6 @@ footer.has-field { overflow: hidden; }
   .dot-field.is-gone { transition: opacity 1ms linear; }
 }
 
-/* ── Build the mark (build-mark.js): the logo's ten pieces, put back together on the dot grid ── */
 .build { border: 1px solid var(--line); background: var(--void); }
 .build-bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
@@ -96,7 +87,7 @@ footer.has-field { overflow: hidden; }
 .build-board {
   position: relative; overflow: hidden;
   touch-action: pan-y;
-  background-image:                                      /* the floor's dot grid, as canvas.css .floor-grid */
+  background-image:
     radial-gradient(circle, rgba(230, 233, 237, .11) 1px, transparent 1.3px),
     radial-gradient(circle, rgba(230, 233, 237, .24) 1.2px, transparent 1.7px);
   background-size: 24px 24px, 120px 120px;
@@ -113,19 +104,17 @@ footer.has-field { overflow: hidden; }
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .build-piece svg { display: block; width: 100%; height: 100%; fill: currentColor; }
-.build-piece::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }   /* 44 px to grab */
+.build-piece::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
 .build-piece.is-held { color: var(--chrome); cursor: grabbing; }
 .build-piece.is-placed { color: var(--chrome); cursor: default; }
 .build.is-built .build-ghost, .build.is-built .build-piece { opacity: 0; }
 .build.is-built .build-piece { transition: opacity 160ms linear; }
 
-/* ── Blueprint, site-wide (blueprint.js): a reward for all nine blocks. The page's measurements over the page: rulers,
-   dimension lines, insets. Labels carry a void halo so they read over anything. ── */
 .blueprint, .blueprint.scan { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
 .blueprint[hidden] { display: none; }
 .blueprint > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .blueprint line { stroke: var(--chrome-3); stroke-width: 1; shape-rendering: crispEdges; }
 .blueprint .ruler { stroke: var(--line-strong); }
 .blueprint text { fill: var(--chrome); font: 11px/1 var(--font-hud); letter-spacing: .08em; paint-order: stroke; stroke: var(--void); stroke-width: 3px; stroke-linejoin: round; }
-.blueprint.is-drawing > svg { animation: bp-wipe 760ms var(--ease-in-out) both; }   /* drawn in behind the scan band */
+.blueprint.is-drawing > svg { animation: bp-wipe 760ms var(--ease-in-out) both; }
 @keyframes bp-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }

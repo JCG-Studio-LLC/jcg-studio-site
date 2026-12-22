@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morrow — Banking by the job</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/morrow/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Morrow — Banking by the job">
+<meta property="og:description" content="Business banking for small creative studios. Each job has its own bag, and the crew gets paid the day the client pays.">
+<meta property="og:url" content="https://jcg.studio/work/studies/morrow/">
+<meta property="og:image" content="https://jcg.studio/work/studies/morrow/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Business banking for small creative studios. Each job has its own bag, and the crew gets paid the day the client pays.">
+  <link rel="preload" as="font" href="fonts/HankenGrotesk-VF.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="morrow.css">
+  <script src="morrow.js" defer></script>
+  <script src="dawn-light.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="button" viewBox="0 0 100 100">
+      <path fill="currentColor" fill-rule="evenodd" d="M94 49a45 45 0 1 1-90 0 45 45 0 0 1 90 0M64 49a15 15 0 1 0-30 0 15 15 0 1 0 30 0M5 40Q4 69 51 59Q84 52 92 35L94 44Q83 58 52 65Q14 74 4 56Z"/>
+      <path fill="currentColor" d="M57 49a8 8 0 1 1-16 0 8 8 0 1 1 16 0M82 69h18v5H82z"/>
+    </symbol>
+    <symbol id="word" viewBox="0 0 342 82">
+      <text x="-6" y="76" fill="currentColor" font-size="104" font-weight="720" letter-spacing="-6" textLength="349" lengthAdjust="spacingAndGlyphs">Morrow</text>
+    </symbol>
+    <symbol id="logo" viewBox="0 0 450 100">
+      <use href="#button" width="100" height="100"/>
+      <use href="#word" x="108" y="9" width="342" height="82"/>
+    </symbol>
+    <symbol id="paid" viewBox="0 0 120 120">
+      <g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="57" stroke-width="4"/><circle cx="60" cy="60" r="50" stroke-width="1.8"/><path stroke-width="2.5" d="M17 42H103M17 78H103"/></g>
+      <g fill="currentColor" text-anchor="middle">
+        <text x="60" y="72" font-weight="900" font-size="35" letter-spacing="-1">PAID</text>
+        <g font-size="12" font-weight="800" letter-spacing="2">
+          <path id="arc" fill="none" d="M23 60a37 37 0 0 1 74 0"/>
+          <text><textPath href="#arc" startOffset="50%">MORROW</textPath></text>
+          <text x="61" y="95">CREW</text>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="tie" viewBox="0 0 100 142">
+      <g fill="currentColor" stroke="#091812" stroke-width="1.2">
+        <circle cx="50" cy="28" r="23"/><circle cx="50" cy="111" r="23"/>
+      </g>
+      <g stroke="currentColor" stroke-width="3.6" fill="none" stroke-linecap="round">
+        <path d="M34 27Q32 55 64 108C73 129 30 133 36 109L64 29C69 7 28 10 34 29L52 114Q55 132 78 109L81 104"/>
+        <path d="M53 114L40 26Q47 18 56 24L59 28 41 110" stroke-width="2"/>
+      </g>
+      <g fill="#cda868" stroke="#715432" stroke-width="1.5"><circle cx="50" cy="28" r="9"/><circle cx="50" cy="111" r="9"/></g>
+      <g fill="currentColor" stroke="#efce95"><circle cx="50" cy="28" r="5"/><circle cx="50" cy="111" r="5"/></g>
+    </symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header class="hero" id="try">
+    <div class="intro">
+      <h1>Morrow</h1>
+      <p>Business banking for small creative studios, organized by job.</p>
+      <ul class="services mono"><li>Product design</li><li>Brand identity</li><li>Cards and print</li><li>Launch social</li><li>AI automations</li></ul>
+    </div>
+    <div class="demo" role="group" aria-label="Try a sample payment">
+      <div class="stage">
+        <div class="prompt">Drop it in the bag
+          <svg viewBox="0 0 100 50" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 42Q36 0 95 26M78 10L96 26 75 32"/></svg>
+        </div>
+        <button class="slip paper grain" type="button" aria-label="Drop sample payment in job bag">
+          <span class="between"><svg class="mark"><use href="#button"/></svg><span class="mono">Sample payment</span></span>
+          <span class="payer">Brackenfold Press</span>
+          <span class="amount">$12,000.00</span>
+          <span class="between mono"><span class="code">J-0412</span><span>Tap or drag <span class="direction" aria-hidden="true">↗</span></span></span>
+        </button>
+        <div class="bag live grain">
+          <div class="flap grain"></div><svg class="tie"><use href="#tie"/></svg>
+          <div class="docket">
+            <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><div class="number"><span class="mono">Job no.</span> <span class="code">J-0412</span></div></div>
+            <div class="field"><span class="mono">Client</span><span class="client">Brackenfold Press</span></div>
+            <div class="field"><span class="mono">Job</span><span class="title">Field guide covers</span></div>
+            <div class="entries">
+              <div><i></i>Tax<span></span><span></span></div>
+              <div><i></i>Crew<span></span><span></span></div>
+              <div><i></i>Studio<span></span><span></span></div>
+              <div><i></i>Yours<span></span><span></span></div>
+              <div class="seal"><svg class="stamp" aria-label="Paid"><use href="#paid"/></svg></div>
+            </div>
+            <div class="settled"><strong></strong><span class="names"></span></div>
+          </div>
+        </div>
+        <div class="jobs" role="group" aria-label="Choose a job bag">
+          <button aria-pressed="true">J-0412</button><button aria-pressed="false">J-0413</button><button aria-pressed="false">J-0414</button>
+        </div>
+        <p class="done" role="status"></p>
+      </div>
+    </div>
+  </header>
+  <section class="idea pair">
+    <img src="img/bag.webp" width="1600" height="2000" alt="A kraft job bag on the studio table">
+    <div class="pine">
+      <h2>Banks count by the month.<br>Studios work by the job.</h2>
+      <svg viewBox="0 0 420 262" fill="none" stroke="currentColor" stroke-width="1.4" aria-label="Three separate job dockets, one for each client">
+        <g id="outline" fill="var(--pine)">
+          <path d="M1 1H325V166H1Z"/><path d="M14 44H312M14 72H312M14 100H312M14 128H312M14 154H312M219 13h93v22h-93z"/>
+          <path d="M14 53h10v10H14zM14 81h10v10H14zM14 109h10v10H14zM14 137h10v10H14z"/>
+          <use href="#logo" x="13" y="13" width="94" height="21" stroke="none"/>
+        </g>
+        <use href="#outline" x="44" y="46"/><use href="#outline" x="88" y="92"/>
+        <g stroke="none" fill="currentColor" font-size="13" class="figures"><text x="240" y="29">J-0414</text><text x="284" y="75">J-0413</text><text x="328" y="121">J-0412</text><text x="128" y="155">Tax</text><text x="128" y="183">Crew</text><text x="128" y="211">Studio</text><text x="128" y="239">Yours</text></g>
+      </svg>
+      <p>I give each job its own bag, a sub-account with the client’s name and job number on it.</p>
+    </div>
+  </section>
+  <section class="identity">
+    <div class="lead"><h2>Identity</h2><p>I take the mark from the string that winds around the button on a job bag.</p></div>
+    <div class="signature"><svg class="logo" role="img" aria-label="Morrow"><use href="#logo"/></svg></div>
+    <div class="pair">
+      <div class="symbol kraft grain"><svg class="mark" role="img" aria-label="String-tie mark"><use href="#button"/></svg></div>
+      <div class="palette mono" role="img" aria-label="Paper, Pine, Kraft, Mint and Stamp by area on the printed pieces and app screens. Mint and Stamp have a minimum width of 10%.">
+        <span class="paper">Paper <b>#F5F1E8</b></span><span class="pine">Pine <b>#12251F</b></span><span class="kraft">Kraft <b>#C9A27C</b></span><span class="mint">Mint <b>#BDF4D2</b></span><span class="red">Stamp <b>#C8432B</b></span>
+      </div>
+    </div>
+    <div class="types pair">
+      <div><div class="mono between">Hanken Grotesk <span>01 / Headings</span></div><div>Field guide<br>covers</div></div>
+      <div><div class="mono between">IBM Plex Mono <span>02 / Docket</span></div><div class="figures">J-0412<br>$12,000.00</div></div>
+    </div>
+  </section>
+  <section class="system">
+    <div class="lead"><h2>The form on the front</h2><p>I use the rules, tick boxes and stamp from the job docket on everything a studio opens, sends or carries.</p></div>
+    <div class="spread cards kraft grain">
+      <div class="design">
+        <div class="card front pine print" data-piece>
+          <svg class="word" aria-label="Morrow"><use href="#word"/></svg>
+          <svg class="chip" viewBox="0 0 100 78" aria-label="Chip">
+            <rect x="1" y="1" width="98" height="76" rx="12" fill="#d4b680"/>
+            <path d="M0 24H32L40 16H60L68 24H100M0 52H32L40 61H60L68 52H100M32 24V52M68 24V52M0 38H32M68 38H100M38 0V17M62 0V17M38 78V60M62 78V60" fill="none" stroke="var(--pine)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="card back pine print" data-piece>
+          <div class="stripe"></div>
+          <div class="between"><span class="mono">Studio debit card</span><svg class="mark"><use href="#button"/></svg></div>
+          <div class="digits">0412 1200 0630 4102</div>
+          <div class="between"><span>A. Vale</span><span>EXP 06/30 &nbsp; CVV 412</span></div>
+        </div>
+      </div>
+      <div class="caption mono between">01 / Studio debit card<span>Front &amp; back</span></div>
+    </div>
+    <div class="pair mounted">
+      <div class="spread pine">
+        <div class="design">
+          <div class="mailer paper print grain" data-piece>
+            <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="mono">No. 01</span></div>
+            <h3>Studio<br>debit card</h3>
+            <div class="mount"><svg class="mark"><use href="#button"/></svg></div>
+            <div class="write mono">Cardholder</div>
+          </div>
+        </div>
+        <div class="caption mono">02 / Card mailer</div>
+      </div>
+      <div class="spread plain">
+        <div class="design">
+          <div class="bag blank grain" data-piece>
+            <div class="flap grain"></div><svg class="tie"><use href="#tie"/></svg>
+            <div class="docket">
+              <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><div class="number mono">Job no.</div></div>
+              <div class="write">Client</div><div class="write">Job</div><div class="write">In</div>
+              <div class="entries">
+                <div><i></i>Tax</div><div><i></i>Crew</div><div><i></i>Studio</div><div><i></i>Yours</div>
+                <div class="seal"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="caption mono">03 / Kraft job bag</div>
+      </div>
+    </div>
+    <div class="pair unbox">
+      <div class="spread kraft grain">
+        <div class="design">
+          <div class="box pine print grain" data-piece>
+            <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="mono">Kit № 01</span></div>
+            <svg class="mark"><use href="#button"/></svg>
+            <h3>Studio supplies</h3>
+            <div class="contents"><div><i></i>Job bags</div><div><i></i>Debit card</div><div><i></i>Paid stamp</div></div>
+          </div>
+        </div>
+        <div class="caption mono">04 / Welcome box</div>
+      </div>
+      <img loading="lazy" src="img/box.webp" width="1600" height="2000" alt="Open welcome box with bags, a debit card and a wooden stamp">
+    </div>
+    <div class="pair accounting">
+      <div class="spread plain">
+        <div class="design">
+          <article class="sheet paper print" data-piece>
+            <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="number">Job J-0412</span></div>
+            <h3>Invoice <span>0412-01</span></h3>
+            <dl><div><dt>From</dt><dd>Studio Vale</dd></div><div><dt>Bill to</dt><dd>Brackenfold Press</dd></div><div><dt>Issued</dt><dd>3 June 2026</dd></div><div><dt>Due</dt><dd>3 July 2026</dd></div></dl>
+            <table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody><tr><td>Field guide covers</td><td>$12,000.00</td></tr></tbody></table>
+            <div class="total between">Total due <span>$12,000.00</span></div>
+            <div class="between mono">Studio Vale <span>01 / 01</span></div>
+          </article>
+        </div>
+        <div class="caption mono">05 / Invoice</div>
+      </div>
+      <div class="spread plain">
+        <div class="design">
+          <article class="sheet statement paper print" data-piece>
+            <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="number">June 2026</span></div>
+            <h3>Statement by job</h3>
+            <dl><div><dt>Studio</dt><dd>Studio Vale</dd></div><div><dt>Period</dt><dd>1 – 30 June 2026</dd></div></dl>
+            <table><thead><tr><th>Job no.</th><th>Client</th><th>In</th><th>Tax</th><th>Crew</th><th>Studio</th><th>Yours</th></tr></thead>
+              <tbody>
+                <tr><td>J-0412</td><td>Brackenfold Press</td><td>12,000</td><td>3,000</td><td>3,600</td><td>1,200</td><td>4,200</td></tr>
+                <tr><td>J-0413</td><td>Pail &amp; Plum</td><td>4,800</td><td>1,200</td><td>1,440</td><td>480</td><td>1,680</td></tr>
+                <tr><td>J-0414</td><td>Orris Lane Choir</td><td>1,600</td><td>400</td><td>480</td><td>160</td><td>560</td></tr>
+                <tr><td colspan="2">Total (USD)</td><td>18,400</td><td>4,600</td><td>5,520</td><td>1,840</td><td>6,440</td></tr>
+              </tbody>
+            </table>
+            <div class="total between">Yours <span class="mint">$6,440.00</span></div>
+            <div class="between mono">Studio Vale <span>01 / 01</span></div>
+          </article>
+        </div>
+        <div class="caption mono">06 / Statement by job</div>
+      </div>
+    </div>
+    <div class="pair campaign">
+      <div class="spread kraft grain">
+        <div class="design">
+          <div class="poster paper print grain" data-piece>
+            <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="number">J-0412</span></div>
+            <div class="poster-line"><i></i>Crew<svg class="stamp" aria-label="Paid"><use href="#paid"/></svg></div>
+            <h3>The crew<br>gets paid<br>the day the<br>client pays.</h3>
+            <div class="between mono">Banking by the job <span>@morrow.jobs</span></div>
+          </div>
+        </div>
+        <div class="caption mono">07 / Poster</div>
+      </div>
+      <div class="spread pine">
+        <div class="design">
+          <div class="tote print" data-piece>
+            <div class="handle"></div>
+            <div class="canvas paper grain">
+              <svg class="logo" aria-label="Morrow"><use href="#logo"/></svg>
+              <div class="write">Job no.</div><div class="write">Client</div><div class="write">Job</div>
+              <div class="contents"><div><i></i>Proofs</div><div><i></i>Notes</div><div><i></i>Receipts</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption mono">08 / Proof tote</div>
+      </div>
+    </div>
+  </section>
+  <section class="product">
+    <div class="lead"><h2>What’s yours comes first</h2><p>I add up the line marked “Yours” on every job. The full bank balance is one tap away.</p></div>
+    <div class="pair product-cover">
+      <div class="devices plain">
+        <div class="phone"><article class="screen home paper" data-piece>
+          <div class="top between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="avatar">AV</span></div>
+          <div class="account pine">
+            <div class="mono">Yours</div>
+            <strong>$6,440.00</strong>
+            <button class="between" type="button" aria-expanded="false">Bank total <span>Show +</span></button>
+          </div>
+          <div class="between shortcuts"><span>Cards</span><span>Transfers</span></div>
+          <h3>Not yours</h3>
+          <dl><div><dt>Tax</dt><dd>$4,600.00</dd></div><div><dt>Crew owed</dt><dd>$0.00</dd></div></dl>
+          <h3>Studio</h3>
+          <dl><div><dt>Job costs</dt><dd>$1,840.00</dd></div></dl>
+          <div class="dock between mono"><b>Home</b><span>Job bags</span><span>Activity</span></div>
+        </article></div>
+      </div>
+      <img loading="lazy" src="img/card.webp" width="1600" height="2000" alt="The pine debit card on its job bag">
+    </div>
+    <div class="mobile-row">
+      <div class="devices">
+        <div class="phone"><article class="screen detail paper" data-piece>
+          <div class="top between"><span>← &nbsp; Job bags</span><span class="number">J-0412</span></div>
+          <h3>Brackenfold<br>Press</h3>
+          <p>Field guide covers</p>
+          <dl><div><dt>In</dt><dd>+$12,000.00</dd></div><div><dt>Out <small>· Crew</small></dt><dd>−$3,600.00</dd></div></dl>
+          <div class="sub between mono">Split <span>Set shares ↗</span></div>
+          <dl class="shares"><div><dt>Tax</dt><dd>25%</dd><dd>$3,000</dd></div><div><dt>Crew</dt><dd>30%</dd><dd>$3,600</dd></div><div><dt>Studio</dt><dd>10%</dd><dd>$1,200</dd></div><div><dt>Yours</dt><dd>35%</dd><dd class="mint">$4,200</dd></div></dl>
+          <div class="dock between mono"><span>Home</span><b>Job bags</b><span>Activity</span></div>
+        </article></div>
+      </div>
+      <div class="devices">
+        <div class="phone"><article class="screen crew paper" data-piece>
+          <div class="top between"><span>← &nbsp; J-0412</span><svg class="mark"><use href="#button"/></svg></div>
+          <h3>Crew</h3>
+          <p>Brackenfold Press</p>
+          <div class="receipt">
+            <div class="mono">Paid to crew</div><strong>$3,600.00</strong>
+            <svg class="stamp" aria-label="Paid"><use href="#paid"/></svg>
+          </div>
+          <div class="between mono sub">Name / Role <span>Share</span></div>
+          <dl><div><dt>Eli <small>Illustration</small></dt><dd>$2,400.00</dd></div><div><dt>Rosa <small>Lettering</small></dt><dd>$1,200.00</dd></div></dl>
+          <div class="history"><div><i></i>Client paid <span>18 Jun</span></div><div><i></i>Crew paid <span>18 Jun</span></div></div>
+          <div class="dock between mono"><span>Home</span><b>Job bags</b><span>Activity</span></div>
+        </article></div>
+      </div>
+      <div class="devices">
+        <div class="phone"><article class="screen tax paper" data-piece>
+          <div class="top between"><span>← &nbsp; Home</span><svg class="mark"><use href="#button"/></svg></div>
+          <h3>Tax bag</h3><p>June 2026</p>
+          <div class="receipt pine"><div class="mono">Set aside</div><strong>$4,600.00</strong></div>
+          <div class="between mono sub">By job <span>Tax</span></div>
+          <dl><div><dt>Brackenfold Press<small>J-0412</small></dt><dd>$3,000</dd></div><div><dt>Pail &amp; Plum<small>J-0413</small></dt><dd>$1,200</dd></div><div><dt>Orris Lane Choir<small>J-0414</small></dt><dd>$400</dd></div><div><dt>Total</dt><dd>$4,600</dd></div></dl>
+          <div class="dock between mono"><b>Home</b><span>Job bags</span><span>Activity</span></div>
+        </article></div>
+      </div>
+    </div>
+  </section>
+  <section class="duo" id="duo">
+    <div class="lead">
+      <h2>Open the phone, open the bag</h2>
+      <p>When a payment lands, I show the split on the outer screen of the iPhone Duo. Open it and the studio’s other jobs sit beside that docket.</p>
+    </div>
+    <div class="duo-demo pine">
+      <div class="duo-stage">
+        <div class="duo-device" role="group" aria-label="iPhone Duo">
+          <div class="duo-metal duo-base"></div>
+          <div class="duo-metal duo-leaf"></div>
+          <div id="duo-inner" inert>
+            <div class="duo-shelf paper">
+              <div class="between">
+                <svg class="logo" aria-label="Morrow"><use href="#logo"/></svg>
+                <span class="duo-label">Studio Vale</span>
+              </div>
+              <h3>Job bags</h3>
+              <div class="duo-bags"></div>
+            </div>
+            <div class="duo-docket paper" aria-live="polite" aria-atomic="true">
+              <div class="between"><h3></h3><span class="number"></span></div>
+              <div class="duo-job"></div>
+              <dl>
+                <div class="mint"><dt>Yours</dt><dd></dd><dd></dd></div>
+                <div><dt>In</dt><dd></dd></div>
+                <div><dt>Studio</dt><dd></dd><dd></dd></div>
+              </dl>
+              <div class="duo-label">Not yours</div>
+              <dl>
+                <div><dt>Tax</dt><dd></dd><dd></dd></div>
+                <div><dt>Crew</dt><dd></dd><dd></dd></div>
+              </dl>
+              <ul class="duo-crew">
+                <li class="between"><span></span><svg class="stamp" aria-label="Paid"><use href="#paid"/></svg></li>
+                <li class="between"><span></span><svg class="stamp" aria-label="Paid"><use href="#paid"/></svg></li>
+              </ul>
+            </div>
+          </div>
+          <div class="duo-metal duo-cover">
+            <div id="duo-outer" class="paper">
+              <div class="between">
+                <svg class="logo" aria-label="Morrow"><use href="#logo"/></svg>
+                <span class="number">J-0412</span>
+              </div>
+              <h3>Brackenfold Press</h3>
+              <div class="duo-job">Field guide covers</div>
+              <dl>
+                <div class="duo-payment"><dt>Payment in</dt><dd>$12,000.00</dd></div>
+                <div class="checked"><dt><i></i>Tax</dt><dd>25%</dd><dd>$3,000.00</dd></div>
+                <div class="checked"><dt><i></i>Crew<svg class="stamp" aria-label="Paid"><use href="#paid"/></svg></dt><dd>30%</dd><dd>$3,600.00</dd></div>
+                <div class="checked"><dt><i></i>Studio</dt><dd>10%</dd><dd>$1,200.00</dd></div>
+                <div class="checked mint"><dt><i></i>Yours</dt><dd>35%</dd><dd>$4,200.00</dd></div>
+              </dl>
+              <button type="button" aria-controls="duo-inner">Open the bag <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="duo-toggle" type="button" aria-expanded="false" aria-controls="duo-inner">
+        <svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="2" width="28" height="20" rx="4"/><path d="M16 2v20M6 12h6M9 9l-3 3 3 3"/>
+        </svg>
+        <span>Open</span>
+      </button>
+    </div>
+  </section>
+  <section class="wild" aria-label="In the wild">
+    <img loading="lazy" src="img/wild-studio.webp" width="1600" height="1067" alt="Checking a payment between rounds of proofs">
+    <div class="triptych">
+      <img loading="lazy" src="img/wild-crew.webp" width="1600" height="2000" alt="Eli checks his pay between wildflower sketches">
+      <img loading="lazy" src="img/wild-stamp.webp" width="1600" height="2000" alt="Stamping a job bag">
+      <img loading="lazy" src="img/wild-shelf.webp" width="1600" height="2000" alt="Job bags filed on the shelf">
+    </div>
+  </section>
+  <section class="social">
+    <div class="lead"><h2>Launch social</h2><p>One book cover job, from the client’s payment to the illustrator’s pocket.</p></div>
+    <div class="social-grid plain">
+      <div class="profile paper">
+        <div class="between"><svg class="back-icon" aria-hidden="true"><use href="#right"/></svg><b>morrow.jobs</b><span>•••</span></div>
+        <div class="profile-bio">
+          <div class="pine"><svg class="mark" aria-label="Morrow"><use href="#button"/></svg></div>
+          <div><b>Morrow</b><p>Business banking for small creative studios. A bag for each job.</p></div>
+        </div>
+        <div class="social-icons" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM3 9H21M3 15H21M9 3V21M15 3V21"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9H21M8 3L11 9M14 3L17 9M10 12V18L15 15Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M3 6H9L12 3L15 6H21V21H3Z"/><circle cx="12" cy="11" r="2.6"/><path d="M7 18Q12 12 17 18"/></svg>
+        </div>
+        <div class="tiles">
+          <img src="img/bag.webp" alt="Job bag" loading="lazy">
+          <div class="pine">Banking<br>by the job.</div>
+          <img src="img/wild-crew.webp" alt="Illustrator at work" loading="lazy">
+          <div class="kraft"><svg class="stamp" aria-label="Paid"><use href="#paid"/></svg></div>
+          <img src="img/card.webp" alt="Studio card" loading="lazy">
+          <div class="pine"><svg class="mark"><use href="#button"/></svg></div>
+        </div>
+      </div>
+      <article class="launch paper">
+        <div class="post-head"><svg class="mark"><use href="#button"/></svg>morrow.jobs</div>
+        <div class="post pine">
+          <svg class="logo" aria-label="Morrow"><use href="#logo"/></svg>
+          <h3>Banking<br>by the job.</h3>
+          <div class="between mono"><span>Now open</span><span>J-0001</span></div>
+        </div>
+        <div class="social-icons" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21C10 19 2 14 2 8A5.6 5.6 0 0 1 12 5A5.6 5.6 0 0 1 22 8C22 14 14 19 12 21Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M17 20A9.6 9.6 0 1 1 20 17L22 22Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M2 4H22L13 22L10 13ZM10 13L22 4"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M4 3H20V22L12 16L4 22Z"/></svg>
+        </div>
+        <p><b>morrow.jobs</b> &nbsp; Morrow is open to small creative studios. Give each job its own bag. When the client pays, Morrow pays the crew that day.</p>
+      </article>
+      <div class="carousel" role="group" aria-label="Book cover carousel">
+        <div class="slide kraft grain">
+          <div class="between"><svg class="logo" aria-label="Morrow"><use href="#logo"/></svg><span class="number">J-0412</span></div>
+          <h3 aria-live="polite">Where does the money for a book cover go?</h3>
+          <div class="frame-art"><div class="write">Field guide covers</div></div>
+        </div>
+        <div class="between controls">
+          <button aria-label="Previous post"><svg><use href="#right"/></svg></button>
+          <span class="mono">01 / 05</span>
+          <button aria-label="Next post"><svg><use href="#right"/></svg></button>
+        </div>
+      </div>
+      <div class="story" role="group" aria-label="Launch story">
+        <div class="story-frame">
+          <div class="post-head"><svg class="mark"><use href="#button"/></svg>morrow.jobs</div>
+          <h3 aria-live="polite">The client pays for the covers.</h3>
+          <a href="#try">Try the job bag ↗</a>
+        </div>
+        <div class="between controls">
+          <button aria-label="Previous story"><svg><use href="#right"/></svg></button>
+          <span class="mono">01 / 02</span>
+          <button aria-label="Next story"><svg><use href="#right"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="automation" id="automations">
+    <h2>The paperwork in each bag</h2>
+    <p>I set up Gemini to handle each job’s paperwork.</p>
+    <ul class="autos" data-autos>
+<li><button type="button" class="auto" data-path='[[0, &quot;When a receipt or supplier invoice arrives by email: “File it by job.”&quot;], [1, &quot;Open the photo or PDF in Gmail.&quot;], [0, &quot;Match the job number, client or supplier.&quot;], [2, &quot;File the cost with the receipt attached.&quot;], [2, &quot;Use “Sort later” if the job is unclear.&quot;]]'><span class="nm">Job costs</span><span class="pr">An emailed receipt or supplier invoice becomes a job cost.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span><span class="ln"><i></i></span><span class="nd morrow"><span class="chip"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12251F"/><g transform="translate(7 7) scale(.26)" fill="#F5F1E8"><path fill-rule="evenodd" d="M94 49a45 45 0 1 1-90 0 45 45 0 0 1 90 0M64 49a15 15 0 1 0-30 0 15 15 0 1 0 30 0M5 40Q4 69 51 59Q84 52 92 35L94 44Q83 58 52 65Q14 74 4 56Z"/><path d="M57 49a8 8 0 1 1-16 0 8 8 0 1 1 16 0M82 69h18v5H82z"/></g></svg></span><small>Morrow</small></span></span><span class="now" aria-hidden="true"><b></b><em>When a receipt or supplier invoice arrives by email: “File it by job.”</em></span><span class="sr-only">Steps: When a receipt or supplier invoice arrives by email: “File it by job.” Open the photo or PDF in Gmail. Match the job number, client or supplier. File the cost with the receipt attached. Use “Sort later” if the job is unclear.</span><span class="landed" aria-hidden="true"><span class="lp lp-note"><i></i><i></i><i></i></span><span class="lt"><i></i>Cost filed</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;When a client invoice is overdue: “Draft a reminder.”&quot;], [1, &quot;Open the invoice in Morrow.&quot;], [2, &quot;Read the signed contract in Drive.&quot;], [0, &quot;Quote the invoice and payment terms.&quot;], [3, &quot;Save a draft in Gmail without sending it.&quot;]]'><span class="nm">Invoice reminder</span><span class="pr">An overdue client invoice becomes a draft reminder.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd morrow"><span class="chip"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12251F"/><g transform="translate(7 7) scale(.26)" fill="#F5F1E8"><path fill-rule="evenodd" d="M94 49a45 45 0 1 1-90 0 45 45 0 0 1 90 0M64 49a15 15 0 1 0-30 0 15 15 0 1 0 30 0M5 40Q4 69 51 59Q84 52 92 35L94 44Q83 58 52 65Q14 74 4 56Z"/><path d="M57 49a8 8 0 1 1-16 0 8 8 0 1 1 16 0M82 69h18v5H82z"/></g></svg></span><small>Morrow</small></span><span class="ln"><i></i></span><span class="nd drive"><span class="chip"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="#0066DA" d="M3.6 35.9l2.1 3.6c.4.8 1.1 1.4 1.8 1.8L15 28.6H0c0 .8.2 1.6.6 2.4z"/><path fill="#00AC47" d="M24 13.400 16.500.4c-.7.4-1.400 1-1.800 1.8L.6 26.200c-.4.700-.6 1.500-.6 2.400h15z"/><path fill="#EA4335" d="M40.500 41.300c.7-.4 1.4-1 1.800-1.800l.9-1.500 4.200-7.300c.4-.8.6-1.600.6-2.400H33l3.200 6.300z"/><path fill="#00832D" d="M24 13.400 31.500.4C30.800 0 30 0 29.100 0H18.900c-.9 0-1.700.2-2.400.6z"/><path fill="#2684FC" d="M33 28.600H15L7.500 41.300c.7.4 1.500.6 2.400.6h28.200c.9 0 1.700-.2 2.400-.6z"/><path fill="#FFBA00" d="M40.400 14.200 33.500 2.200c-.4-.8-1.100-1.400-1.800-1.800L24 13.400l9 15.200h15c0-.8-.2-1.600-.6-2.400z"/></svg></span><small>Drive</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span></span><span class="now" aria-hidden="true"><b></b><em>When a client invoice is overdue: “Draft a reminder.”</em></span><span class="sr-only">Steps: When a client invoice is overdue: “Draft a reminder.” Open the invoice in Morrow. Read the signed contract in Drive. Quote the invoice and payment terms. Save a draft in Gmail without sending it.</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b></b><i></i><i></i></span><span class="lt"><i></i>Reminder saved as draft</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;At the end of each quarter: “Prepare the accountant’s sheet.”&quot;], [1, &quot;Read every job bag in Morrow.&quot;], [0, &quot;Group money in, costs, tax and crew pay by job.&quot;], [2, &quot;Enter the figures by job in Sheets.&quot;], [2, &quot;Put a one-page summary on the first tab.&quot;]]'><span class="nm">Quarterly accounts</span><span class="pr">One sheet for the accountant covers every job.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B6CF6"/><stop offset="1" stop-color="#E8697A"/></linearGradient></defs><path fill="url(#gm)" d="M22 3c1.2 10.2 8.8 17.8 19 19-10.2 1.2-17.8 8.8-19 19-1.2-10.2-8.8-17.8-19-19C13.2 20.8 20.8 13.2 22 3z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd morrow"><span class="chip"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12251F"/><g transform="translate(7 7) scale(.26)" fill="#F5F1E8"><path fill-rule="evenodd" d="M94 49a45 45 0 1 1-90 0 45 45 0 0 1 90 0M64 49a15 15 0 1 0-30 0 15 15 0 1 0 30 0M5 40Q4 69 51 59Q84 52 92 35L94 44Q83 58 52 65Q14 74 4 56Z"/><path d="M57 49a8 8 0 1 1-16 0 8 8 0 1 1 16 0M82 69h18v5H82z"/></g></svg></span><small>Morrow</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span></span><span class="now" aria-hidden="true"><b></b><em>At the end of each quarter: “Prepare the accountant’s sheet.”</em></span><span class="sr-only">Steps: At the end of each quarter: “Prepare the accountant’s sheet.” Read every job bag in Morrow. Group money in, costs, tax and crew pay by job. Enter the figures by job in Sheets. Put a one-page summary on the first tab.</span><span class="landed" aria-hidden="true"><span class="lp lp-sheet"><i></i><i></i><i></i><i></i></span><span class="lt"><i></i>Quarterly sheet ready</span></span></button></li>
+</ul>
+  </section>
+  <section class="closing">
+    <div class="dawn" data-dawn data-x=".5" data-y="1" data-reach=".92" data-rise="scroll" aria-hidden="true"></div>
+    <h2>Eli and Rosa get paid<br>when the studio does.</h2>
+    <a class="pine" href="../../../#membership">Work with me <svg><use href="#right"/></svg></a>
+  </section>
+</main>
+<footer class="mono between"><span>Morrow</span><span>Photographs of people are made with AI. App screens and amounts show demo data.</span></footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

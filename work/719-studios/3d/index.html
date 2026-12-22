@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Etherea Loft 3D — 719 Studios — JCG Studio</title>
 <meta name="description" content="Walk around the Etherea Loft in 3D: turn the lights on, and tap a set to see it in use.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0C0E">
 <link rel="stylesheet" href="../../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../../assets/css/base.css">
@@ -21,8 +21,6 @@
 <script>if (/[?&]cover\b/.test(location.search)) document.documentElement.classList.add('is-cover');</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>
-/* Start the model and the Draco decoder downloading now, in parallel with the module graph (they used to be requested only
-   after every script had loaded). The URLs match the ones the viewer asks for, so its own request is served from this one. */
 (function () {
   var phone = matchMedia('(max-width: 760px)').matches, coarse = matchMedia('(pointer: coarse)').matches, cover = /[?&]cover\b/.test(location.search);
   var model = new URL((phone || (cover && coarse) ? '../../../assets/3d/etherea-mobile.glb?v=20261027q' : '../../../assets/3d/etherea-lowres.glb?v=20261027q-shared'), location.href).href, d = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
@@ -34,9 +32,7 @@
   html, body { margin: 0; height: 100%; background: #c8c4bd; color: var(--chrome); overflow: hidden; }
   body { font: 15px/1.45 var(--font-sans, Arial, sans-serif); -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
-  /* cover = a backdrop inside another page (hero, Work-floor card): it must never take a touch. iOS/iPadOS WebKit lets a touch-action:none canvas inside an iframe swallow the swipe even when the iframe has pointer-events:none, so the cover itself says pan-y + no hit-testing (!important beats the inline touch-action OrbitControls sets) */
   html.is-cover, html.is-cover body, html.is-cover canvas { touch-action: pan-y !important; pointer-events: none !important; -webkit-user-select: none; user-select: none; }
-  /* a cover shows nothing until its model is in, then fades it up (a lone wall used to sit there while the rest loaded) */
   html.is-cover canvas { opacity: 0; transition: opacity .7s ease; }
   html.is-cover.is-ready canvas { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { html.is-cover canvas { transition: none; } }
@@ -67,7 +63,7 @@
   .track-imgs { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px; align-items: center; scrollbar-width: none; overscroll-behavior-x: contain; }
   .track-imgs::-webkit-scrollbar { display: none; }
   .track-imgs figure { flex: none; margin: 0; scroll-snap-align: center; display: grid; gap: 8px; }
-  .track-imgs::before, .track-imgs::after { content: ''; flex: none; width: max(0px, calc(50vw - 19dvh - 28px)); }   /* end spacers: any item, even a narrow portrait clip, can sit centred */
+  .track-imgs::before, .track-imgs::after { content: ''; flex: none; width: max(0px, calc(50vw - 19dvh - 28px)); }
   .track-imgs img, .track-imgs video { display: block; height: min(66dvh, 120vw); max-width: 92vw; width: auto; object-fit: cover; background: #15171a; }
   .track-imgs figcaption a { color: var(--chrome-3); text-decoration: none; text-transform: none; display: inline-block; padding: 6px 0; }
   .track-imgs figcaption a:hover, .track-imgs figcaption a:focus-visible { color: var(--chrome); }
@@ -85,13 +81,9 @@
   .explore-controls button,.tour-actions button,.comparison>button,.panel-top button,.sheet footer button { border:1px solid var(--line); background:rgba(20,22,24,.9); color:var(--chrome); padding:11px 15px; cursor:pointer; border-radius:3px; min-height:44px; }
   .explore-controls button:first-child { background:var(--chrome); color:var(--void); }
   .explore-controls span { margin-left:20px; }
-  /* bottom right: the overview button, always on screen */
   .corner { position:fixed; right:24px; bottom:24px; display:flex; align-items:flex-end; gap:12px; }
   .corner .fit { width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--line); background:rgba(20,22,24,.9); color:var(--chrome); border-radius:3px; cursor:pointer; padding:0; }
   .corner .fit svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:square; }
-  /* The tour (JC 2026-10-18): each chapter is a short, media-heavy article that scrolls inside the panel: big title, a
-     wide lead image, the story with photos and carousels through it. Back / Next stay pinned under a fade.
-     Phones: a drawer that opens at half the screen and drags to any height. */
   .tour-panel { position:fixed; left:24px; bottom:84px; width:min(460px,calc(100vw - 80px)); max-height:calc(100dvh - 230px); display:flex; flex-direction:column; padding:14px 20px 16px; background:rgba(15,17,19,.95); border:1px solid var(--line); backdrop-filter:blur(12px); border-radius:6px; }
   .panel-top { flex:none; display:flex; justify-content:space-between; align-items:center; color:var(--chrome-3); }
   .panel-top button { padding:4px 12px; border:0; background:none; }
@@ -103,7 +95,7 @@
   .sheet-grip, .tour-ticks { display:none; }
   .tour-article { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0 -20px; padding:4px 20px 30px; scrollbar-width:thin; }
   .tour-article h1 { font-size:36px; font-weight:400; line-height:1.05; letter-spacing:-.03em; margin:4px 0 14px; }
-  .tour-article p { color:#d0d4da; font-size:17px; line-height:1.5; margin:0 0 16px; }   /* JC 2026-10-19: the story read small; 17 / 16 px, brighter */
+  .tour-article p { color:#d0d4da; font-size:17px; line-height:1.5; margin:0 0 16px; }
   .tour-article .art-dek { color:var(--chrome); font-size:20px; line-height:1.35; }
   .art-media { all:unset; display:block; position:relative; width:100%; cursor:pointer; border-radius:4px; overflow:hidden; background:#15171a; margin:0 0 14px; box-sizing:border-box; }
   .art-media img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .4s; }
@@ -138,7 +130,6 @@
     .bar .switch button { font-size:10px; padding:0 11px; }
     .explore-controls { left:14px; bottom:calc(env(safe-area-inset-bottom) + 16px); }
     .corner { right:14px; bottom:calc(env(safe-area-inset-bottom) + 16px); gap:8px; }
-    /* the tour drawer (JC 2026-10-18): opens at half the screen, drag the top to any height; the article scrolls inside */
     .tour-panel { left:0; right:0; bottom:0; width:auto; height:50dvh; max-height:none; padding:0 16px calc(env(safe-area-inset-bottom) + 10px); border-radius:14px 14px 0 0; border-width:1px 0 0; }
     .sheet-grip { display:block; flex:none; height:18px; margin:0 -16px; touch-action:none; cursor:grab; position:relative; }
     .sheet-grip::after { content:''; position:absolute; left:50%; top:7px; width:38px; height:4px; margin-left:-19px; border-radius:2px; background:var(--chrome-3); }
@@ -174,8 +165,6 @@
   .is-cover, .is-cover body { background: transparent; }
   .is-cover .bar, .is-cover .hint, .is-cover #load, .is-cover #markers, .is-cover .explore-controls, .is-cover .corner, .is-cover .pick { display: none !important; }
   @media(prefers-reduced-motion:reduce){.sheet{transition:none;}}
-  /* the site's own nav (JC 2026-10-18): back + logo top left, Subscribe + menu top right, the same panels as every page;
-     the viewer's title and lighting switch sit in a row below them */
   .art-award { display:flex; align-items:center; gap:16px; margin:4px 0 16px; padding:14px 16px; border-radius:4px; background:#ece8e1; color:#252724; text-decoration:none; transition:transform .2s; }
   .art-award:hover, .art-award:focus-visible { transform:translateY(-2px); }
   .art-award img { flex:none; width:64px; height:auto; }
@@ -191,13 +180,13 @@
   .hud-brand .hud-back:hover, .hud-brand .hud-back:focus-visible { color:var(--chrome); background:var(--void-3); }
   .bar { padding:calc(var(--nav-h) + 12px) var(--edge) 0; }
   .is-cover .hud-brand, .is-cover .hud-actions { display:none !important; }
-  .is-embed .hud-brand, .is-embed .hud-actions { display:none !important; }   /* ?embed: in the Work floor's panel, under the site's own nav */
-  .is-embed .bar { padding:14px 64px 0 16px; }   /* room for the panel's × */
-  .is-hub .bar { padding:12px 16px 0; justify-content:flex-end; }   /* ?hub: inside the 719 Studios page, under its studio switch (JC 2026-10-19) */
+  .is-embed .hud-brand, .is-embed .hud-actions { display:none !important; }
+  .is-embed .bar { padding:14px 64px 0 16px; }
+  .is-hub .bar { padding:12px 16px 0; justify-content:flex-end; }
   .is-hub .bar .title { display:none; }
-  .is-explore .explore-controls { display:none !important; }   /* the 719 page tells the story itself (JC 2026-10-19) */
+  .is-explore .explore-controls { display:none !important; }
   @media(max-width:760px) { .is-hub .bar { padding:10px 10px 0; } .is-hub .bar .switch button { padding:0 9px; } }
-  @media (max-width:520px) { .hud-actions .hud-subscribe { display:none; } .hud-actions .site-menu-btn { border-left:0; min-width:44px; } }   /* phone: back + logo + menu fit one row; Subscribe stays in the menu */
+  @media (max-width:520px) { .hud-actions .hud-subscribe { display:none; } .hud-actions .site-menu-btn { border-left:0; min-width:44px; } }
 </style>
 </head>
 <body>
@@ -221,7 +210,6 @@
   </details>
 </div>
 <script>
-// Back: to wherever the visitor came from on this site (the Work floor keeps its place); otherwise to the Work floor.
 document.getElementById('back').addEventListener('click', (e) => {
   try { if (history.length > 1 && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } } catch (err) {}
 });
@@ -281,10 +269,8 @@ const ASSETS = '../../../assets/';
 const startedAt=performance.now(), debug=new URLSearchParams(location.search).has('debug');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 760px)').matches;
-// ?cover: the Work floor's live cover (an iframe behind the cover HUD): no controls or UI, transparent, a slow turn
 const cover = new URLSearchParams(location.search).has('cover');
 if (cover) document.documentElement.classList.add('is-cover');
-// Blender (x, y, z) -> three (x, z, -y)
 const B = (x, y, z) => new THREE.Vector3(x, z, -y);
 const SETS = [
   { id: 'stage', label: 'Desert Set', at: B(4.6, -1.2, 1.6) },
@@ -292,11 +278,10 @@ const SETS = [
   { id: 'green-wall', label: 'Forest Set · Green wall', at: B(-4.9, -1.0, 1.4) },
   { id: 'photo-corner', label: 'The photo corner', at: B(4.2, 3.8, 1.2) },
 ];
-// a set only gets a marker when it has photos (JC: sets without enough good posts don't need one)
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: cover, powerPreference: cover ? 'default' : 'high-performance' });
-const coarse = matchMedia('(pointer: coarse)').matches;   // phones and iPads: cap the pixel ratio (a hero cover at 1.5 looks the same and costs ~half the fill of a 2x iPad)
+const coarse = matchMedia('(pointer: coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio, phone || (cover && coarse) ? 1.5 : 1.75));
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -315,22 +300,20 @@ controls.rotateSpeed = 0.7;
 let coverSeen = false;
 if (cover) {
   controls.enabled = false; controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
-  new IntersectionObserver((e) => { coverSeen = e.some((x) => x.isIntersecting); }).observe(canvas);   // turn only while the cover is on screen
+  new IntersectionObserver((e) => { coverSeen = e.some((x) => x.isIntersecting); }).observe(canvas);
 }
 
-// light rig: warm low sun through the windows + sky; "lights on" swaps to the pendants
 const hemi = new THREE.HemisphereLight('#f4f1ec', '#6b5f55', 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffd9b3', 2.6);
 sun.position.copy(B(-6, 9, 9)); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(phone || cover ? 1024 : 2048, phone || cover ? 1024 : 2048);   // a cover is small: half the shadow detail
+sun.castShadow = true; sun.shadow.mapSize.set(phone || cover ? 1024 : 2048, phone || cover ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.025;
 renderer.shadowMap.autoUpdate = false;
 const sunSweep = cover && !reduce ? coverSun(sun, camera, controls.target, renderer) : null;
 if (cover) coverTurn(camera, controls, invalidate, { reduce });
 const lamps = new THREE.Group(); scene.add(lamps);
-window.__v = { hemi, sun, lamps, scene, renderer, camera, controls, get glow() { return glowMats; } };   // debug hook (prototype)
+window.__v = { hemi, sun, lamps, scene, renderer, camera, controls, get glow() { return glowMats; } };
 const glowMats = [];
-// the office's lid and everything stacked on it lift together to show the desk, shelves and fridge
 const LIFT = /^(Office_lid|Paper_roll_\d+|Paint_can_\d+)$/, LIFT_H = 1.2;
 const office = { label: 'The office', at: new THREE.Vector3(), parts: [], up: false, k: 0, anim: null };
 
@@ -343,8 +326,7 @@ let renderUntil = 0;
 function invalidate(duration = 1500) { renderUntil = Math.max(renderUntil, performance.now() + duration); renderer.shadowMap.needsUpdate = true; }
 controls.addEventListener('change', () => invalidate(180));
 controls.addEventListener('start', () => invalidate());
-const bakeTest = new URLSearchParams(location.search).has('bake');   // ?bake: the desert set's test lightmap
-// phones get the lighter model (meshes decimated to 6k vertices, export_web.py WEB_MAX_VERTS=6000): half the download
+const bakeTest = new URLSearchParams(location.search).has('bake');
 const MODEL = phone || (cover && coarse) ? '3d/etherea-mobile.glb?v=20261027q' : '3d/etherea-lowres.glb?v=20261027q-shared';
 loader.load(bakeTest ? ASSETS + '3d/etherea-bake-test.glb?v=1' : ASSETS + MODEL, (gltf) => {
   const root = gltf.scene; scene.add(root); rootObj = root;
@@ -360,29 +342,25 @@ loader.load(bakeTest ? ASSETS + '3d/etherea-bake-test.glb?v=1' : ASSETS + MODEL,
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
-    [].concat(o.material || []).forEach((m) => { m.dithering = true; m.needsUpdate = true; });   // no banded rings where a lamp fades across the floor (JC 2026-10-22)
+    [].concat(o.material || []).forEach((m) => { m.dithering = true; m.needsUpdate = true; });
     box.setFromObject(o); const sz = box.getSize(new THREE.Vector3());
-    if (Math.min(sz.x, sz.y, sz.z) < 0.05 || /^Landscape/.test(o.name) || /curtain/i.test(o.name)) { o.castShadow = false; o.receiveShadow = false; }   // curtains hang in shade: sun shadows only streaked their pleats   // thin strips and the sand heightfield only produced shadow acne
+    if (Math.min(sz.x, sz.y, sz.z) < 0.05 || /^Landscape/.test(o.name) || /curtain/i.test(o.name)) { o.castShadow = false; o.receiveShadow = false; }
     const m = o.material;
     if (m && m.emissive && m.emissive.getHex() !== 0) { glowMats.push(m); m.userData.base = m.emissiveIntensity; }
-    if (LIFT.test(o.name) || /^(Desk_|Shelf_|Mini_fridge)/.test(o.name)) return;   // the office and what's in it: never part of a wall
-    if (/PVC|Fluted/.test(o.name) || /PVC|Fluted/.test(o.parent?.name || '')) return;               // the stage's fluted pipes sit near the front edge but are not part of that wall
-    // outer walls and everything on them (windows, sills, header beam, wall-mounted mirror and desk):
-    // anything whose centre is within 45 cm of the loft's edge hides with that side when it faces the camera
+    if (LIFT.test(o.name) || /^(Desk_|Shelf_|Mini_fridge)/.test(o.name)) return;
+    if (/PVC|Fluted/.test(o.name) || /PVC|Fluted/.test(o.parent?.name || '')) return;
     box.setFromObject(o); const c = box.getCenter(new THREE.Vector3()), h = box.max.y - box.min.y, EDGE = 5.55;
     if (Math.abs(c.x) > EDGE) walls.push({ o, n: new THREE.Vector3(Math.sign(c.x), 0, 0) });
     else if (Math.abs(c.z) > EDGE) walls.push({ o, n: new THREE.Vector3(0, 0, Math.sign(c.z)) });
-    else if (c.z > 4.4 && h < 2.0) walls.push({ o, n: new THREE.Vector3(0, 0, 1) });   // the vanity's chairs go with the entrance wall
+    else if (c.z > 4.4 && h < 2.0) walls.push({ o, n: new THREE.Vector3(0, 0, 1) });
   });
-  // Explicit fixture sources replace the old first-four glowing-object heuristic.
   document.getElementById('load').style.opacity = 0; setTimeout(() => document.getElementById('load').remove(), 600);
   root.traverse((o) => { if (LIFT.test(o.name)) office.parts.push({ o, y: o.position.y }); });
   const lid = root.getObjectByName('Office_lid');
-  if (lid) { const lb = new THREE.Box3().setFromObject(lid); office.at.set(lb.max.x - 0.6, lb.max.y, lb.max.z - 1.0); office.ready = true; }   // marker on the lid's front, inner quarter (clear of the green wall's label); it stays put while the lid lifts
-  buildMarkers(); setMode('golden', true); experience.ready(); invalidate();   // opens in golden hour (JC 2026-10-17)
-  // in cover mode inside another page (the 719 hero), say when the model is on screen, so the still in front can fade
+  if (lid) { const lb = new THREE.Box3().setFromObject(lid); office.at.set(lb.max.x - 0.6, lb.max.y, lb.max.z - 1.0); office.ready = true; }
+  buildMarkers(); setMode('golden', true); experience.ready(); invalidate();
   performance.mark('loft-ready');
-  if (cover) setTimeout(() => document.documentElement.classList.add('is-ready'), 400);   // fade the canvas up with the model on it
+  if (cover) setTimeout(() => document.documentElement.classList.add('is-ready'), 400);
   if (cover && window.parent !== window) setTimeout(() => window.parent.postMessage({ type: 'viewer:ready' }, location.origin), 400);
   draco.dispose();
   if(debug) {
@@ -391,7 +369,6 @@ loader.load(bakeTest ? ASSETS + '3d/etherea-bake-test.glb?v=1' : ASSETS + MODEL,
   }
 }, (e) => { if (e.total) fill.style.width = (100 * e.loaded / e.total) + '%'; }, () => { document.getElementById('load').innerHTML = '<span>The loft could not load.</span><button onclick="location.reload()">Try again</button>'; });
 
-// Three composed presets share the same environment and shadow map.
 const LIGHTING = {
   day: { hemi:.65, sun:2.5, lamp:.45, glow:1.4, env:.48, exp:1.0, color:'#fff1df', sky:'#dbe9ef', ground:'#8a7865', pos:B(-4,9,10), window:'#ffffff', backdrop:['#afc4ce','#e3e4dc','#b7b9ae'] },
   golden: { hemi:.4, sun:3.3, lamp:.7, glow:1.8, env:.3, exp:1.02, color:'#ffb96c', sky:'#ead7c0', ground:'#715140', pos:B(-8,8,4), window:'#ffd6ad', backdrop:['#b58978','#ecd0ac','#a98970'] },
@@ -410,7 +387,7 @@ function setMode(next, instant) {
 function applyTween(now) {
   if(!tween)return;
   const a=tween,k=a.dur?Math.min((now-a.t0)/a.dur,1):1,e=k*k*(3-2*k),v=key=>THREE.MathUtils.lerp(a.from[key],a.to[key],e);
-  hemi.intensity=v('hemi');sun.intensity=v('sun');lamps.children.forEach(l=>l.intensity=v('lamp')*(l.userData.power||1)*(mode==='day'&&l.userData.nightOnly?0:1));   // nightOnly: the pool globes and sofa lamp stay off by day
+  hemi.intensity=v('hemi');sun.intensity=v('sun');lamps.children.forEach(l=>l.intensity=v('lamp')*(l.userData.power||1)*(mode==='day'&&l.userData.nightOnly?0:1));
   glowMats.forEach(m=>m.emissiveIntensity=v('glow')*(m.userData.practicalStrength??.35)*(mode==='day'&&m.userData.nightOnly?0:1));scene.environmentIntensity=v('env');renderer.toneMappingExposure=v('exp');
   sun.color.copy(a.color).lerp(new THREE.Color(a.to.color),e);hemi.color.copy(a.sky).lerp(new THREE.Color(a.to.sky),e);hemi.groundColor.copy(a.ground).lerp(new THREE.Color(a.to.ground),e);
   sun.position.lerpVectors(a.pos,a.to.pos,e);windowMaterial.color.copy(a.window).lerp(new THREE.Color(a.to.window),e);
@@ -423,16 +400,15 @@ function applyTween(now) {
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 
-// markers + carousel
 let manifest = {}, instagram = {};
 const getJSON = (f) => fetch(ASSETS + 'img/work/719/sets/' + f).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const manifestReady = Promise.all([
   getJSON('manifest.json').then((m) => { manifest = m; }),
   getJSON('instagram.json').then((m) => { instagram = m; }),
 ]);
-const storyPhotos = {};   // the tour's own photo lists (experience.js), shown in the same full-screen gallery
+const storyPhotos = {};
 const setPhotos = (id) => [...(manifest[id] || []), ...(instagram[id] || [])];
-const photos = (id) => storyPhotos[id] || (id === 'forest' ? [...setPhotos('green-wall'), ...setPhotos('pool')] : setPhotos(id));   // studio marketing photos, then Instagram picks with credits
+const photos = (id) => storyPhotos[id] || (id === 'forest' ? [...setPhotos('green-wall'), ...setPhotos('pool')] : setPhotos(id));
 const mk = document.getElementById('markers');
 async function buildMarkers() {
   await manifestReady;
@@ -454,7 +430,7 @@ function liftOffice(up) {
 }
 function applyLift(now) {
   const a = office.anim; if (!a) return;
-  const t = a.dur ? Math.min((now - a.t0) / a.dur, 1) : 1, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease in-out cubic
+  const t = a.dur ? Math.min((now - a.t0) / a.dur, 1) : 1, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   office.k = a.from + (a.to - a.from) * e; renderer.shadowMap.needsUpdate = true;
   office.parts.forEach((p) => (p.o.position.y = p.y + office.k * LIFT_H));
   if (t >= 1) office.anim = null;
@@ -468,12 +444,12 @@ function updateGallery() {
   photoIndex=best;document.getElementById('photo-count').textContent=`${best+1} / ${list.length}`;
   [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===best));
   document.getElementById('gallery-prev').disabled=best===0;document.getElementById('gallery-next').disabled=best===list.length-1;
-  kids.forEach((k,i)=>{const v=k.querySelector('video');if(!v)return;if(i===best&&sheet.classList.contains('open'))v.play().catch(()=>{});else v.pause();});   // the clip in view plays, the rest wait
+  kids.forEach((k,i)=>{const v=k.querySelector('video');if(!v)return;if(i===best&&sheet.classList.contains('open'))v.play().catch(()=>{});else v.pause();});
 }
 function openSet(s, start=0) {
   const list=photos(s.id);if(!list.length)return;
   currentSet=s;photoIndex=start;returnFocus=document.activeElement;
-  document.getElementById('explore-photo').hidden=!!storyPhotos[s.id];   // story photos have no matching viewpoint
+  document.getElementById('explore-photo').hidden=!!storyPhotos[s.id];
   document.getElementById('sheet-title').textContent=s.label;
   imgs.innerHTML=list.map((p,i)=>{
     const media=p.video
@@ -514,7 +490,6 @@ addEventListener('keydown',e=>{
   }
 });
 
-// pick: tap or click any part of the model to see its name (outlined in orange); tap empty space to clear
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), pickEl = document.getElementById('pick'); let pickBox = null, down = null;
 function pickAt(cx, cy) {
   if (!rootObj) return null;
@@ -536,25 +511,21 @@ canvas.addEventListener('pointerup', (e) => {
   down = null;
 });
 
-// first touch hides the hint
 canvas.addEventListener('pointerdown', () => { const h = document.getElementById('hint'); if (h) h.style.opacity = 0; }, { once: true });
 
 let fitted = false;
-// finishing effects (post.js): opt-in with ?post for now. The pipeline tone-maps the sky and window backdrops that are
-// meant to skip tone mapping, which washes them out (JC 2026-10-17: "looks fucked"); off until that is solved.
-// loaded only when asked for, so the default page skips N8AO, SMAA and the bloom passes (~130 KB from the CDN)
 const post = cover || !new URLSearchParams(location.search).has('post') ? null : (await import('./post.js?v=5')).createPost(renderer, scene, camera, { phone });
 window.__v.post = post;
 function resize() {
   const w = innerWidth, h = innerHeight;
-  if (!w || !h) return;   // a page opened hidden (zero-size frame) would fit the camera to NaN for good; wait for a real size
+  if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; post?.setSize(w, h);
-  if (cover) camera.setViewOffset(w, h, 0, -h * (h > w ? 0.03 : 0.13), w, h);   // the loft sits low, under the cover's big name (a tall card: raised, JC 2026-10-22)
+  if (cover) camera.setViewOffset(w, h, 0, -h * (h > w ? 0.03 : 0.13), w, h);
   camera.updateProjectionMatrix();
-  if (!fitted) {   // start far enough back that the whole loft (about 14 m with the slab) fits the screen's width
+  if (!fitted) {
     fitted = true;
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
-    const need = 7.4 / Math.tan(hfov / 2) * (cover ? (camera.aspect < 1 ? 1.38 : 1.55) : 1),   // a tall grid card: a little bigger, corners still inside as it turns
+    const need = 7.4 / Math.tan(hfov / 2) * (cover ? (camera.aspect < 1 ? 1.38 : 1.55) : 1),
       dir = camera.position.clone().sub(controls.target);
     controls.maxDistance = Math.max(controls.maxDistance, need * 1.15);
     if (dir.length() < need) camera.position.copy(controls.target).add(dir.setLength(need));
@@ -584,13 +555,12 @@ function frame(now) {
     const vis = !experience.photoMode && !experience.animating && !sheet.classList.contains('open') && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
     s.el.hidden = !vis;
     if (!vis) continue;
-    const hw = (s.hw ||= s.el.offsetWidth / 2);   // keep the whole label on screen at phone width
+    const hw = (s.hw ||= s.el.offsetWidth / 2);
     s.el.style.transform = `translate(${Math.min(Math.max((v.x + 1) / 2 * innerWidth, hw), innerWidth - hw)}px, ${(1 - v.y) / 2 * innerHeight}px)`;
   }
-  if (sunSweep) sunSweep(now);   // covers: the sun turns with the camera (3d/cover-sun.js)
+  if (sunSweep) sunSweep(now);
   if (post) post.render(); else renderer.render(scene, camera);
 }
-// Keep OrbitControls responsive, but stop drawing a static scene and while photos cover it.
 renderer.setAnimationLoop((now) => {
   if(document.hidden)return;
   if(sheet.classList.contains('open')||experience.photoMode)return;
@@ -598,7 +568,7 @@ renderer.setAnimationLoop((now) => {
 });
 addEventListener('visibilitychange',()=>{if(!document.hidden)invalidate();});
 invalidate();
-window.__v.frame = () => frame(performance.now() + 1e5);   // debug: draw one settled frame
+window.__v.frame = () => frame(performance.now() + 1e5);
 </script>
 </body>
 </html>

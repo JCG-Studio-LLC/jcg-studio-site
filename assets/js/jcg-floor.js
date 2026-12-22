@@ -1,13 +1,3 @@
-// The studio floor in video: scenes that show how the Work canvas moves, drawn one frame at a time like the logo's build.
-//
-//   diveScene     the open-and-close zoom. A tile lights up (lock-on and scan), then the camera dives into it while the
-//                 grid zooms, the neighbours fade and the tile grows into the page; the same morph runs backwards to close.
-//                 The timings and the maths are canvas.js's (DIVE_MS 700, ease in and out, log-space zoom).
-//   lockOnScene   the settled lockup locked on: brackets snap in, a scan sweeps it, the address lands as a tag.
-//   lowerThirdScene  a name panel for the lower left of a video, built from the same pieces. Transparent when alpha is set.
-//
-// Every length is the site's CSS length times K (assets/js/jcg-cam.js), so the 60 px grid is the site's 24 px grid at
-// 2.5x. The pieces (brackets, scan, tag, eases) come from jcg-hud.js, the lockup and type from jcg-bud.js.
 import { FPS, drawMark, drawWord, drawType, drawGrid, lockup } from './jcg-bud.js';
 import { K, camLerp, rectOn, drawFloorGrid, easeInOutCubic, clamp01, lerp } from './jcg-cam.js';
 import { ms, easeOut, snapIn, lockOn, drawBrackets, drawScan, drawTag } from './jcg-hud.js';
@@ -16,8 +6,6 @@ const VOID = '#0B0C0E', VOID2 = '#111418', PH1 = '#1A1E24', CHROME = '#E6E9ED', 
 const LINE = 'rgba(230,233,237,.10)', LINE_STRONG = 'rgba(230,233,237,.24)', QUIET = 'rgba(230,233,237,.14)', SIGNAL = '#FF5B35';
 const W0 = 1920, H0 = 1080;
 
-/** The floor: the lockup at 24 px blocks and four frames, every edge a multiple of the 24 px grid, 96 px between neighbours
-    where they face each other (the Work canvas's spacing). */
 export const FLOOR = {
   lockup: { x: -96, y: -72, w: 180, h: 120 },
   tiles: [
@@ -27,9 +15,8 @@ export const FLOOR = {
     { id: 'd', label: 'SC-02 / PRICING', x: 144, y: 192, w: 288, h: 144 },
   ],
 };
-/** The page a tile opens into: one block in from every edge of the frame, so it sits on the 60 px lattice. */
 export const PAGE = { x: 60, y: 60, w: 1800, h: 960 };
-const FLOOR_CAM = { z: 0.6, cx: 0, cy: 0 };          // 60% is the lowest zoom with a 14 px pitch, so the grid never has to step
+const FLOOR_CAM = { z: 0.6, cx: 0, cy: 0 };
 
 const label = (ctx, text, x, baseline, size, color) => drawType(ctx, text, text.length, x, baseline, size, size * (8 / 11 + 0.08), color);
 const typeWidth = (text, size) => text.length * size * (8 / 11 + 0.08);
@@ -40,7 +27,6 @@ const display = (ctx, text, x, baseline, size, color, { weight = 600, stretch = 
   ctx.restore();
 };
 const fill = (ctx, color, r) => { ctx.fillStyle = color; ctx.fillRect(r.x, r.y, r.w, r.h); };
-/** The chip (.chip--tag): chrome on void, 1 px line, 11 px mono. (x, bottom) is its lower left corner. */
 function chip(ctx, text, x, bottom, k = K) {
   const size = 11 * k, w = typeWidth(text, size) + 16 * k + 2 * k, h = size + 12 * k + 2 * k;
   fill(ctx, VOID, { x, y: bottom - h, w, h });
@@ -61,7 +47,6 @@ function drawLockupOn(ctx, r, cell) {
   drawWord(ctx, 'STUDIO', 6, S.x, S.baseline - S.cap, S.cap / 8, CHROME2);
 }
 
-/** The item page's content, revealed 600 to 900 ms after the open starts (canvas.css: "content 600-900"). t is ms. */
 function pageContent(ctx, t) {
   const at = (t0) => { const a = clamp01((t - t0) / 240); return { a, dy: (1 - easeOut(a)) * 8 * K }; };
   const L = 120;
@@ -87,21 +72,19 @@ function pageContent(ctx, t) {
   });
 }
 
-// ── the dive ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const DIVE_DUR = 360;
 const D = { hover: 48, scan: 48, open: 108, close: 264 }, DIVE_F = Math.round(ms(700));
 
-/** The open-and-close zoom, 360 frames (6 s) and a loop: floor, hover (lock-on and scan), open, page, close, floor. */
 export function diveScene(ctx, f, { W = W0, H = H0 } = {}) {
   const A = FLOOR.tiles[0];
-  const zEnd = Math.max(PAGE.w / (A.w * K), PAGE.h / (A.h * K));                    // the art covers the page: canvas.js diveCam
+  const zEnd = Math.max(PAGE.w / (A.w * K), PAGE.h / (A.h * K));
   const DIVE_CAM = { z: zEnd, cx: A.x + A.w / 2, cy: A.y + A.h / 2 };
   const eo = f < D.open ? 0 : f < D.open + DIVE_F ? easeInOutCubic((f - D.open) / DIVE_F) : 1;
   const ec = f < D.close ? 0 : f < D.close + DIVE_F ? easeInOutCubic((f - D.close) / DIVE_F) : 1;
-  const p = f < D.close ? eo : 1 - ec;                                              // how far open: 0 floor, 1 page
+  const p = f < D.close ? eo : 1 - ec;
   const cam = camLerp(FLOOR_CAM, DIVE_CAM, p), s = cam.z * K;
-  const nbr = f < D.open ? 1 : f < D.close ? 1 - clamp01((f - D.open) / ms(360)) : easeOut(clamp01((f - D.close) / ms(450)));   // is-exiting
-  const open = f >= D.open && f < D.close + DIVE_F;                                // the item is open or opening or closing: no reticle
+  const nbr = f < D.open ? 1 : f < D.close ? 1 - clamp01((f - D.open) / ms(360)) : easeOut(clamp01((f - D.close) / ms(450)));
+  const open = f >= D.open && f < D.close + DIVE_F;
 
   ctx.fillStyle = VOID; ctx.fillRect(0, 0, W, H);
   drawFloorGrid(ctx, W, H, cam);
@@ -115,7 +98,6 @@ export function diveScene(ctx, f, { W = W0, H = H0 } = {}) {
   }
   ctx.restore();
 
-  // the tile that opens: clipped to the morph rect while the page grows out of it
   const T0 = rectOn(FLOOR_CAM, W, H, A), R = { x: lerp(T0.x, PAGE.x, p), y: lerp(T0.y, PAGE.y, p), w: lerp(T0.w, PAGE.w, p), h: lerp(T0.h, PAGE.h, p) };
   const ra = rectOn(cam, W, H, A);
   ctx.save();
@@ -128,7 +110,6 @@ export function diveScene(ctx, f, { W = W0, H = H0 } = {}) {
     if (f >= D.scan && f < D.open) drawScan(ctx, ra.x, ra.y, ra.w, ra.h, f - D.scan, K);
   }
 
-  // the page: pure black, clipped to the same rect, crossfading in over the last 40% of the morph
   const op = clamp01((p - 0.6) / 0.4);
   if (op > 0) {
     ctx.save(); ctx.globalAlpha = op;
@@ -140,10 +121,7 @@ export function diveScene(ctx, f, { W = W0, H = H0 } = {}) {
   }
 }
 
-// ── the lock-on ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const LOCKON_DUR = 150;
-/** The settled lockup on its grid, locked on: brackets snap in from frame 10, a scan sweeps from 36, the address lands
-    as the tag at 82. The frame is the lockup's clear space with a second block below it for the tag. */
 export function lockOnScene(ctx, f, { W = W0, H = H0 } = {}) {
   const CELL = 60, k = CELL / 24, X0 = 735, Y0 = 360, FRAME = { x: X0 - CELL, y: Y0 - CELL, w: 7.5 * CELL + 2 * CELL, h: 8 * CELL };
   ctx.fillStyle = VOID; ctx.fillRect(0, 0, W, H);
@@ -154,12 +132,8 @@ export function lockOnScene(ctx, f, { W = W0, H = H0 } = {}) {
   drawTag(ctx, 'JCG.STUDIO', FRAME.x + FRAME.w, FRAME.y + FRAME.h, f - 82, k);
 }
 
-// ── the lower third ─────────────────────────────────────────────────────────────────────────────────────────────────────
 export const LOWER_DUR = 192;
 const LOWER = { name: 'JC Griffith', line: 'FOUNDER · JCG STUDIO' };
-/** A name panel for the lower left of a video: the nav's logo panel grown to hold a name. The brackets snap in, the panel
-    fills, the orange cursor types the line, the name lifts in, and it all leaves in 240 ms from frame 150. With alpha
-    set there is no void and no grid, for overlaying footage. The panel is 14 x 3 blocks, on the 60 px lattice. */
 export function lowerThirdScene(ctx, f, { W = W0, H = H0, alpha = false } = {}) {
   if (!alpha) { ctx.fillStyle = VOID; ctx.fillRect(0, 0, W, H); drawGrid(ctx, W, H, 0, 0, 60); }
   const P = { x: 120, y: 780, w: 840, h: 180 }, fade = 1 - clamp01((f - 150) / ms(240));
@@ -173,11 +147,11 @@ export function lowerThirdScene(ctx, f, { W = W0, H = H0, alpha = false } = {}) 
   const b = snapIn(f);
   drawBrackets(ctx, P.x, P.y, P.w, P.h, { arm: 6 * K, lw: K, out: 5 * K, color: LINE_STRONG, sx: b.sx, sy: b.sy, alpha: b.alpha });
   ctx.save(); ctx.globalAlpha *= clamp01((f - 24) / ms(240));
-  drawMark(ctx, 600, P.x + 60, P.y + 60, 20);                                      // the mark at 20 px blocks, the site's 8 px minimum at 2.5x
+  drawMark(ctx, 600, P.x + 60, P.y + 60, 20);
   ctx.restore();
   const t0 = 36, n = Math.max(0, Math.min(LOWER.line.length, Math.floor((f - t0) / 2))), done = t0 + 2 * LOWER.line.length, base = P.y + 78;
   drawType(ctx, LOWER.line, n, X, base, size, pitch, CHROME3);
-  const k = f - done, cursor = f >= t0 && (f < done || k < 12 || (k >= 24 && k < 36));   // typing, then on, off, on, off
+  const k = f - done, cursor = f >= t0 && (f < done || k < 12 || (k >= 24 && k < 36));
   if (cursor) { ctx.fillStyle = SIGNAL; ctx.fillRect(X + pitch * n, base - size * 0.78, pitch, size * 0.78); }
   const a = clamp01((f - done) / ms(240));
   ctx.save(); ctx.globalAlpha *= a;

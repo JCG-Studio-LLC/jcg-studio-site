@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#73331e">
+<title>Casa Alba</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/casa-alba/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Casa Alba">
+<meta property="og:description" content="Casa Alba has eight rooms around a courtyard in Oaxaca de Juárez. Its identity runs from the street sign to the key in your hand.">
+<meta property="og:url" content="https://jcg.studio/work/studies/casa-alba/">
+<meta property="og:image" content="https://jcg.studio/work/studies/casa-alba/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Casa Alba has eight rooms around a courtyard in Oaxaca de Juárez. Its identity runs from the street sign to the key in your hand.">
+<link rel="preload" href="img/board-wall.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="house.js"></script>
+<script defer src="pieces.js"></script>
+<script defer src="screens.js"></script>
+<script defer src="dawn-light.js"></script>
+</head>
+<body>
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  
+  <path id="steps" d="M43 132h114v12H43zM21 151h158v13H21z"/>
+  <g id="sun">
+    <path d="M96 88 100 0l4 88zm-11 3L68 16l26 73zm-10 6L41 32l42 60zm-7 9L21 53l53 46zm-5 10L7 77l60 31zm-2 11L0 102l62 16zm54-36 17-75-26 73zm10 6 34-65-42 60zm7 9 47-53-53 46zm5 10 56-39-60 31zm2 11 61-25-62 16z"/>
+    <use href="#steps"/>
+  </g>
+  <g id="stamp">
+    <path d="M94 88 100 12l6 76zm-13 5L62 27l30 62zm-11 9L32 44l47 50zm-7 12L10 68l59 36zm-2 13L1 98l61 18zm58-34 19-66-30 62zm11 9 38-58-47 50zm7 12 53-46-59 36zm2 13 60-29-61 18z"/>
+    <use href="#steps"/>
+  </g>
+  
+  <path id="C" d="M91 2 93 30h-2C86 12 73 3 53 3 29 3 14 23 14 50s15 47 39 47c20 0 35-10 41-31h2l-5 27q-19 9-39 9C22 102 0 81 0 51 0 19 22-2 52-2q15 0 29 5 8 3 8-1z"/>
+  <path id="A" fill-rule="evenodd" d="M0 100v-2q10-1 15-13L52-2h2l38 89q5 11 14 11v2H68v-2q13 0 9-11l-9-22H29l-9 22q-4 11 10 11v2zm31-40h35L49 18z"/>
+  <path id="S" d="M61 0l1 24h-2Q56 3 34 3C21 3 12 10 12 20c0 20 54 25 54 54 0 17-14 28-34 28Q13 102 1 95L0 69h2q5 28 30 28c15 0 23-8 23-19C55 55 2 52 2 23 2 8 15-2 34-2c15 0 23 6 25 2z"/>
+  <path id="L" d="M0 2V0h39v2Q25 2 25 13v73q0 9 10 9h18q19 0 25-24h2l-6 29H0v-2q12 0 12-11V13Q12 2 0 2"/>
+  <path id="B" fill-rule="evenodd" d="M0 2V0h42C82 0 88 37 58 46c37 6 35 54-12 54H0v-2q12 0 12-11V13Q12 2 0 2zm25 3v40h14C70 45 68 5 40 5zm0 45v36q0 9 10 9h9c35 0 32-45-4-45z"/>
+  <g id="letters">
+    <use href="#C"/><use href="#A" x="96"/><use href="#S" x="206"/><use href="#A" x="276"/>
+    <use href="#A" x="411"/><use href="#L" x="520"/><use href="#B" x="605"/><use href="#A" x="688"/>
+  </g>
+  <g id="brand">
+    <use href="#sun" transform="translate(237 0) scale(1.6)"/>
+    <use href="#letters" y="310"/>
+    <text x="404" y="490" text-anchor="middle" font-family="Crimson,serif" font-weight="550" font-size="53" letter-spacing="26">OAXACA</text>
+  </g>
+  <path id="arrow" d="M1 8h21m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.3"/>
+</defs>
+</svg>
+<main>
+<header id="top" class="hero">
+  <div class="wall-head">
+    <div class="mast label"><span></span><button aria-controls="index" aria-expanded="false">Index <span>+</span></button></div>
+    <nav id="index" hidden aria-label="Case study sections">
+      <a href="#idea">The house</a><a href="#identity">Identity</a><a href="#pieces">In the hand</a><a href="#product">Website &amp; booking</a><a href="#wild">In the wild</a><a href="#social">Social kit</a><a href="#workflows">Automations</a>
+    </nav>
+    <div class="intro">
+      <svg viewBox="0 0 200 164" aria-hidden="true"><use href="#sun"/></svg>
+      <h1>Casa Alba</h1>
+      <p>Eight rooms around one courtyard in Oaxaca de Juárez.</p>
+    </div>
+    <aside id="room" hidden aria-live="polite"></aside>
+  </div>
+  <div class="board" role="group" aria-label="Room keys"></div>
+  <div class="wall-foot">
+    <p class="prompt label"><svg viewBox="0 0 24 16"><use href="#arrow"/></svg><span>Take a key</span></p>
+    <div class="services label"><a href="#identity">Identity &amp; signage</a><a href="#pieces">Objects &amp; print</a><a href="#product">Website &amp; booking</a><a href="#social">Launch social</a><a href="#workflows">AI automations</a></div>
+  </div>
+</header>
+
+<section id="idea">
+  <div class="lead">
+    <div><div class="label">01 &nbsp; / &nbsp; Oaxaca de Juárez</div><h2>Which door is <i>Casa Alba?</i></h2></div>
+    <p>In the centro, one plaster wall looks much like the next. I drew the two stone steps at the door under a rising sun. The same shape is stamped into your key tag.</p>
+  </div>
+  <img class="street" src="img/wild-door.webp" alt="A brass sun beside open wooden doors, two steps up from the street" width="1600" height="1067">
+</section>
+
+<section id="identity">
+  <div class="lead">
+    <div><div class="label">02 &nbsp; / &nbsp; Identity</div><h2>From sign <i>to stamp</i></h2></div>
+    <p>On a key tag, the fine tips disappear. I cut the eleven rays down to nine and give them more weight. The half sun and both steps stay.</p>
+  </div>
+  <div class="marks">
+    <figure><svg viewBox="-4 -4 802 500" role="img" aria-label="Casa Alba, Oaxaca"><use href="#brand"/></svg><figcaption>Entrance</figcaption></figure>
+    <figure><svg viewBox="0 0 200 164" role="img" aria-label="Short sun with nine rays"><use href="#stamp"/></svg><figcaption>Key tag</figcaption></figure>
+  </div>
+  <div class="palette" aria-label="Colour shares measured from the printed pieces"></div>
+  <div class="legend label">Colour by area &nbsp; / &nbsp; Measured across the pieces below</div>
+  <div class="types">
+    <figure><div>Casa Alba</div><figcaption>Instrument Serif</figcaption></figure>
+    <figure><div>Oaxaca <i>de Juárez</i></div><figcaption>Crimson Pro</figcaption></figure>
+    <figure><div>HAB. 03<br>12345678</div><figcaption>DM Mono</figcaption></figure>
+  </div>
+</section>
+
+<section id="pieces">
+  <div class="lead">
+    <div><div class="label">03 &nbsp; / &nbsp; In the hand</div><h2>A hook for <i>each room</i></h2></div>
+    <p>When you go out, you hang your key by the door. A glance at the board tells the staff who’s in. They greet you by name when you return.</p>
+  </div>
+  <div id="hardware" class="gallery"></div>
+  <div id="paperwork" class="gallery"></div>
+  <div class="statement"><h2>Who makes the <i>bedspread?</i></h2>
+    <p>Each piece in the room has a card. I put the workshop and village on the front, the house on the back. The same pieces are for sale downstairs.</p>
+  </div>
+  <div id="labels"></div>
+  <div id="textiles" class="gallery"></div>
+</section>
+
+<section id="product">
+  <div class="lead">
+    <div><div class="label">04 &nbsp; / &nbsp; Website &amp; booking</div><h2>A room <i>and its makers</i></h2></div>
+    <p>Choose a key to see the room. Tap the cotton bedspread to meet its maker. The shop shows what the workshop charges and what the house adds.</p>
+  </div>
+  <div class="phones"></div>
+</section>
+<section id="wild">
+  <div class="lead"><div><div class="label">05 &nbsp; / &nbsp; In the wild</div><h2>Inside <i>the house</i></h2></div></div>
+  <div class="photos">
+    <img src="img/wild-board.webp" width="1600" height="1067" alt="A guest hangs up a key at the entrance" loading="lazy">
+    <img src="img/wild-breakfast.webp" width="1200" height="1500" alt="Hot chocolate and chilaquiles in the courtyard" loading="lazy">
+    <img src="img/wild-loom.webp" width="1200" height="1500" alt="Cotton on the pedal loom in Mitla" loading="lazy">
+    <img src="img/wild-room.webp" width="1600" height="1067" alt="Woven cotton bedspread and a barro negro cup beside the bed" loading="lazy">
+    <img src="img/wild-shop.webp" width="1600" height="1067" alt="The brass, cotton and black clay pieces in the shop" loading="lazy">
+  </div>
+</section>
+<section id="social">
+  <div class="lead"><div><div class="label">06 &nbsp; / &nbsp; Social kit</div><h2>@casaalba.<i>oaxaca</i></h2></div></div>
+  <div class="social-grid"></div>
+</section>
+<section id="workflows">
+  <div class="lead">
+    <div><div class="label">07 &nbsp; / &nbsp; Automations</div><h2>Behind <i>the desk</i></h2></div>
+    <p>I set up Claude to draft weekly guest messages for staff to send and to handle workshop reorders.</p>
+  </div>
+  <div class="autos-wrap"><ul class="autos" data-autos>
+<li><button type="button" class="auto" data-steps='[&quot;Claude drafts a reply in Spanish or English with the available rooms and the house’s booking terms.&quot;, &quot;Claude reads the dates, guest count and language of the enquiry in Gmail.&quot;, &quot;Claude checks Cloudbeds for rooms free every night of the stay and their nightly rates.&quot;]' data-path='[[0, &quot;Each new enquiry: “Reply in the guest’s language.”&quot;], [1, &quot;Claude reads the dates and guest count in Gmail.&quot;], [1, &quot;Claude checks whether it’s in Spanish or English.&quot;], [2, &quot;Claude finds rooms free for the whole stay.&quot;], [2, &quot;Claude checks each room’s nightly rate in Cloudbeds.&quot;], [1, &quot;Claude leaves the draft in the same Gmail thread.&quot;]]'><span class="nm">Enquiry replies</span><span class="pr">For each enquiry, a draft waits in the same Gmail thread.</span><span class="flow" aria-hidden="true"><span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#D97757" stroke="#D97757" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span><span class="ln"><i></i></span><span class="nd cloudbeds"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#1F6FEB" d="M13 31a8 8 0 0 1-.6-16A11 11 0 0 1 33.4 18 6.6 6.6 0 0 1 32 31z"/><path fill="#fff" d="M14 27v-6h3v2h11a2 2 0 0 1 2 2v2h-2v-1H16v1z"/></svg></span><small>Cloudbeds</small></span></span><span class="now" aria-hidden="true"><b></b><em>Each new enquiry: “Reply in the guest’s language.”</em></span><span class="sr-only">Steps: Each new enquiry: “Reply in the guest’s language.” Claude reads the dates and guest count in Gmail. Claude checks whether it’s in Spanish or English. Claude finds rooms free for the whole stay. Claude checks each room’s nightly rate in Cloudbeds. Claude leaves the draft in the same Gmail thread.</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b>Re: Cantera</b><i></i><i></i></span><span class="lt"><i></i>Draft · same Gmail thread</span></span></button></li>
+<li><button type="button" class="auto" data-steps='[&quot;Every evening, Claude writes directions in each guest’s language to the wooden doors under the brass sun on the terracotta wall.&quot;, &quot;For tomorrow’s arrivals, Claude reads each guest’s name, language and arrival time in Cloudbeds.&quot;, &quot;Claude gets the Google Maps link to the street door.&quot;, &quot;Claude adds the link and attaches a photo of the door to each draft in WhatsApp Business.&quot;]' data-path='[[0, &quot;Every evening: “Draft notes for tomorrow’s arrivals.”&quot;], [1, &quot;Claude reads names, languages and arrival times.&quot;], [2, &quot;Claude gets the Maps link to the street door.&quot;], [0, &quot;Claude writes directions in each guest’s language.&quot;], [3, &quot;Claude attaches a photo of the door.&quot;], [3, &quot;Each draft waits in WhatsApp Business.&quot;]]'><span class="nm">Arrival notes</span><span class="pr">Tomorrow’s arrival list becomes a set of WhatsApp drafts.</span><span class="flow" aria-hidden="true"><span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#D97757" stroke="#D97757" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span><span class="ln"><i></i></span><span class="nd cloudbeds"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#1F6FEB" d="M13 31a8 8 0 0 1-.6-16A11 11 0 0 1 33.4 18 6.6 6.6 0 0 1 32 31z"/><path fill="#fff" d="M14 27v-6h3v2h11a2 2 0 0 1 2 2v2h-2v-1H16v1z"/></svg></span><small>Cloudbeds</small></span><span class="ln"><i></i></span><span class="nd maps"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#34A853" d="M22 4a13 13 0 0 0-13 13c0 9.6 13 23 13 23s13-13.4 13-23A13 13 0 0 0 22 4z"/><path fill="#4285F4" d="M22 4a13 13 0 0 1 13 13c0 3-1.3 6.4-3.2 9.6L22 17z"/><path fill="#FBBC04" d="M9 17A13 13 0 0 1 22 4v13z"/><path fill="#EA4335" d="M12.2 26.6 22 17v23s-6-6.2-9.8-13.4z" opacity=".0"/><circle cx="22" cy="17" r="4.6" fill="#fff"/></svg></span><small>Maps</small></span><span class="ln"><i></i></span><span class="nd whatsapp"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#25D366" d="M22 4a18 18 0 0 0-15.5 27.2L4 40l9.1-2.4A18 18 0 1 0 22 4z"/><path fill="#fff" d="M16.4 13.6c.5 0 .9 0 1.3.9l1.6 3.8c.2.4 0 .9-.3 1.3l-1.2 1.4c1.4 2.6 3.4 4.4 6 5.7l1.5-1.8c.4-.4.8-.5 1.3-.3l3.6 1.7c.5.2.7.5.6 1.1-.3 2.1-2.2 3.5-4.2 3.3-6.7-.7-11.8-5.9-12.6-12.4-.2-2.2 1.1-4.7 2.4-4.7z"/></svg></span><small>WhatsApp</small></span></span><span class="now" aria-hidden="true"><b></b><em>Every evening: “Draft notes for tomorrow’s arrivals.”</em></span><span class="sr-only">Steps: Every evening: “Draft notes for tomorrow’s arrivals.” Claude reads names, languages and arrival times. Claude gets the Maps link to the street door. Claude writes directions in each guest’s language. Claude attaches a photo of the door. Each draft waits in WhatsApp Business.</span><span class="landed" aria-hidden="true"><span class="lp lp-wa"><img src="img/wild-door.webp" alt=""><i></i></span><span class="lt"><i></i>WhatsApp drafts</span></span></button></li>
+<li><button type="button" class="auto" data-steps='[&quot;Claude drafts the workshop’s usual order in Spanish.&quot;, &quot;Claude sees in Shopify that the house shop has sold a maker’s last piece.&quot;, &quot;Claude looks up the workshop’s email, village and usual order in the Makers sheet in Google Sheets.&quot;, &quot;Claude writes to the workshop in Gmail and asks when the pieces can be ready.&quot;]' data-path='[[0, &quot;Last piece sold: “Draft a reorder in Spanish.”&quot;], [1, &quot;Claude sees the sale in Shopify.&quot;], [2, &quot;Claude finds the workshop’s email and village.&quot;], [2, &quot;Claude reads the usual order in the Makers sheet.&quot;], [3, &quot;Claude asks when the pieces can be ready.&quot;], [3, &quot;The draft waits in Gmail.&quot;]]'><span class="nm">Maker reorders</span><span class="pr">The sale of a maker’s last piece prompts a draft reorder.</span><span class="flow" aria-hidden="true"><span class="nd claude"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#D97757" stroke="#D97757" stroke-width="1.6" stroke-linejoin="round" d="M21.68 24.58L38.70 25.49L39.05 22.65L22.32 19.42ZM20.44 24.08L31.12 30.66L32.84 28.38L23.56 19.92ZM19.61 23.02L27.33 38.21L29.96 37.09L24.39 20.98ZM19.42 21.68L19.06 34.23L21.90 34.58L24.58 22.32ZM19.92 20.44L10.63 34.72L12.91 36.44L24.08 23.56ZM20.98 19.61L9.93 25.57L11.05 28.20L23.02 24.39ZM22.32 19.42L5.30 18.51L4.95 21.35L21.68 24.58ZM23.56 19.92L12.88 13.34L11.16 15.62L20.44 24.08ZM24.39 20.98L16.67 5.79L14.04 6.91L19.61 23.02ZM24.58 22.32L24.94 9.77L22.10 9.42L19.42 21.68ZM24.08 23.56L33.37 9.28L31.09 7.56L19.92 20.44ZM23.02 24.39L34.07 18.43L32.95 15.80L20.98 19.61Z"/></svg></span><small>Claude</small></span><span class="ln"><i></i></span><span class="nd shopify"><span class="chip"><svg viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(0 448) scale(1 -1)"><path fill="#7AB55C" d="M388.32 343.9c0.399414 -2.40039 54.4395 -367.9 54.4395 -367.9l-125.689 -31.2002v432.73c8.00977 -8.01074 29.6201 -28.8301 29.6201 -28.8301s35.2295 -0.799805 37.2295 -0.799805c2.25 -0.103516 4.08887 -1.81055 4.40039 -4zM288.65 377.53 c9.20996 2.7998 13.3604 4.18945 14.8096 4.39941c1.4502 0.209961 2.90625 0.34375 4.40039 0.400391v-438.33l-302.58 52.4805s36.7998 281.819 38 291.819c1.58984 13.2002 2 13.6006 16 18c0.399414 0.400391 19.6094 6.41016 47.2295 14.8105 c2.82031 21.2197 13.21 48.4395 26.8203 70.0596c19.25 30.8301 43.25 48.0303 67.25 48.8301c12.4199 0.370117 22.8203 -3.62988 30.8203 -12.4004c0.399414 -0.799805 1.19922 -1.19922 1.59961 -2c1.11914 0.267578 2.27051 0.40918 3.4707 0.40918 c0.176758 0 0.353516 -0.00292969 0.529297 -0.00878906c18.4199 0 34 -10.8496 44.4404 -30.8604c2.84082 -5.58887 5.28809 -11.5479 7.20996 -17.6094zM233.41 360.31c0.399414 13.21 -1.2002 32.8301 -8.00977 47.2002 c-6.80078 -3.2002 -12.8105 -8.41016 -17.21 -12.8096c-11.21 -12.3701 -20.8203 -31.1807 -25.6201 -50c17.21 5.20996 34.8398 10.8096 50.8398 15.6094zM200.58 423.56c-36.8301 -0.799805 -69.25 -58.8398 -78.0098 -97.2295c13.1699 4 27.5801 8.40039 42 12.8096 c4.7998 24.4502 16.4102 50.0303 31.6201 66.4502c6 6 12.4092 11.21 18.8096 14.4102c-3.99414 2.26367 -8.625 3.57422 -13.54 3.57422c-0.293945 0 -0.587891 -0.00488281 -0.879883 -0.0146484zM154.15 203.39c-0.400391 4.81055 0 23.6104 29.6191 25.6201 c20.4209 1.60059 37.6309 -6.39941 37.6309 -6.39941l15.21 57.5996s-13.2305 6.41016 -39.2305 4.80957c-67.25 -4.40918 -97.6699 -51.2393 -94.4697 -97.6797c3.59961 -55.2402 58.8398 -53.2402 60.8398 -86.8594 c0.410156 -8.01074 -4.80957 -19.6201 -18.8096 -20.4209c-21.6201 -1.59961 -48.4404 18.8203 -48.4404 18.8203l-10.4004 -44s26.8203 -28.8203 75.6504 -25.6201c40.4297 2.41016 68.4502 34.8301 65.6504 82.4707c-4 60.4395 -71.6504 66.0498 -73.25 91.6592z M249.42 365.12c8.80664 2.7998 16.8135 5.2002 24.0205 7.2002c-4.01074 12.4297 -12.8105 32.8301 -31.2305 36.4297c5.61035 -14.4102 7.20996 -31.6299 7.20996 -43.6299z"/></g></svg></span><small>Shopify</small></span><span class="ln"><i></i></span><span class="nd sheets"><span class="chip"><svg viewBox="0 0 34 46" aria-hidden="true"><path fill="#1FA463" d="M3 0h19l12 12v31a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#8ED1B1" d="M22 0l12 12H22z"/><path fill="#fff" d="M7 20h20v17H7zm2.500 2.500v3.700h6.200v-3.700zm8.700 0v3.700h6.300v-3.700zm-8.700 6.200v5.800h6.200v-5.800zm8.700 0v5.800h6.300v-5.800z" fill-rule="evenodd"/></svg></span><small>Sheets</small></span><span class="ln"><i></i></span><span class="nd gmail"><span class="chip"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M0 5v28a3 3 0 0 0 3 3h7V14z"/><path fill="#34A853" d="M48 5v28a3 3 0 0 1-3 3h-7V14z"/><path fill="#FBBC04" d="M38 2.6V14l10-7.5V4.4C48 .6 43.700-1.600 40.600.700z"/><path fill="#EA4335" d="M10 14V2.600L24 13.100 38 2.600V14L24 24.500z"/><path fill="#C5221F" d="M0 4.400v2.100L10 14V2.600L7.400.700C4.300-1.600 0 .600 0 4.400z"/></svg></span><small>Gmail</small></span></span><span class="now" aria-hidden="true"><b></b><em>Last piece sold: “Draft a reorder in Spanish.”</em></span><span class="sr-only">Steps: Last piece sold: “Draft a reorder in Spanish.” Claude sees the sale in Shopify. Claude finds the workshop’s email and village. Claude reads the usual order in the Makers sheet. Claude asks when the pieces can be ready. The draft waits in Gmail.</span><span class="landed" aria-hidden="true"><span class="lp lp-mail"><b>Pedido</b><i></i><i></i></span><span class="lt"><i></i>Gmail draft · reorder</span></span></button></li>
+</ul></div>
+</section>
+<div class="dawn" data-dawn data-x=".5" data-rise="scroll">
+  <div><h2>The key goes back<br>on its hook <i>by the door.</i></h2>
+  <a href="../../../#membership" class="label">Work with me <svg viewBox="0 0 24 16"><use href="#arrow"/></svg></a></div>
+</div>
+</main>
+<footer class="label"><span>Casa Alba</span><a href="#top">Back to top ↑</a></footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

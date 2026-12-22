@@ -1,9 +1,5 @@
 import * as THREE from 'three';
 
-// Solaris material finish (2026-10-19). Same approach as Etherea's ../3d/finishes.js: the GLB carries flat
-// web_* materials (each Blender texture reduced to its mean colour), and the page adds small shared procedural maps for
-// grain and weave, corrected metal / glass, the vanity's glowing LED frame, and the baked floor contact. No extra
-// texture downloads beyond the one 30 KB contact map.
 function surfaceMap(kind, repeat) {
   const size = 128, data = new Uint8Array(size * size * 4);
   let seed = 719;
@@ -40,10 +36,10 @@ export function finishSolaris(root, renderer, contactUrl, invalidate) {
       else if (/boucle|velvet|protextil|carpet|tex_u1|rug/.test(n)) { m.roughness = .94; m.metalness = 0; m.bumpMap = fabric; m.bumpScale = .007; }
       else if (/métal|metal|2145970781/.test(n)) { m.metalness = .9; m.roughness = /2145970781/.test(n) ? .42 : .3; }
       else if (/rubber/.test(n)) { m.roughness = .7; }
-      if (/verre/.test(n)) {   // the coffee table's glass: thin, clear, a little reflection
+      if (/verre/.test(n)) {
         m.transparent = true; m.opacity = .18; m.roughness = .04; m.metalness = 0; m.depthWrite = false; m.envMapIntensity = 1.4;
       }
-      if (m.emissive && m.emissive.getHex() !== 0) {   // the vanity mirror's LED frame (Material.046, an emission shader in Blender)
+      if (m.emissive && m.emissive.getHex() !== 0) {
         m.color.set('#fff8ed'); m.emissive.set('#fff1dc'); m.userData.practicalStrength = 1; glow.push(m);
       }
       m.needsUpdate = true;
@@ -51,7 +47,6 @@ export function finishSolaris(root, renderer, contactUrl, invalidate) {
   });
   new THREE.TextureLoader().load(contactUrl, (ao) => {
     ao.channel = 1; ao.colorSpace = THREE.NoColorSpace;
-    // the bake covers Blender x -7..7, y -4..4 (bake_solaris_floor_contact.py)
     for (const o of floors) {
       const g = o.geometry = o.geometry.clone(), positions = g.attributes.position;
       const uv = new Float32Array(positions.count * 2), p = new THREE.Vector3();
@@ -67,7 +62,6 @@ export function finishSolaris(root, renderer, contactUrl, invalidate) {
   return glow;
 }
 
-// Sky cards outside Solaris's two window walls (south: Blender y = -3.05, east: x = 6.1); each hides with its wall.
 export function windowBackdrop(scene, walls) {
   const c = document.createElement('canvas'); c.width = 4; c.height = 128;
   const ctx = c.getContext('2d'), gradient = ctx.createLinearGradient(0, 0, 0, 128);

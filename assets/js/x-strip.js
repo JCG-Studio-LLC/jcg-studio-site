@@ -1,12 +1,7 @@
-// Live X strip — curated proof-of-life cards from static JSON, styled as the
-// site's own cards (no embed script, no tracking). Native horizontal scroll with
-// snap; the ← → buttons page by one card. An empty, failed or illustrative feed
-// keeps the static "Follow along" line that ships in the HTML.
 import { reduced } from './reduce-motion.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// Small placeholder "media" drawn in the site's own vocabulary.
 function media(m) {
   if (!m) return '';
   switch (m.type) {
@@ -49,7 +44,6 @@ export async function initXStrip(root) {
   const ctl = root.querySelector('[data-x-ctl]');
   let data;
   try {
-    // Default resolves from this module (assets/js/), not the page, so any page depth finds it.
     const r = await fetch(root.dataset.src || new URL('../data/x-posts.json', import.meta.url));
     if (!r.ok) throw new Error(r.status);
     data = await r.json();
@@ -58,8 +52,6 @@ export async function initXStrip(root) {
     root.classList.add('is-empty');
     return;
   }
-  // Illustrative drafts are made-up posts: X's rules and the brand's honesty rule keep
-  // them off the page until real posts replace them and illustrative is false.
   if (data.illustrative) { root.classList.add('is-empty'); return; }
   const posts = (data.posts || []).filter((p) => p && p.text);
   if (!posts.length) { root.classList.add('is-empty'); return; }
@@ -69,11 +61,9 @@ export async function initXStrip(root) {
   track.setAttribute('aria-label', `Posts from @${data.handle}`);
   track.innerHTML = posts.map((p) => card(p, data)).join('');
 
-  // Cards shimmer in (Libraries-style placeholder), staggered, once.
   const cards = [...track.children];
   cards.forEach((c, i) => setTimeout(() => c.classList.remove('is-loading'), reduced() ? 0 : 380 + i * 90));
 
-  // Pager: ← → scroll by one card width. Native scroll does the rest.
   ctl.hidden = false;
   const prev = ctl.querySelector('[data-x-prev]');
   const next = ctl.querySelector('[data-x-next]');

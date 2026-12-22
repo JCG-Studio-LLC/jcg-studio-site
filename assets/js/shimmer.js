@@ -1,6 +1,3 @@
-// Placeholder shimmer (Libraries.dev-style) — on frame load ONLY.
-// shimmer(el, loader) shows the sweep until the loader promise settles,
-// holding at least `min` ms so fast loads don't flash.
 import { reduced } from './reduce-motion.js';
 
 export function shimmer(el, loader, min = 520) {
@@ -14,7 +11,6 @@ export function shimmer(el, loader, min = 520) {
   });
 }
 
-// Image loader for frames that carry a real src (future artifacts).
 export function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();

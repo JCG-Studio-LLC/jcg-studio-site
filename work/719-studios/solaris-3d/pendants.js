@@ -1,33 +1,28 @@
 import * as THREE from 'three';
 
-// The two wabi-sabi pendants over the curved sofa (JC 2026-10-19: "it's solaris where its missing over the couch";
-// from the studio photos 719_3089 and 719_2433). Not in the Blender file, so they are built here: hand-formed white
-// plaster domes, lopsided and a little tilted, hung at two heights, the larger one lower and nearer the room. Each glows
-// from underneath and lights the sofa below; on in golden hour and studio light, off in daylight like the other lamps.
-const B = (x, y, z) => new THREE.Vector3(x, z, -y);   // Blender (x, y, z) -> three
+const B = (x, y, z) => new THREE.Vector3(x, z, -y);
 const CEILING = 3.5;
 const HANG = [
-  { at: [3.35, 2.25, 2.0], r: 0.27, h: 0.27, yaw: 0.6, seed: 1 },     // bottom of the shade at 2.0 m
+  { at: [3.35, 2.25, 2.0], r: 0.27, h: 0.27, yaw: 0.6, seed: 1 },
   { at: [3.8, 2.62, 2.5], r: 0.22, h: 0.22, yaw: 2.2, seed: 2 },
 ];
 
-// a dome profile (rim to crown), turned, then pushed out of round so no two look alike
 function shade(r, h, seed) {
   const pts = [];
   for (let i = 0; i <= 24; i++) {
     const t = (i / 24) * Math.PI / 2;
     pts.push(new THREE.Vector2(Math.max(r * Math.pow(Math.cos(t), 0.55), 1e-4), h * Math.pow(Math.sin(t), 1.15)));
   }
-  const g = new THREE.LatheGeometry(pts.reverse(), 64);   // crown first, so the outside faces out
+  const g = new THREE.LatheGeometry(pts.reverse(), 64);
   const p = g.attributes.position, v = new THREE.Vector3();
   const ph = [seed * 1.7, seed * 2.9, seed * 4.3];
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    const a = Math.atan2(v.z, v.x), k = v.y / h;                       // k: 0 at the rim, 1 at the crown
+    const a = Math.atan2(v.z, v.x), k = v.y / h;
     const s = 1 + 0.07 * Math.sin(2 * a + ph[0]) + 0.04 * Math.sin(3 * a + ph[1]) + 0.025 * Math.sin(5 * a + ph[2]) * (1 - k);
-    v.x *= s; v.z *= s * 0.88;                                            // a pebble, not a bowl
-    v.x += 0.07 * r * k * k;                                              // the crown sits off centre
-    v.y += 0.012 * Math.sin(3 * a + ph[2]) * (1 - k) ** 3;                // a hand-trimmed rim
+    v.x *= s; v.z *= s * 0.88;
+    v.x += 0.07 * r * k * k;
+    v.y += 0.012 * Math.sin(3 * a + ph[2]) * (1 - k) ** 3;
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
@@ -41,7 +36,6 @@ export function addPendants(scene, lamps) {
   for (const { at, r, h, yaw, seed } of HANG) {
     const g = new THREE.Group(); g.name = 'Wabi-sabi pendant'; g.position.copy(B(...at)); g.rotation.set(0.05 * seed, yaw, -0.04);
     const outer = new THREE.Mesh(shade(r, h, seed), plaster); outer.castShadow = true; outer.receiveShadow = true;
-    // the inside of the shade lit by its bulb: a glow layer just under the plaster, seen from below
     const glow = new THREE.MeshStandardMaterial({ name: 'Pendant glow', color: '#fff6ea', emissive: '#ffd6a6', emissiveIntensity: 1, roughness: 1, side: THREE.BackSide });
     glow.userData.practicalStrength = 0.55; glow.userData.nightOnly = true; glowMats.push(glow);
     const inner = new THREE.Mesh(outer.geometry, glow); inner.scale.setScalar(0.985);

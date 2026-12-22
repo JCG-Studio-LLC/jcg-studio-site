@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E8EDF1">
+<title>Drift</title>
+<link rel="canonical" href="https://jcg.studio/work/studies/drift/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Drift">
+<meta property="og:description" content="Drift is an electric car service from Colorado Springs and Monument to Denver International Airport (DEN). Book your airport ride with Drift.">
+<meta property="og:url" content="https://jcg.studio/work/studies/drift/">
+<meta property="og:image" content="https://jcg.studio/work/studies/drift/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Drift is an electric car service from Colorado Springs and Monument to Denver International Airport (DEN). Book your airport ride with Drift.">
+<link rel="preload" as="font" href="fonts/Bricolage-Grotesque-VF.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261217">
+<script defer src="art.js"></script>
+<script defer src="work.js"></script>
+<script defer src="pass.js"></script>
+<script defer src="dawn-light.js"></script>
+</head>
+<body id="top">
+<main>
+<section class="hero">
+  <div class="landscape"><img src="img/wild-i25.webp" fetchpriority="high" alt="A Drift car on I-25 below the first light on Pikes Peak"></div>
+  <header><div class="label services"><span>Brand identity</span><span>Product design</span><span>Launch</span><span>Automations</span></div></header>
+  <div class="intro"><h1>Drift</h1><p>An electric car service from Colorado Springs and Monument to DEN.</p></div>
+  <div id="ticket"></div>
+  <div class="sr" aria-live="polite" id="announce"></div>
+</section>
+<section class="wrap">
+  <div class="lead"><div class="label">01 / The idea</div><h2>What time do I leave the house?</h2><p>Start at the gate. Count back through security, bag drop and 88 miles of road. Add snow on Monument Hill. Drift does the arithmetic and tells you when the driver knocks.</p></div>
+  <div class="pair"><img loading="lazy" src="img/wild-door.webp" alt="The car waits outside a house in Colorado Springs"><img loading="lazy" src="img/wild-boot.webp" alt="Elena loads a suitcase"></div>
+</section>
+<section class="wrap">
+  <div class="lead"><div class="label">02 / Identity</div><h2>The roof at DEN</h2><p>I fold the airport’s twin peaks into a mark that fits on the smallest piece of the trip.</p></div>
+  <div id="identity"></div>
+</section>
+<section class="wrap">
+  <div class="lead"><div class="label">03 / The strip map</div><h2>I draw I-25 as one long strip.</h2><p>The gate sits at the top. Your door sits at the bottom. I redraw the strip for every piece, from a bag tag to a billboard.</p></div>
+  <div id="pieces"></div>
+</section>
+<section class="wrap">
+  <div class="lead"><div class="label">04 / Booking</div><h2>The first field is your flight.</h2><p>Drift checks the road and builds your pass backward. Snow adds a fold and moves the knock earlier. The price stays put.</p></div>
+  <div id="phones"></div>
+  <div class="label caption">Airport transfer &nbsp; / &nbsp; Colorado Springs to DEN</div>
+</section>
+<section class="wild">
+  <div class="lead wrap"><div class="label">05 / In the wild</div><h2>North before dawn</h2><p>Drift’s drivers are local and salaried. You know who’s coming to the door. They carry your bags all the way to the departures curb.</p></div>
+  <img loading="lazy" src="img/wild-door.webp" alt="Porch light on before dawn">
+  <div class="pair"><img loading="lazy" src="img/wild-boot.webp" alt="Loading up in the driveway"><img loading="lazy" src="img/wild-monument.webp" alt="Tail lights in snow on Monument Hill"></div>
+  <div class="pair"><img loading="lazy" src="img/wild-seat.webp" alt="Accordion pass in the back seat"><img loading="lazy" src="img/wild-i25.webp" alt="The drive north"></div>
+  <img loading="lazy" src="img/wild-curb.webp" alt="Arrival at DEN beneath the peaked roof">
+</section>
+<section class="wrap">
+  <div class="lead"><div class="label">06 / Social kit</div><h2>@ridedrift</h2></div>
+  <div id="social"></div>
+</section>
+<section class="wrap">
+  <div class="lead"><div class="label">07 / Automations</div><h2>Behind each pickup</h2><p>Gemini watches the road, tracks flights and writes the night-before texts.</p></div>
+  <div class="wrap"><ul class="autos" data-autos>
+<li><button type="button" class="auto" data-path='[[0, &quot;Each evening and at 2 am: “I check Monument Hill.”&quot;], [1, &quot;Gemini reads CDOT’s road conditions.&quot;], [2, &quot;Gemini checks I-25 drive times.&quot;], [0, &quot;Snow is forecast on Monument Hill.&quot;], [3, &quot;Gemini adds a fold to the pass. The fare stays fixed.&quot;], [4, &quot;“Snow is forecast, so Elena knocks at 3:15, not 3:35.”&quot;]]'><span class="nm">Monument Hill</span><span class="pr">Snow or slow traffic means an earlier knock at the same fare.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B7CF6"/><stop offset="1" stop-color="#E86A8E"/></linearGradient></defs><path fill="url(#gm)" d="M22 3C23.2 14 30 20.8 41 22C30 23.2 23.2 30 22 41C20.8 30 14 23.2 3 22C14 20.8 20.8 14 22 3Z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd cotrip"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="3" width="38" height="38" rx="9" fill="#1F5F3F"/><path d="M8 30L17 17l6 8 4-5 9 10z" fill="#fff"/><path d="M20 40l2-9 2 9" fill="none" stroke="#F2C230" stroke-width="2.4"/></svg></span><small>COtrip</small></span><span class="ln"><i></i></span><span class="nd gmaps"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="#EA4335" d="M22 3c-7.7 0-13 5.6-13 12.8C9 25.5 22 41 22 41s13-15.5 13-25.2C35 8.6 29.7 3 22 3z"/><circle cx="22" cy="16" r="5" fill="#fff"/></svg></span><small>Maps</small></span><span class="ln"><i></i></span><span class="nd drift"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#142536"/><g transform="translate(7 15) scale(.197)"><path fill="#E8EDF1" d="M0 50Q38 42 48 0Q54 34 76 38Q98 34 104 0Q114 42 152 50Z"/></g><rect x="7" y="29" width="30" height="2" fill="#FF5E24"/></svg></span><small>Drift</small></span><span class="ln"><i></i></span><span class="nd twilio"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#F22F46"/><circle cx="22" cy="22" r="12" fill="none" stroke="#fff" stroke-width="2.6"/><g fill="#fff"><circle cx="18" cy="18" r="2.6"/><circle cx="26" cy="18" r="2.6"/><circle cx="18" cy="26" r="2.6"/><circle cx="26" cy="26" r="2.6"/></g></svg></span><small>Twilio</small></span></span><span class="now" aria-hidden="true"><b></b><em>Each evening and at 2 am: “I check Monument Hill.”</em></span><span class="sr-only">Steps: Every evening and again at 2 am, Gemini checks tomorrow’s early trips. Gemini reads CDOT’s road conditions for Monument Hill on COtrip. Gemini checks I-25 drive times in Google Maps. For expected snow or slow traffic, Gemini adds a fold at Monument Hill to each rider’s pass in Drift. Gemini texts each rider one line through Twilio with the new knock time and the reason.</span><span class="landed" aria-hidden="true"><span class="lp lp-text"><i></i><i></i></span><span class="lt"><i></i>Earlier knock · Same fare</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;Time or gate change: “I work backward from departure.”&quot;], [1, &quot;Gemini spots a new departure time in FlightAware.&quot;], [2, &quot;Gemini updates the rider’s pass in Drift.&quot;], [3, &quot;Gemini moves the driver’s pickup in Google Calendar.&quot;]]'><span class="nm">Flight changes</span><span class="pr">A time or gate change updates the pass and pickup.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B7CF6"/><stop offset="1" stop-color="#E86A8E"/></linearGradient></defs><path fill="url(#gm)" d="M22 3C23.2 14 30 20.8 41 22C30 23.2 23.2 30 22 41C20.8 30 14 23.2 3 22C14 20.8 20.8 14 22 3Z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd fa"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#1A5BAE"/><path fill="#fff" d="M9 25l4-1 5 3 3-1-5-9 3-1 9 8 6-2c2-.6 3.4.6 2.6 1.8-.6.9-2 1.4-3.2 1.8L13 31z"/></svg></span><small>FlightAware</small></span><span class="ln"><i></i></span><span class="nd drift"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#142536"/><g transform="translate(7 15) scale(.197)"><path fill="#E8EDF1" d="M0 50Q38 42 48 0Q54 34 76 38Q98 34 104 0Q114 42 152 50Z"/></g><rect x="7" y="29" width="30" height="2" fill="#FF5E24"/></svg></span><small>Drift</small></span><span class="ln"><i></i></span><span class="nd gcal"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="5" width="34" height="34" rx="5" fill="#fff" stroke="#4285F4" stroke-width="3"/><path d="M5 10a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v5H5z" fill="#4285F4"/><path d="M14 22h16M14 29h10" stroke="#4285F4" stroke-width="3" stroke-linecap="round"/></svg></span><small>Calendar</small></span></span><span class="now" aria-hidden="true"><b></b><em>Time or gate change: “I work backward from departure.”</em></span><span class="sr-only">Steps: Gemini flags cancelled flights for the dispatcher instead of rebooking them. Gemini watches every booked flight in FlightAware for time or gate changes. When the time or gate changes, Gemini works backward from departure to update the pass in Drift. Gemini moves the driver’s pickup in Google Calendar.</span><span class="landed" aria-hidden="true"><span class="lp lp-pass"><b></b><i></i><i></i><i></i></span><span class="lt"><i></i>Pickup updated</span></span></button></li>
+<li><button type="button" class="auto" data-path='[[0, &quot;At 6 pm the night before: “I text each rider.”&quot;], [1, &quot;Gemini reads the rider’s booking in Drift.&quot;], [0, &quot;“Elena knocks at 3:35 tomorrow on Wood Avenue.”&quot;], [0, &quot;“Your fare is $145, fixed.”&quot;], [2, &quot;Gemini sends the text through Twilio.&quot;]]'><span class="nm">Night-before text</span><span class="pr">Each booking becomes a text with pickup details and fare.</span><span class="flow" aria-hidden="true"><span class="nd gemini"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1C7DFF"/><stop offset=".55" stop-color="#7B7CF6"/><stop offset="1" stop-color="#E86A8E"/></linearGradient></defs><path fill="url(#gm)" d="M22 3C23.2 14 30 20.8 41 22C30 23.2 23.2 30 22 41C20.8 30 14 23.2 3 22C14 20.8 20.8 14 22 3Z"/></svg></span><small>Gemini</small></span><span class="ln"><i></i></span><span class="nd drift"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#142536"/><g transform="translate(7 15) scale(.197)"><path fill="#E8EDF1" d="M0 50Q38 42 48 0Q54 34 76 38Q98 34 104 0Q114 42 152 50Z"/></g><rect x="7" y="29" width="30" height="2" fill="#FF5E24"/></svg></span><small>Drift</small></span><span class="ln"><i></i></span><span class="nd twilio"><span class="chip"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#F22F46"/><circle cx="22" cy="22" r="12" fill="none" stroke="#fff" stroke-width="2.6"/><g fill="#fff"><circle cx="18" cy="18" r="2.6"/><circle cx="26" cy="18" r="2.6"/><circle cx="18" cy="26" r="2.6"/><circle cx="26" cy="26" r="2.6"/></g></svg></span><small>Twilio</small></span></span><span class="now" aria-hidden="true"><b></b><em>At 6 pm the night before: “I text each rider.”</em></span><span class="sr-only">Steps: At 6 pm the night before, Gemini writes each rider’s text. Gemini reads the driver’s first name, knock time, pickup street and fixed fare from the booking in Drift. Gemini sends the text to the rider through Twilio.</span><span class="landed" aria-hidden="true"><span class="lp lp-text"><i></i><i></i></span><span class="lt"><i></i>Sent · 6 pm</span></span></button></li>
+</ul></div>
+</section>
+<section class="closing"><div class="dawn" data-dawn data-rise="scroll" data-x=".5"></div><h2>The sun comes up<br>on the drive north.</h2><a href="../../../#membership">Work with me <span>↗</span></a></section>
+</main>
+<footer class="wrap"><a class="label" href="#top">Back to top ↑</a></footer>
+<script type="module" src="../../../assets/js/study-nav.js"></script>
+</body>
+</html>

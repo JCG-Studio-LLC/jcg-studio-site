@@ -1,0 +1,84 @@
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.display{container-type:inline-size;display:grid;place-items:center;aspect-ratio:1.04;position:relative;overflow:hidden;isolation:isolate}
+.piece{position:relative;line-height:1.04;letter-spacing:-.035em;font-weight:700;font-size:3.1cqw}
+.piece b{font-weight:900;letter-spacing:-.055em}
+.boxpack{width:78%;transform:rotate(-9deg)}
+.lid,.side,.packet,.barrel,.pigment,.twist,.cap,.sheet,.cylinder,.clamp,.fabric,.card,.print,.peel{border:.52cqw solid var(--ink)}
+.lid{padding:5cqw 6cqw 3.5cqw}
+.lid .logo{width:100%}
+.boxcopy{display:flex;align-items:baseline;justify-content:space-between;margin-top:3.5cqw}
+.boxcopy b,.packet>b{font-size:5cqw}
+.side{height:16cqw;display:flex;justify-content:space-between;align-items:center;margin-top:3.5cqw;overflow:hidden}
+.side img{width:20%}.side img:first-child{width:18%}.side img:nth-child(2){align-self:flex-start}
+.side img:nth-child(3){width:17%}.side img:last-child{width:33%}
+.packet{width:55%;transform:rotate(8deg);padding:4cqw 3cqw 3cqw;text-align:center}
+.hanger{position:relative;top:-1cqw;border-radius:3cqw;background:var(--ink);height:2.4cqw;width:14cqw;margin:0 auto 3cqw}
+.packetart{position:relative;height:34cqw;display:grid;place-items:center}
+.packetart img:nth-child(2){width:64%;transform:rotate(-12deg)}
+.packetart img:first-child,.packetart img:last-child{position:absolute;width:20%;top:10%;left:1%;transform:rotate(-50deg)}
+.packetart img:last-child{left:auto;right:2%;top:59%;width:15%;transform:rotate(14deg)}
+.packet span{display:block;margin-top:1.4cqw}
+.wrappers{grid-column:1/-1;width:100%;aspect-ratio:1.82;grid-template-columns:1fr 1fr;background:white;padding:4% 5%;gap:1cqw}
+.pair{width:93%;filter:none;transform:rotate(-4deg)}
+.pair:nth-child(2n){transform:rotate(5deg)}
+.duo{display:grid;gap:2.2cqw;container-type:inline-size}
+.wax{width:100%;aspect-ratio:5.6;display:flex;align-items:stretch}
+.wax i{width:16%;clip-path:polygon(0 41%,77% 0,100% 0,100% 100%,77% 100%,0 59%);background:var(--wax)}
+.wax>div{flex:1;display:flex;align-items:center;justify-content:space-evenly;background:var(--sun);border-inline:1.4cqw solid;box-shadow:inset 0 0 0 .6cqw var(--wax)}
+.wax:after{content:'';background:var(--wax);width:5%;border-radius:0 1cqw 1cqw 0}
+.wax .logo{width:34%}
+.wax img+img{width:26%}
+.wax b{font-size:4.8cqw;letter-spacing:-.04em}
+.wax.thin{aspect-ratio:8.6;width:91%;margin-left:5%}
+.thin .logo{width:25%}.thin img+img{width:21%}.thin b{font-size:4.4cqw}
+.tube{position:absolute;left:23%;width:33%;bottom:12%;transform:rotate(-12deg);text-align:center;filter:none}
+.pigment{height:14cqw;background:var(--paint);width:87%;margin:auto;border-radius:3cqw 3cqw 0 0;border-bottom:none}
+.barrel{background:var(--band);border-radius:1.2cqw;height:52cqw;overflow:hidden;padding:4cqw 2cqw 0}
+.barrel b{display:block;margin-top:2cqw;font-size:4.8cqw}
+.barrel img:last-child{width:110%;max-width:none;margin:4cqw -4% 0}
+.twist{width:96%;height:8cqw;background:repeating-linear-gradient(90deg,var(--paint) 0 1cqw,var(--ink) 1cqw 1.37cqw);margin:auto;border-top:0;border-radius:0 0 2cqw 2cqw}
+.little{left:64%;width:22%;transform:rotate(9deg)}
+.little .barrel{height:47cqw}.little .pigment{height:11cqw}
+.cap{position:absolute;height:18cqw;width:23cqw;bottom:10%;left:8%;filter:none;transform:rotate(-7deg);border-radius:3cqw 3cqw .5cqw .5cqw}
+.roll{top:-1.5cqw;width:78%;transform:rotate(8deg);filter:none}
+.sheet{position:relative;width:90%;margin:auto;height:53cqw;background:white;border-bottom:0;overflow:hidden}
+.sheet img:first-child{position:absolute;width:74%;right:-2%;top:4%;transform:rotate(-5deg)}
+.sheet img+img{position:absolute;width:29%;left:6%;bottom:5%;transform:rotate(-30deg)}
+.cylinder{display:flex;align-items:center;justify-content:space-evenly;background:white;border-radius:3cqw;height:24cqw;position:relative}
+.sleeve{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:70%;height:100%;padding:2cqw 3cqw;gap:0 2cqw}
+.sleeve .logo{grid-row:span 2}
+.sleeve b{font-size:4.6cqw;align-self:end}
+.sleeve span{font-size:2.75cqw}
+.cylinder>img{width:21%}
+.clamp{position:absolute;width:8cqw;height:34cqw;left:-3cqw;bottom:-4cqw;background:var(--pink);border-radius:2cqw}
+.clamp:before,.clamp:after{content:'';position:absolute;left:18%;width:65%;aspect-ratio:1;border-radius:50%;background:var(--ink);top:10%}
+.clamp:after{top:auto;bottom:10%;background:var(--sun);box-shadow:0 0 0 .5cqw}
+.clamp.other{left:auto;right:-3cqw}
+.bag{width:61%;transform:rotate(-6deg)}
+.handle{width:58%;height:26cqw;border:5cqw solid var(--grape);margin:auto;border-bottom:0;border-radius:20cqw 20cqw 0 0;box-shadow:0 0 0 .48cqw,inset 0 0 0 .48cqw}
+.fabric{height:56cqw;display:grid;place-items:center;border-radius:.3cqw .3cqw 6cqw 6cqw;position:relative}
+.fabric:before{content:'';position:absolute;inset:4cqw 0 auto;border-top:.3cqw dashed}
+.fabric img{width:89%;margin-top:4cqw}
+.print{width:59%;padding:4cqw;transform:rotate(7deg);font-size:7.6cqw;line-height:.94;overflow:hidden}
+.print img:not(.logo){width:108%;max-width:none;margin:2cqw 0 2cqw 2cqw}
+.print .logo{width:34%;margin-top:4cqw}
+.card{text-align:center;width:77%;padding:4cqw 5cqw;transform:rotate(-7deg)}
+.card>.logo{width:34%;margin:0 auto 3cqw}
+.card>b{display:block;font-size:6.8cqw;margin-bottom:1.5cqw}
+.card>span{font-size:3.8cqw}.card .duo{margin-top:5cqw}
+.peel{width:64%;height:80cqw;border-radius:4cqw;background:white;transform:rotate(7deg);position:relative}
+.peel>b{position:absolute;font-size:5cqw;top:5%;left:8%}
+.peel img{position:absolute;filter:drop-shadow(.4cqw .6cqw 0 #17141324)}
+.peel img:nth-of-type(1){width:38%;top:16%;left:7%;transform:rotate(-12deg)}
+.peel img:nth-of-type(2){width:47%;top:15%;right:5%;transform:rotate(7deg)}
+.peel img:nth-of-type(3){width:66%;bottom:15%;left:6%;transform:rotate(-13deg)}
+.peel img:nth-of-type(4){width:24%;right:6%;bottom:31%;transform:rotate(29deg)}
+.peel img:nth-of-type(5){width:46%;right:8%;bottom:6%;transform:rotate(-10deg)}
+.peel img:nth-of-type(6){width:13%;right:11%;top:3%}
+@media(max-width:739px){
+.gallery{grid-template-columns:1fr}
+.wrappers{grid-template-columns:1fr;aspect-ratio:.66;padding:7% 5%}
+.piece:not(.print){font-size:3.4cqw}
+.sleeve span{font-size:3cqw}
+}
+.lid,.side,.packet,.fabric,.print,.card,.peel{box-shadow:1.5cqw 1.8cqw var(--ink)}

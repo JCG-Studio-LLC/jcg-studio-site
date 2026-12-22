@@ -1,20 +1,12 @@
-// Full-screen media viewer for a piece's card (desktop / iPad) and bottom sheet (phone). Lightbox pass 2026-10-27.
-//   openLightbox({ items, index, title, opener, phone, onClose })   items: [{ type: 'image'|'video', thumb, full, poster, w, h }]
-//   reelStep(button) / reelIndex(track) / reelGo(track, i)          the card's own carousel (one big slide at a time)
-// Plain DOM, no libraries. The viewer is a native scroll-snap row (swipe = the browser's own scrolling), loads only the
-// slide on show (plus a cheap thumb for its neighbours; phones never prefetch the next full-size one), and gives the
-// page back exactly as it found it on close.
 const mq = (q) => window.matchMedia(q).matches;
 const reduced = () => mq('(prefers-reduced-motion: reduce)');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* The largest file we have: x-800.webp has x.webp (the original) beside it. A video is its own best file. */
 export function fullOf(src) {
   const m = /^(.*)-(\d{3,4})\.webp(\?.*)?$/i.exec(src || '');
   return m ? `${m[1]}.webp${m[3] || ''}` : src;
 }
 
-/* ── The card's carousel ─────────────────────────────────────────────────────────────────────────────────────── */
 const trackGap = (t) => parseFloat(getComputedStyle(t).columnGap) || 0;
 export const reelIndex = (t) => {
   const n = t.children.length, step = t.clientWidth + trackGap(t);
@@ -30,7 +22,6 @@ export function reelStep(button) {
   const t = button.closest('.piece-reel, .fx-reel')?.querySelector('.piece-reel-track, .fx-track');
   if (t) reelGo(t, reelIndex(t) + Number(button.dataset.reel));
 }
-/* keeps each card's "n / total" honest while its row scrolls (scroll doesn't bubble, so listen in capture) */
 export function wireReel(host) {
   host.addEventListener('scroll', (e) => {
     const t = e.target;
@@ -40,9 +31,8 @@ export function wireReel(host) {
   }, { capture: true, passive: true });
 }
 
-/* ── The viewer ──────────────────────────────────────────────────────────────────────────────────────────────── */
-let V = null;         // the one viewer element set (built on first open)
-let S = null;         // state while open
+let V = null;
+let S = null;
 
 function build() {
   const root = document.createElement('div');
@@ -69,9 +59,8 @@ function build() {
     if (e.target.closest('[data-lb-close]')) { close(); return; }
     const g = e.target.closest('[data-lb-go]');
     if (g) { go(cur() + Number(g.dataset.lbGo)); return; }
-    if (e.target.classList.contains('lb-slide')) close();   // the dark margin round the media
+    if (e.target.classList.contains('lb-slide')) close();
   });
-  // nothing the viewer sees may reach the floor underneath (drag, wheel, pinch)
   for (const t of ['pointerdown', 'pointerup', 'touchstart', 'wheel', 'dblclick']) root.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
   V.track.addEventListener('scroll', onScroll, { passive: true });
 }
@@ -86,7 +75,6 @@ function slideHtml(it, i, n, title) {
   return `<div class="lb-slide" data-i="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}">${media}</div>`;
 }
 
-/* load what the slide needs, and only that: its thumb (already cached from the card), then its largest file */
 function ensure(i) {
   const n = S.items.length;
   for (const k of [i - 1, i, i + 1]) {
@@ -107,7 +95,7 @@ function ensure(i) {
   const it = S.items[i], v = V.track.children[i]?.querySelector('video');
   if (v && it.type === 'video' && !v.getAttribute('src')) { v.preload = S.phone ? 'none' : 'metadata'; v.src = it.src || it.full; }
 }
-function prefetch(i) {   // desktop / tablet only: the next and previous full-size, once this one has landed
+function prefetch(i) {
   for (const k of [i + 1, i - 1]) { const it = S.items[k]; if (it && it.type !== 'video' && it.full) { const im = new Image(); im.decoding = 'async'; im.src = it.full; } }
 }
 
@@ -121,7 +109,7 @@ function settle() {
     const v = s.querySelector('video');
     if (!v) return;
     if (k !== i) v.pause();
-    else if (!S.phone && !reduced()) { v.muted = true; v.play()?.catch(() => {}); }   // phones never autoplay
+    else if (!S.phone && !reduced()) { v.muted = true; v.play()?.catch(() => {}); }
   });
 }
 let t0 = 0;
@@ -144,7 +132,7 @@ function focusables() {
 function onKey(e) {
   if (!S) return;
   const k = e.key;
-  e.stopPropagation();   // the card, the floor and the menu never hear a key while the viewer is up
+  e.stopPropagation();
   if (k === 'Escape') { e.preventDefault(); close(); }
   else if (k === 'ArrowRight') { e.preventDefault(); go(cur() + 1); }
   else if (k === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); }
@@ -173,7 +161,7 @@ export function openLightbox({ items, index = 0, title = '', opener = null, phon
   V.track.innerHTML = items.map((it, i) => slideHtml(it, i, n, title)).join('');
   V.arrows.forEach((a) => { a.hidden = n < 2; });
   V.root.hidden = false;
-  document.documentElement.classList.add('lb-open');      // scroll lock (CSS): the page behind never moves
+  document.documentElement.classList.add('lb-open');
   V.track.scrollTo({ left: i0 * V.track.clientWidth, behavior: 'auto' });
   settle();
   V.x.focus({ preventScroll: true });
@@ -191,12 +179,12 @@ export function close() {
   window.removeEventListener('resize', onResize);
   window.removeEventListener('hashchange', onNav);
   window.removeEventListener('popstate', onNav);
-  V.track.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });   // stop any download
+  V.track.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
   V.root.hidden = true;
   V.track.innerHTML = '';
   document.documentElement.classList.remove('lb-open');
   S = null;
-  try { onClose?.(i); } catch (_) { /* the card is the caller's */ }
+  try { onClose?.(i); } catch (_) {   }
   const back = opener && document.contains(opener) ? opener : saved;
   back?.focus?.({ preventScroll: true });
 }

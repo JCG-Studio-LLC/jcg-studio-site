@@ -1,17 +1,10 @@
-/* JCG Studio — site-v6 canvas: studio floor world, frames, placeholder
-   artifacts, /work HUD, drawer, index, and the home preview window.
-   World units are CSS px before the camera transform. `--inv` = 1 / scale,
-   so labels can hold a constant on-screen size. */
 
-/* ── Floor root ─────────────────────────────────────────────────── */
 .floor {
   position: relative;
   overflow: hidden;
   background: var(--void);
   contain: strict;
   --inv: 1;
-  /* Layout grid unit (world CSS-px). JS sets these from concepts.json layout.grid;
-     fallback keeps the classic 24px studio floor even before createFloor runs. */
   --floor-grid: 24px;
   --floor-grid-n: 24;
 }
@@ -29,8 +22,6 @@
 .floor-grid {
   position: absolute; inset: 0;
   pointer-events: none;
-  /* Dot pitch + position are driven by canvas.js apply() so they track the
-     camera (screen pitch = --floor-grid * scale). Vars document the unit. */
   background-image:
     radial-gradient(circle, rgba(230,233,237,.11) 1px, transparent 1.3px),
     radial-gradient(circle, rgba(230,233,237,.24) 1.2px, transparent 1.7px);
@@ -46,15 +37,10 @@
 }
 .world.is-moving { will-change: transform; }
 
-/* ── Clusters ───────────────────────────────────────────────────── */
 .cluster { position: absolute; transition: opacity var(--dur-3) var(--ease-out), transform 520ms var(--ease-out), filter 420ms linear; }
 .cluster::before { --t: 18px; --c: rgba(230,233,237,.14); inset: -28px -28px -28px -28px; }
 .cluster.is-dim { opacity: .16; }
 .floor--preview .cluster.is-away { visibility: hidden; }
-/* Cluster titles counter-scale via --inv so they hold ~constant screen size
-   while zoomed in/around fit. Cap inv so world-space type doesn't explode and
-   collide when the camera goes far out; below FAR (lod-far) the whole head
-   fades away — overview is a constellation of covers, labels return when readable. */
 .cluster-head {
   position: absolute; left: 0; right: 0;
   bottom: calc(100% - 140px + 28px * min(var(--inv), 3.2));
@@ -78,8 +64,6 @@
   letter-spacing: -.025em;
   line-height: 1;
   color: var(--chrome);
-  /* Cap matches meta/tag LOD (~fit-all). Uncapped inv kept titles ~22px on
-     screen at 8% while covers shrank — names overlapped each other + meta. */
   font-size: max(52px, calc(22px * min(var(--inv), 2.8)));
 }
 .cluster-member {
@@ -92,7 +76,6 @@
   transition: opacity 160ms linear, visibility 0s linear 160ms;
 }
 
-/* ── Frames ─────────────────────────────────────────────────────── */
 .frame {
   position: absolute;
   display: block;
@@ -102,14 +85,10 @@
   -webkit-user-drag: none;
   -webkit-tap-highlight-color: transparent;
 }
-/* No border at rest (2026-10-01); outlines only mark selection and key focus. */
 .frame.is-selected { outline: calc(1px * var(--inv)) solid var(--chrome); }
 .frame:focus-visible { outline: calc(1px * var(--inv)) solid var(--chrome); outline-offset: calc(4px * var(--inv)); }
 .frame.is-tiny { cursor: zoom-in; }
 
-/* Portfolio covers: flat grey at rest, a media carousel (concepts.json
-   media[] → mp4/jpg), or concept art: inline SVG drawn for the Studio
-   Concept (assets/concepts/, 2026-10-02). The grey shows until art loads. */
 .frame-body { position: absolute; inset: 0; overflow: hidden; }
 .frame.is-off .frame-body { content-visibility: hidden; }
 .frame-poster, .frame-full { position: absolute; inset: 0; }
@@ -136,41 +115,26 @@
 .frame.is-selected .frame-tag > span:first-child::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .6em; background: var(--signal); vertical-align: .05em; }
 .lod-far .frame--kid .frame-tag { display: none; }
 
-/* Scan tag inside frames scales with the camera like labels */
 .frame .scan-tag { font-size: calc(11px * min(var(--inv), 2.4)); right: calc(8px * min(var(--inv), 2.4)); bottom: calc(8px * min(var(--inv), 2.4)); padding: .45em .6em; border-width: calc(1px * min(var(--inv), 2.4)); }
 .frame .scan-band { border-bottom-width: calc(1px * var(--inv)); }
 
-/* ── Covers on the floor ─────────────────────────────────────────────
-   Art (grey or living media carousel) + a caption strip under it, no border.
-   Hover brightens the caption. Click / tap / Enter / deep link → the
-   full-screen item (in-canvas solo panel; neighbors exit). Esc / Close /
-   outside restores the camera. The title-card band below is no longer opened
-   on the floor (captions carry the info). Reduced motion: simple fades. */
 
 .frame--cover {
   cursor: pointer;
   transition: opacity var(--dur-2) linear;
 }
-.frame--cover .frame-tag { display: none; } /* rest: no on-tile text */
-.frame--cover .scan-tag { display: none !important; } /* no STUDIO CONCEPT chip over media; the scan band runs on hover */
-.cluster-head { display: none; } /* titles live on the title card */
+.frame--cover .frame-tag { display: none; }
+.frame--cover .scan-tag { display: none !important; }
+.cluster-head { display: none; }
 
-/* Cover caption — the reference grid's style (2026-10-01): name + snippet and
-   a chip under the art, on pure black, no rule above. Sized for 100% (the
-   landing zoom). Below ~60% (lod-poster) it can't be read, so it hides and the
-   art takes its space. Height comes from layout.caption (--caption-h). */
 .frame--cover .frame-body { bottom: var(--caption-h, 0px); transition: bottom 240ms var(--ease-out); }
 .frame-caption {
-  /* 2026-10-08 (JC: "the portfolio caption text is tiny even at the default zoom ... shouldn't it be using a similar
-     logic to ... the corner widgets?"): zoomed out (below 100%, down to where captions hide at 60%) the caption keeps
-     its on-screen size, like the HUD (--inv is 1 / zoom; --k never drops below 1). It grows down into the gutter
-     under the cover (the gutter fits it at 60%); zoomed in, it scales with the page as before. */
   --k: max(1, var(--inv, 1));
   position: absolute; left: 0; right: 0; top: calc(100% - var(--caption-h, 0px));
   height: calc(var(--caption-h, 0px) * var(--k));
   display: flex; flex-direction: column; justify-content: space-between;
   padding: calc(16px * var(--k)) calc(18px * var(--k)) calc(18px * var(--k));
-  background: #000; /* pure black, not the --void off-black */
+  background: #000;
   color: var(--chrome-2);
   overflow: hidden;
   pointer-events: none;
@@ -205,10 +169,6 @@
 }
 .frame-caption-open .arr { transition: transform var(--dur-2) var(--ease-out); }
 
-/* Hover lock-on (canvas.js toggles .is-hot on mouse hover / key focus): the
-   corner ticks start loose, overshoot and seat while they flicker bright
-   (HUD Label Snap), a scanline sweeps the art (scanline.js) and the caption
-   flips to Open → (splitflap.js). Says "this opens" without a title card. */
 .cluster.is-hot::before {
   --c: var(--chrome-2);
   animation: tick-lock 520ms var(--ease-snap) both, snap-text 360ms steps(3, end) both;
@@ -216,13 +176,12 @@
 @keyframes tick-lock { from { transform: scale(1.07, 1.09); } to { transform: none; } }
 .cluster.is-hot .frame-caption-open { opacity: 1; }
 .cluster.is-hot .frame-caption-open .arr { transform: translateX(3px); }
-.cluster.is-solo-open::before { opacity: 0; animation: none; } /* the item is opening: no reticle */
+.cluster.is-solo-open::before { opacity: 0; animation: none; }
 .lod-poster .frame--cover .frame-body { bottom: 0; }
 .lod-poster .frame-caption { opacity: 0; visibility: hidden; transition: opacity 160ms linear, visibility 0s linear 160ms; }
 
 .cluster.is-open, .cluster.is-picked { z-index: 5; }
 
-/* ── Cover media: manual carousel or one static/looping asset ───── */
 .cover-carousel,
 .cover-carousel-track,
 .cover-slide,
@@ -232,7 +191,6 @@
 }
 .cover-carousel,
 .cover-media-single { z-index: 1; background: var(--ph-2); }
-/* Living covers keep their media visible at every LOD. */
 .cover-media-slot { position: absolute; inset: 0; z-index: 1; }
 .frame--cover.has-media .frame-poster { opacity: 0; }
 .frame--cover.has-media .cover-carousel,
@@ -251,9 +209,6 @@
   object-fit: cover;
   background: var(--ph-2);
 }
-/* Carousel controls: thin arrows at the edges, dots centred (2026-10-01).
-   Constant on-screen size down to 40% zoom (--k), hidden at far zoom. The row
-   itself lets clicks through to the cover; only the buttons take input. */
 .cover-carousel-controls {
   --k: min(var(--inv, 1), 2.5);
   position: absolute;
@@ -343,7 +298,7 @@
 .is-open > .cluster-band {
   visibility: visible;
   pointer-events: auto;
-  cursor: pointer; /* the whole card opens the item */
+  cursor: pointer;
   transition-delay: 0s;
 }
 .band-rule, .band-sheet { position: absolute; display: block; }
@@ -374,24 +329,14 @@
   transition: clip-path 380ms var(--ease-out) 200ms;
 }
 
-/* Title card — response rules (2026-09-30, sizes retuned 2026-10-01)
-   1. Text inside a card scales with the card, never with zoom: no --inv in this
-      block. Sizes are cqi (percent of the band's width), proportioned for the
-      landing zoom (100%); rule 4 keeps them legible below it.
-   2. The title fits its card: the smaller of its design size (--name) and the
-      text column ÷ its longest word (--chars, set in canvas.js). Words never break.
-   3. Nothing clips: the description stops at 3 lines, facts stay one line each,
-      and short cards (landscape covers) drop the facts.
-   4. Legibility comes from level of detail, not inflation: below ~60% zoom
-      (lod-poster) only the title is big enough to read, so only the title shows. */
 .band-sheet { container: band / size; }
 .title-card {
   --pad: clamp(24px, 5.5cqi, 56px);
   --gap: clamp(10px, 1.8cqi, 18px);
-  --meta: 1.7cqi;   /* 12px at 100% on a 720 card; ~7px at the 60% detail floor */
-  --body: 2.2cqi;   /* 16px at 100%; ~9.5px at 60% */
-  --name: 6.5cqi;   /* title design size */
-  --advance: .78;   /* widest average glyph advance for the title face, in em */
+  --meta: 1.7cqi;
+  --body: 2.2cqi;
+  --name: 6.5cqi;
+  --advance: .78;
   position: absolute; inset: 0;
   display: flex; flex-direction: column; gap: var(--gap);
   padding: var(--pad) calc(var(--pad) * 1.1) calc(var(--pad) * .9);
@@ -426,7 +371,6 @@
   letter-spacing: -.03em;
   line-height: .95;
   color: var(--chrome);
-  /* Floor of 28px for narrow cards, but the fit clause always wins. */
   font-size: min(max(28px, var(--name)), calc((100cqi - 2.2 * var(--pad)) / (var(--chars, 10) * var(--advance))));
   overflow-wrap: normal;
   word-break: normal;
@@ -491,19 +435,15 @@
   outline-offset: 3px;
 }
 
-/* Rule 4 — below ~60% zoom the card keeps the title only. */
 .lod-poster .title-card-meta,
 .lod-poster .title-card-desc,
 .lod-poster .title-card-facts,
 .lod-poster .title-card-open { display: none; }
-/* Rule 3 — after the base facts rule, so it wins on source order. */
 @container band (max-height: 420px) {
   .title-card-facts { display: none; }
-  .title-card-open { margin-top: auto; } /* Open stays at the foot, as on tall cards */
+  .title-card-open { margin-top: auto; }
 }
 
-/* Title-card personality per layoutMotif — type only, same ink-on-void card.
-   Title variants change --name (size) and --advance (glyph width), never the fit rule. */
 .title-card--swatch-grid .title-card-name {
   --advance: .64;
   font-family: var(--font-hud); font-stretch: 100%; font-weight: 400;
@@ -573,7 +513,6 @@
   padding-top: .9em;
 }
 
-/* Kids never appear on the floor — dive is the in-canvas solo panel */
 .frame--kid { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -589,15 +528,6 @@
   .title-card { transform: none !important; }
 }
 
-/* ── Full-screen item (2026-10-01) ────────────────────────────────────
-   Not a modal: one morph (canvas.js morph()). The item's tile grows straight
-   into the page's frame while the camera dives (the dot grid zooms, the
-   neighbors fly off and fade here); the cover is clipped to that rect and the
-   page crossfades in over it: pure black like the captions, corner ticks,
-   no border or shadow, the dot grid showing in the margins. Close runs the
-   same morph backwards. The sheet's clip and opacity are driven by JS.
-   Timeline (ms): morph 0–700 · page ~390–700 · content 600–900.
-   Inner content keeps the .folio-stage-* type system. */
 .has-solo > .cluster.is-exiting {
   opacity: 0;
   pointer-events: none;
@@ -610,15 +540,14 @@
   transition: none !important;
 }
 .cluster.is-solo-open > .frame--cover.is-under-solo {
-  opacity: 0; /* set as the morph ends, under the opaque page */
+  opacity: 0;
   pointer-events: none;
   transition: none;
 }
 
 .folio-panel {
-  position: absolute; /* in the floor root, over the world: screen space */
+  position: absolute;
   z-index: 6;
-  /* Full screen (JC 2026-10-19): the same HUD edge inset on all four sides; the logo + top nav step away while it's open. */
   top: var(--edge); right: var(--edge); bottom: var(--edge); left: var(--edge);
   display: flex;
   flex-direction: column;
@@ -627,8 +556,8 @@
 .folio-panel.is-open { pointer-events: auto; }
 .folio-panel-sheet {
   position: absolute; inset: 0;
-  background: #000; /* the caption's pure black */
-  opacity: 0; /* clip + opacity animate from canvas.js during the morph */
+  background: #000;
+  opacity: 0;
   display: flex; flex-direction: column;
   overflow: hidden;
 }
@@ -661,9 +590,9 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  touch-action: pan-y; /* wheel / touch scroll the item, not the floor */
+  touch-action: pan-y;
   cursor: default;
-  scrollbar-width: none; /* the browser bar is replaced by .folio-panel-thumb */
+  scrollbar-width: none;
 }
 .folio-panel-scroll::-webkit-scrollbar { display: none; }
 .folio-panel.is-open .folio-panel-scroll {
@@ -671,8 +600,6 @@
   transform: none;
   transition: opacity 300ms linear 600ms, transform 420ms var(--ease-out) 560ms;
 }
-/* Scroll thumb: a 2 px HUD line on the right edge, shown while scrolling
-   (canvas.js sizes and moves it), fading out when idle. No track. */
 .folio-panel-thumb {
   position: absolute; top: 0; right: 6px; z-index: 3;
   width: 2px; height: 0;
@@ -685,11 +612,8 @@
 @media (max-width: 520px) {
   .folio-panel-scroll { padding: 48px 20px 32px; }
 }
-/* A live page in the panel (the Etherea Loft viewer): edge to edge, it scrolls and pans itself. */
 .folio-panel--embed .folio-panel-scroll { padding: 0; overflow: hidden; display: flex; touch-action: none; }
 .folio-stage-embed { flex: 1; display: block; width: 100%; height: 100%; border: 0; background: #c8c4bd; }
-/* Open item: every HUD piece steps away (logo + Subscribe/menu slide up and fade, zoom/views fade); only the item's × stays.
-   They come back on close (×, Esc, back). */
 .hud-bottom { transition: opacity 200ms linear, visibility 0s; }
 .solo-open .hud-bottom {
   opacity: 0;
@@ -782,7 +706,6 @@
   font: 400 11px/1 var(--font-hud);
   color: var(--chrome-3);
 }
-/* The studio's three moves (Designed / Taught / Stayed on), in order */
 .folio-stage-moves { margin-top: 36px; }
 .folio-stage-moves h3 { color: var(--chrome-3); margin-bottom: 14px; }
 .folio-stage-moves ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
@@ -818,8 +741,6 @@
 .folio-asset-view > .concept-art { position: absolute; inset: 0; }
 .folio-asset-view > .concept-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .folio-asset.has-art .folio-asset-thumb { background: var(--void-2); }
-/* Every motif: on a phone, wide art (fa-lg: drawn 560+ px wide) keeps a
-   legible 560 px and scrolls sideways instead of shrinking to half. */
 .folio-stage-assets { container-type: inline-size; }
 @container (max-width: 599px) {
   .folio-asset.fa-lg.has-art .folio-asset-thumb { overflow-x: auto; overscroll-behavior-x: contain; }
@@ -840,16 +761,10 @@
   font: 400 13px/1.45 var(--font-sans);
   color: var(--chrome-3);
 }
-/* ── Folio stage: asset layout per layoutMotif ──────────────────────
-   Same links, different structure. Flat grey only — the one allowed
-   furniture is structural (browser bar, shelf rule, swatch index). */
 .folio-stage--deck-spread .folio-stage-scroll,
 .folio-stage--social-mosaic .folio-stage-scroll,
 .folio-stage--kit-shelf .folio-stage-scroll { max-width: 1360px; }
 
-/* swatch-grid — the kit sheet: each page of the system on hairlines, numbered.
-   On a wide panel, sheets take 2 of 6 columns and fa-lg pages 3, so the art
-   lands near 1:1. Narrower panels stack them (phones: see fa-lg above). */
 .fa-swatch {
   display: grid;
   grid-template-columns: 1fr;
@@ -868,18 +783,15 @@
 .fa-swatch .folio-asset.is-focus .folio-asset-thumb { outline: 1px solid var(--chrome); outline-offset: -1px; }
 .fa-swatch .folio-asset-label { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
 .fa-swatch-no { color: var(--chrome-3); }
-/* Stacked (narrow panels): cap the art near 1.5× so sheets don't balloon. */
 .fa-swatch .folio-asset > * { max-width: 640px; }
 .fa-swatch .folio-asset.fa-lg > * { max-width: 960px; }
 .fa-swatch .folio-asset-label,
 .fa-swatch .folio-asset-note { padding: 0 12px; }
 .fa-swatch .folio-asset-note { font-size: 12px; max-width: 64ch; }
 
-/* browser-stack — each page in a bare browser frame, stacked, alternately offset */
 .fa-browser { display: grid; gap: 56px; }
 .fa-browser .folio-asset {
   --off: 0px;
-  /* one scale for every page (1.25× its drawn width), so type sizes match across the stack */
   width: min(calc(100% - var(--off)), calc(var(--w) * 1.25px));
   margin-left: var(--off);
 }
@@ -893,7 +805,6 @@
 .fa-chrome i { width: 8px; height: 8px; border-radius: 50%; background: var(--ph-4); }
 .fa-phone .folio-asset-thumb { border-radius: 28px; overflow: hidden; }
 
-/* deck-spread — slides dealt across a table: overlap, slight tilt */
 .fa-spread {
   --slide-h: clamp(140px, 12.5vw, 200px);
   display: flex; align-items: flex-start;
@@ -920,7 +831,6 @@
 .fa-spread .folio-asset.is-focus,
 .fa-spread .folio-asset:focus-visible { z-index: 2; }
 
-/* deck-stack — slides piled in Z: each one steps right and overlaps the last */
 .fa-stack { display: grid; gap: 28px; }
 .fa-stack .folio-asset {
   position: relative; z-index: var(--i);
@@ -941,7 +851,6 @@
   .fa-stack .folio-asset-label { padding-top: 12px; }
 }
 
-/* doc-rail — one dominant page, supporting files in a narrow rail */
 .fa-rail { display: grid; gap: 32px; }
 .fa-doc .folio-asset-thumb { max-width: 640px; background: var(--ph-1); }
 .fa-rail-side { display: grid; gap: 20px; align-content: start; }
@@ -958,7 +867,6 @@
   .fa-rail-side { padding-left: 24px; border-left: 1px solid var(--line); }
 }
 
-/* poster-hero — one tall hero on the wall, companions small on a ledge */
 .fa-poster { display: grid; gap: 40px; }
 .fa-hero { grid-template-columns: minmax(0, 1fr); }
 .fa-poster-row {
@@ -980,13 +888,11 @@
   .fa-hero .folio-asset-view { height: 100%; }
 }
 
-/* social-mosaic — justified rows: every card keeps its own ratio, rows share a height */
 .fa-mosaic { display: flex; flex-wrap: wrap; gap: 28px 12px; }
 .fa-mosaic::after { content: ""; flex: 999 1 0; }
 .fa-mosaic .folio-asset { flex: var(--ar) 1 calc(var(--ar) * 260px); gap: 8px; }
 .fa-mosaic .folio-asset-note { font-size: 12px; }
 
-/* kit-shelf — components standing on shelf rules, labels above, dense */
 .fa-shelves { display: grid; gap: 56px; }
 .fa-shelf { position: relative; border-bottom: 3px solid var(--ph-3); }
 .fa-shelf-items { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 28px; }
@@ -995,7 +901,6 @@
 .fa-shelf .folio-asset-note { order: 2; font-size: 12px; margin-bottom: 6px; }
 .fa-shelf .folio-asset-thumb { order: 3; }
 .fa-shelf-no { position: absolute; right: 0; bottom: -24px; font-size: 11px; color: var(--chrome-3); }
-/* legacy .stage-open class no longer applied; solo-open keeps HUD faintly */
 
 @media (prefers-reduced-motion: reduce) {
   .folio-panel-sheet, .folio-panel-scroll, .folio-panel-x,
@@ -1004,14 +909,13 @@
     transition-duration: 160ms !important;
   }
   .folio-panel-scroll { transform: none !important; }
-  .folio-panel-sheet { transition: opacity 160ms linear !important; } /* no morph: a plain fade */
+  .folio-panel-sheet { transition: opacity 160ms linear !important; }
   .page-work .hud-brand.hud-panel, .page-work .hud-actions.hud-panel, .hud-bottom, .rm-note,
   .solo-open .hud-brand.hud-panel, .solo-open .hud-actions.hud-panel, .solo-open .hud-bottom, .solo-open .rm-note {
-    transition: none !important; /* the HUD just goes and comes back */
+    transition: none !important;
   }
 }
 
-/* ── End-of-floor plan card (frames.js; live HTML, not portfolio media) ── */
 .wf {
   position: absolute; inset: 0;
   display: grid; gap: 10px; align-content: start;
@@ -1044,7 +948,6 @@
 .wf-plan-cta { margin-top: auto; width: 100%; }
 .frame--plan { background: var(--void-2); outline-color: var(--line-strong); }
 
-/* ── /work page chrome ──────────────────────────────────────────── */
 .page-work { overflow: hidden; overscroll-behavior: none; height: 100%; }
 .page-work body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .page-work[data-view="index"] body,
@@ -1079,14 +982,11 @@
   .hud-btn[data-fit] .lbl { display: none; }
 }
 
-/* View switcher (Grid / List / Canvas): the same panel as the other corners;
-   the current view is lit, the others sit back. */
 .hud-views .hud-btn { padding: 0 12px; color: var(--chrome-3); }
 .hud-views .hud-btn:hover { color: var(--chrome-2); }
 .hud-views .hud-btn[aria-pressed="true"] { color: var(--chrome); background: var(--void-3); }
-@media (max-width: 520px) { .hud-views .hud-btn { padding: 0 8px; } }   /* zoom + views fit between the 12 px edges on a 375 px phone */
+@media (max-width: 520px) { .hud-views .hud-btn { padding: 0 8px; } }
 
-/* Zoom is canvas-only; the view switcher stays bottom-right in every view. */
 .hud-bottom > .hud-views { margin-left: auto; }
 .page-work[data-view="grid"] .hud-bottom > .hud-panel:not(.hud-views),
 .page-work[data-view="list"] .hud-bottom > .hud-panel:not(.hud-views),
@@ -1111,7 +1011,6 @@
   background: var(--void-3); border: 1px solid color-mix(in srgb, var(--signal) 45%, transparent); color: var(--chrome);
 }
 
-/* ── Drawer ─────────────────────────────────────────────────────── */
 .drawer {
   position: fixed; z-index: 25;
   top: calc(var(--edge) + var(--hud-row) + 10px); right: var(--edge); bottom: calc(var(--edge) + 56px);
@@ -1173,7 +1072,6 @@
   .drawer-open .hud-bottom { opacity: 0; pointer-events: none; }
 }
 
-/* ── Grid + List portfolio views (scrollable; filters apply) ─────── */
 .folio {
   position: relative;
   padding: 96px 0 120px;
@@ -1185,10 +1083,8 @@
   padding-bottom: 100px;
 }
 .folio-wrap { padding-top: 8px; }
-/* JC 2026-10-22: no headline in Grid or List; the heading stays for screen readers (as .sr-only) */
 .folio-head { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Grid: 2×2 covers with clear horizontal + vertical gutters (~80–120px). */
 .folio-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1225,7 +1121,7 @@
 .folio-cover-tag {
   position: absolute; left: 16px; right: 16px; top: 15px;
   display: flex; justify-content: space-between; gap: 1em;
-  color: transparent; /* quiet covers; meta lives under the card */
+  color: transparent;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   pointer-events: none;
   transition: color var(--dur-2) linear;
@@ -1257,7 +1153,6 @@
   color: var(--chrome-3);
 }
 
-/* List: compact rows — id · name · kind · frames. */
 .folio-list {
   display: grid;
   border-top: 1px solid var(--line);
@@ -1324,7 +1219,6 @@
   .folio-row-go { grid-column: 4; grid-row: 1 / span 2; }
 }
 
-/* ── Index view (also the no-JS + screen-reader path) ───────────── */
 .index {
   position: relative;
   padding: 96px 0 120px;
@@ -1357,7 +1251,6 @@
 .index-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 40px; border-top: 1px solid var(--line); }
 .no-js .floor, .no-js .hud-bottom { display: none; }
 
-/* ── Home preview window ────────────────────────────────────────── */
 .floor-window {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -1388,9 +1281,6 @@
   .cluster, .cluster-head, .drawer, .frame, .folio-panel { transition: none; }
 }
 
-/* Target acquired (play layer, 2026-10-05): a locked-on cover shows mono tags of real facts from concepts.json (id, work
-   type, frames, date), top left over the art, at a constant screen size like the floor's other labels. On a touch screen
-   the first tap locks on and the second opens (canvas.js). */
 .lock-tags {
   position: absolute; z-index: 4;
   left: calc(12px * min(var(--inv), 2.4)); top: calc(12px * min(var(--inv), 2.4));
@@ -1409,8 +1299,6 @@
 .cluster.is-hot .lock-tags { opacity: 1; translate: 0 0; }
 .cluster.is-solo-open .lock-tags { opacity: 0; }
 
-/* A live 3D cover (belt-3d.js card mode, 2026-10-12): the model on a light studio sweep, in front of the product HUD
-   (product-3d.js hud(), styled in product.css), over the poster until it loads. On the floor and in the Grid. */
 .cover-3d { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 600ms; }
 .cover-3d.belt3d-ready { opacity: 1;
   background: radial-gradient(120% 70% at 50% 64%, #F7F8FA 0%, #E6E9ED 46%, #CFD3D9 100%); }
@@ -1418,16 +1306,10 @@
 .cover-3d canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
 .frame-poster.belt3d-hidden { opacity: 0; transition: opacity 600ms; }
 .folio-cover:has(> .cover-3d) { position: relative; }
-/* The Etherea Loft's cover (2026-10-15): its 3D viewer in ?cover mode, transparent, in front of the HUD's name. */
 .cover-3d--embed iframe { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; }
 .cover-3d--embed .ph-status { display: none; }
-/* Loft posters (JC 2026-10-22): one flat warm ivory for all three ("warm ivory, not glow"; no per-loft colour, no
-   circle behind the model) and one shared warm ink for the names and hairlines, so the three read as a deck.
-   The per-loft palettes stay in works.json for the saved poster art. */
 .cover-3d--warm { --ink: #2B2623; }
 .cover-3d--warm.belt3d-ready { background: #F5EFE4; }
-/* the loft names in Mak Bold, 719's display face (assets/fonts/mak-bold.woff2, from JC's installed MAK-bold.otf:
-   "Free for personal and commercial use") */
 @font-face { font-family: 'Mak'; src: url('../fonts/mak-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 .cover-3d--warm .product-hud .ph-name { fill: var(--ink); opacity: 1; font-family: 'Mak', Georgia, serif; font-weight: 700; font-stretch: normal; letter-spacing: 0; font-size: 118px !important; }
 .cover-3d--warm .product-hud .ph-sub { fill: var(--ink); opacity: .7; }
@@ -1437,15 +1319,13 @@
 .cover-3d--warm .product-hud .ph-text { fill: var(--ink); fill-opacity: .72; }
 .cover-3d--embed.belt3d-ready { pointer-events: auto; cursor: grab; touch-action: pan-y; }
 .cover-3d--embed.is-turning { cursor: grabbing; }
-.cover-3d.cover-3d--photo.belt3d-ready { background: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,0) 42%, rgba(0,0,0,0) 78%, rgba(0,0,0,.36)); }   /* Terra, Solaris: the HUD over a real photo stays legible */
+.cover-3d--embed.cover-3d--plain.belt3d-ready { pointer-events: none; cursor: auto; }
+.cover-3d.cover-3d--photo.belt3d-ready { background: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,0) 42%, rgba(0,0,0,0) 78%, rgba(0,0,0,.36)); }
 .cover-3d--photo .ph-status, .cover-3d--photo .ph-line circle, .cover-3d--photo .ph-dash { display: none; }
 .cover-3d--photo .product-hud .ph-text { fill: rgba(255, 255, 255, .88); }
 .cover-3d--photo .product-hud .ph-ink { stroke: rgba(255, 255, 255, .7); }
 .cover-3d--photo .product-hud .ph-line { stroke: rgba(255, 255, 255, .28); }
 
-/* ── The Work grid (2026-10-21): pieces, filters, the side card, the phone sheet ─────────────────────────
-   One cluster per highlight piece (works.json); the masonry is computed in canvas.js. Three text styles in
-   view: the HUD mono (filters, meta, facts, buttons), the display face (project title), the sans (summary). */
 .floor--pieces .cluster.is-filtered { display: none; }
 .world.is-relayout > .cluster { transition: left 560ms var(--ease-out), top 560ms var(--ease-out), opacity 300ms linear; }
 .world.is-relayout > .cluster:not(.is-filtered) { animation: piece-in 420ms var(--ease-out) both; }
@@ -1453,18 +1333,13 @@
 .floor--pieces .world.has-open > .cluster:not(.is-open):not(.is-picked):not(.is-solo) { opacity: .14; }
 .floor--pieces .world.has-solo > .cluster.is-exiting { opacity: 0; }
 .floor--pieces .frame-caption-meta { gap: 1em; }
-/* JC 2026-10-22: "when the captions appear, the gaps between items vertically disappears". On the Work grid the gutter
-   is only layout.gap, so a caption keeping its on-screen size grows up into its own tile (the art crops a little)
-   instead of down into the gutter; the gap between tiles stays the same at every zoom. */
 .floor--pieces .world:not(.lod-poster) .frame--cover .frame-body { bottom: calc(var(--caption-h, 0px) * max(1, var(--inv, 1))); }
 .floor--pieces .frame-caption { top: calc(100% - var(--caption-h, 0px) * max(1, var(--inv, 1))); }
 .floor--pieces .frame-caption-meta > span:first-child { color: var(--chrome); }
 
-/* Staged (local only): a quiet outline badge, the same mono as the meta around it. */
 .chip--staged { color: var(--chrome-3); border: 1px dashed var(--line-strong); background: transparent; }
 .frame-caption-meta .chip--staged, .title-card-meta .chip--staged { padding: .35em .6em; }
 
-/* Side card: the 9/30 hairline → clip-path sheet, then a short glitch as it lands. */
 .floor--pieces .is-open > .cluster-band .band-sheet { animation: band-glitch 360ms steps(1, end) 260ms both; }
 @keyframes band-glitch {
   0%   { transform: none; filter: none; }
@@ -1476,7 +1351,7 @@
 .piece-card { --name: 9cqi; --body: 3.4cqi; --meta: 2.3cqi; --gap: 3cqi; }
 .piece-card .title-card-meta { color: var(--chrome-3); }
 .piece-card .piece-card-name { color: var(--chrome); }
-.piece-card .title-card-desc { -webkit-line-clamp: 4; line-clamp: 4; max-width: none; }   /* the card's full width (JC 2026-10-22) */
+.piece-card .title-card-desc { -webkit-line-clamp: 4; line-clamp: 4; max-width: none; }
 .piece-card .title-card-facts { margin-top: auto; }
 .piece-card .title-card-facts dd { font: 400 var(--meta)/1.3 var(--font-hud); letter-spacing: var(--track-hud); text-transform: uppercase; white-space: normal; }
 .piece-thumbs { display: flex; flex-wrap: wrap; gap: 1.4cqi; margin-top: 1cqi; }
@@ -1494,7 +1369,6 @@
 .lod-poster .piece-thumbs { display: none; }
 @media (max-width: 759px) { .floor--pieces .cluster-band { display: none; } }
 
-/* Phone: the same card as a bottom sheet in screen space (a hairline, the sheet opening from its centre line, the glitch). */
 .piece-sheet {
   position: fixed; z-index: 26; left: var(--edge); right: var(--edge); bottom: var(--edge);
   max-height: 64svh;
@@ -1528,7 +1402,6 @@
 }
 .piece-sheet-open .hud-bottom, .piece-sheet-open .hud-filters { opacity: 0; pointer-events: none; }
 
-/* Filter bar: top centre between the logo and the menu on desktop; a scroll strip above the bottom HUD on a phone. */
 .hud-filters.hud-panel {
   position: fixed; z-index: 30; top: var(--edge); left: 50%; transform: translateX(-50%);
   display: inline-flex; align-items: stretch; max-width: calc(100vw - 2 * var(--edge) - 420px);
@@ -1542,8 +1415,6 @@
 .hud-count { color: var(--chrome-3); opacity: .7; font-variant-numeric: tabular-nums; }
 .hud-filters.hud-panel::before { inset: -5px; --t: 6px; }
 .solo-open .hud-filters, .page-work[data-view="index"] .hud-filters { opacity: 0; pointer-events: none; visibility: hidden; }
-/* Phones (JC 2026-10-22: the stacked controls took a fifth of the screen): one bottom row, filters scrolling on the left of
-   the view switcher; no zoom panel (pinch zooms) and no staged toggle (dev only). */
 @media (max-width: 759px) {
   .hud-filters.hud-panel { top: auto; bottom: var(--edge); left: var(--edge); right: calc(var(--edge) + var(--views-w, 162px) + 12px); transform: none; max-width: none; }
   .hud-bottom > .hud-panel:not(.hud-views), .hud-bottom > .hud-staged { display: none; }
@@ -1558,24 +1429,18 @@
   .floor--pieces .is-open > .cluster-band .band-sheet, .piece-sheet.is-open .band-sheet { animation: none; }
 }
 
-/* Hover focus (JC 2026-10-22: "when I hover on one item ... the others go a bit dark", about 20%): the board's hot
-   cluster stays bright and the rest dim; in Grid view the hovered card does the same. */
 .floor--pieces .cluster { transition: filter 220ms linear; }
 .floor--pieces .world:has(.cluster.is-hot) .cluster:not(.is-hot) { filter: brightness(.6); }
 .folio-card { transition: filter 220ms linear; }
 @media (hover: hover) { .folio-grid:has(.folio-card:hover) .folio-card:not(:hover) { filter: brightness(.6); } }
 
-/* the bottom HUD at the shared 40 px (38 inside the border), on every screen size */
 .hud-btn, .hud-readout { height: 38px; }
 .hud-filters .hud-btn { height: 38px; }
 @media (max-width: 759px) { .hud-btn, .hud-readout, .hud-filters .hud-btn { height: 38px; } }
 
-/* the project's handle under a caption (@719studios): its own lowercase spelling, clickable through the caption */
-.frame-caption-handle { text-transform: none; letter-spacing: .04em; color: var(--chrome-2); pointer-events: auto; cursor: pointer; text-decoration: none; }   /* the caption text's grey */
+.frame-caption-handle { text-transform: none; letter-spacing: .04em; color: var(--chrome-2); pointer-events: auto; cursor: pointer; text-decoration: none; }
 .frame-caption-handle:hover, .frame-caption-handle:focus-visible { color: var(--chrome-2); text-decoration: underline; text-underline-offset: 3px; }
 
-/* A piece card's three ways in (JC 2026-10-22): Explore in 3D (filled), the case study and the story (outlined),
-   at the card's own scale. */
 .piece-ctas { display: flex; flex-wrap: wrap; gap: 1.2cqi; }
 .piece-ctas > .btn {
   display: inline-flex; align-items: center; gap: .7em;
@@ -1586,9 +1451,6 @@
 .piece-ctas > .btn--ghost:hover, .piece-ctas > .btn--ghost:focus-visible { background: var(--void-3); border-color: var(--chrome-3); }
 .lod-poster .piece-ctas { display: none; }
 
-/* ── Type study: "notebook" (JC 2026-10-22, after mek.gallery: "more interesting font ... more branded/stylized").
-   Only with ?type=note. The small text becomes one voice: the brand's Departure Mono, bigger, lowercase, untracked;
-   captions are a note plus the @handle (underlined, like a footnote) instead of a title and a label. */
 .t-note .hud-btn, .t-note .hud-readout, .t-note .hud-actions .hud-subscribe { font-size: 14px; text-transform: lowercase; letter-spacing: 0; }
 .t-note .frame-caption { --k: max(1, var(--inv, 1)); }
 .t-note .frame-caption-text { font-family: var(--font-hud); font-size: calc(17px * var(--k)); line-height: 1.35; letter-spacing: 0; color: var(--chrome); -webkit-line-clamp: 3; line-clamp: 3; }
@@ -1599,8 +1461,6 @@
 .t-note .product-hud .ph-sub { text-transform: lowercase; letter-spacing: .3em; }
 .t-note .title-card-meta, .t-note .title-card-facts, .t-note .piece-ctas > .btn { text-transform: lowercase; letter-spacing: 0; }
 
-/* A piece card's media reel (JC 2026-10-22): the highlights at one height, side by side, filling the room between the
-   description and the facts; swipe or scroll sideways, or the arrows. */
 .piece-reel { position: relative; flex: 1 1 0; min-height: 18cqi; margin-top: 1cqi; display: flex; flex-direction: column; gap: 1.2cqi; }
 .piece-reel-track { flex: 1 1 0; min-height: 0; display: flex; gap: 1.2cqi; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .piece-reel-track::-webkit-scrollbar { display: none; }
@@ -1609,28 +1469,18 @@
 .piece-reel-nav button { all: unset; cursor: pointer; display: inline-grid; place-items: center; min-width: 5cqi; height: 4.4cqi; border: 1px solid var(--line); font: 400 var(--meta)/1 var(--font-hud); color: var(--chrome-2); }
 .piece-reel-nav button:hover, .piece-reel-nav button:focus-visible { color: var(--chrome); border-color: var(--chrome-3); }
 .lod-poster .piece-reel { display: none; }
-/* the notebook voice through the top panels, the menu and the open card (JC 2026-10-22: "carry that voice through") */
 .t-note .site-menu-panel a, .t-note .site-menu-panel .hud, .t-note .piece-card .title-card-facts dt, .t-note .piece-card .title-card-facts dd,
 .t-note .frame-caption-open, .t-note .hud-filters .hud-btn, .t-note .piece-reel-nav button { text-transform: lowercase; letter-spacing: 0; }
 .t-note .site-menu-panel a { font-size: 15px; }
 .t-note .piece-card .title-card-facts dt, .t-note .piece-card .title-card-facts dd { font-size: calc(var(--meta) * 1.15); }
-/* (the 2026-10-22 bleed-off-the-right-edge reel is gone: lightbox pass 2026-10-27, one slide fills the content width) */
 .piece-card .piece-reel-track { scroll-padding-left: 0; }
 
-/* Open card: the corner brackets frame the poster and its info card as one piece (JC 2026-10-22: "the corner chevron
-   brackets should expand to the full card when the item is expanded"). */
 .floor--pieces .cluster::before { transition: inset 260ms var(--ease-out); }
 .floor--pieces .cluster.is-open[data-dir="right"]::before { inset: -28px calc(-28px - var(--band-w, 0px)) calc(-28px - var(--band-xh, 0px)) -28px; }
 .floor--pieces .cluster.is-open[data-dir="left"]::before { inset: -28px -28px calc(-28px - var(--band-xh, 0px)) calc(-28px - var(--band-w, 0px)); }
 
-/* The open card drops its headline: the poster beside it already says the name, big; the description names it
-   instead (JC 2026-10-22). The heading stays for screen readers. */
 .piece-card .title-card-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* One card when open (JC 2026-10-22: "the panel should wrap around the original poster a bit so when it's expanded it
-   looks like the portfolio and description stuff on the right are all on one big card"): a single sheet sits behind
-   the poster and the info panel, a margin proud of the poster; the poster loses its own outline and the panel its own
-   border, so the two read as one piece. */
 .floor--pieces .cluster { isolation: isolate; --wrap: 16px; }
 .floor--pieces .cluster::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
@@ -1643,25 +1493,16 @@
 .floor--pieces .cluster.is-open[data-dir="left"]::after { inset: calc(var(--wrap) * -1) calc(var(--wrap) * -1) calc(var(--wrap) * -1 - var(--band-xh, 0px)) calc(var(--wrap) * -1 - var(--band-w, 0px)); }
 .floor--pieces .cluster.is-open > .frame--cover.is-selected { outline: none; }
 .floor--pieces .cluster.is-open .band-sheet { background: transparent; box-shadow: none; }
-.floor--pieces .cluster.is-open .band-sheet.ticks::before { content: none; }   /* the shared card has the only corners */
-/* A card opening left of its poster (JC 2026-10-22): the margin outside the content (card edge to text) equals the gap
-   between the content and the poster, and the reel, its arrows, the divider and the facts all end on that one edge. */
+.floor--pieces .cluster.is-open .band-sheet.ticks::before { content: none; }
 .floor--pieces .cluster[data-dir="left"] .piece-card { padding-left: calc(var(--pad) * 1.1 - var(--wrap)); padding-right: calc(var(--pad) * 1.1); }
 .floor--pieces .cluster[data-dir="left"] .piece-card .piece-reel { margin-right: 0; }
 .floor--pieces .cluster[data-dir="left"] .piece-card .piece-reel-nav { padding-right: 0; }
-/* the same for a card opening right of its poster (JC 2026-10-22: "fix the other ones too same way"): equal gaps both
-   sides of the content, and the reel ends on the content edge like everything else */
-/* JC 2026-10-22 ("i still would love to see the next item ... going all the way off screen"): the open panel reaches the
-   card's outer edge, the content keeps equal margins either side, and the reel runs to that edge, cut by the border;
-   the arrows, divider and facts stay on the content edge. */
 .floor--pieces .cluster.is-open[data-dir="right"] .band-sheet { right: calc(var(--wrap) * -1); }
 .floor--pieces .cluster[data-dir="right"] .piece-card { padding-left: calc(var(--pad) * 1.1); padding-right: calc(var(--pad) * 1.1); }
 .floor--pieces .cluster[data-dir="right"] .piece-card .piece-reel { margin-right: 0; }
-/* the reel's row height comes from work.js (whole items fill the content width; the next one peeks into the margin) */
 .floor--pieces .piece-reel-track { align-items: flex-start; }
-.floor--pieces .piece-reel-track { flex: none; }   /* sized by work.js; leftover room falls below the arrows */
+.floor--pieces .piece-reel-track { flex: none; }
 
-/* 719 brand cards (2026-10-26): each loft on its own ground, the wordmark from the posters, Bricolage small caps; no crosshair frame or ruler ticks */
 .cover-3d--warm { --ink: #35212D; }
 .cover-3d--warm.belt3d-ready { background: var(--ground, #F5EFE4); }
 .cover-3d--warm .product-hud .ph-wordmark { fill: var(--ink); }
@@ -1670,20 +1511,14 @@
 .cover-3d--warm .product-hud .ph-sub { opacity: .8; font-size: 22px; }
 .cover-3d--warm .product-hud .ph-text { fill-opacity: .85; }
 
-/* ═══ Mobile pass (2026-10-27, JC: "the portfolio grid page is ROUGH on mobile") ═════════════════════════════════════
-   Everything here is inside a phone / touch query, so a mouse-and-keyboard desktop is untouched (backup: canvas.css.pre-mob).
-   Phone: a 2-up Grid of covers, the view switcher as a safe-area bottom bar, 44 px targets, the filters as a scrolling
-   chip row under the top HUD, the item sheet that actually shows (it collapsed to 0 px tall), poster stills for covers. */
-@font-face {                                   /* self-hosted (was a render-blocking Google Fonts stylesheet) */
+@font-face {
   font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 300 800; font-stretch: 100%; font-display: swap;
   src: url("../fonts/Bricolage-Grotesque-VF.woff2") format("woff2");
 }
 
-/* the item sheet's box was a size container, so its height collapsed to nothing and the sheet opened invisible */
 .piece-sheet .band-sheet { container-type: inline-size; overscroll-behavior: contain; touch-action: pan-y; }
 .piece-sheet { bottom: max(var(--edge), env(safe-area-inset-bottom)); }
 
-/* touch: 44 px targets for the HUD (the top row and the bottom controls) */
 @media (pointer: coarse), (max-width: 759px) {
   :root { --hud-row: 46px; }
   a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -1695,7 +1530,6 @@
   .piece-sheet .piece-thumb { width: 44px; flex: 0 0 44px; }
 }
 
-/* a phone on its side: the corner HUD stays, the Grid goes three across and tight */
 @media (pointer: coarse) and (max-height: 500px) and (min-width: 760px) {
   .folio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; row-gap: 36px; }
   .js .folio { padding-top: 76px; }
@@ -1703,7 +1537,6 @@
 }
 
 @media (max-width: 759px) {
-  /* Grid: two covers across, the name and a short line under each */
   .js .folio { padding-top: calc(var(--edge) + var(--hud-row) + 16px); padding-bottom: calc(104px + env(safe-area-inset-bottom)); overscroll-behavior-y: contain; touch-action: pan-y; }
   html.has-filters .js .folio, html.has-filters .folio { padding-top: calc(var(--edge) + var(--hud-row) + 16px + 56px); }
   .folio-wrap { padding-top: 0; }
@@ -1712,10 +1545,9 @@
   .folio-meta { gap: 6px; font-size: 11px; line-height: 1.3; letter-spacing: .06em; }
   .folio-name { font-size: clamp(17px, 5.4vw, 22px); line-height: 1.08; overflow-wrap: anywhere; }
   .folio-desc { font-size: 12px; line-height: 1.4; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .folio-card .frame-caption-handle { pointer-events: none; }        /* a thumb on the card opens the item; the account link lives in the item */
+  .folio-card .frame-caption-handle { pointer-events: none; }
   .folio-cover { touch-action: pan-y; }
 
-  /* the bottom bar: Grid | List | Canvas full width, clear of the iPhone's home indicator */
   .hud-bottom {
     left: 0; right: 0; bottom: 0; gap: 8px; align-items: stretch;
     padding: 12px var(--edge) calc(10px + env(safe-area-inset-bottom));
@@ -1723,11 +1555,9 @@
   }
   .hud-bottom > .hud-views { flex: 1 1 auto; margin-left: 0; }
   .hud-views .hud-btn { flex: 1 1 0; padding: 0 6px; font-size: 11px; }
-  /* Canvas on a phone: pinch zooms, one finger pans; the zoom panel shrinks to the Fit button */
   .page-work[data-view="canvas"] .hud-bottom > .hud-panel[aria-label="Zoom"] { display: flex; }
   .hud-panel[aria-label="Zoom"] :is([data-zoom-out], [data-zoom-in], [data-zoom]) { display: none; }
 
-  /* the filters: a swipeable row of chips under the top HUD */
   .hud-filters.hud-panel {
     top: calc(var(--edge) + var(--hud-row) + 8px); bottom: auto; left: var(--edge); right: var(--edge);
     transform: none; max-width: none; justify-content: flex-start;
@@ -1735,24 +1565,17 @@
   }
   .hud-filters .hud-btn { padding: 0 16px; }
 
-  /* the find toasts keep inside the screen */
   .toasts { width: calc(100vw - 2 * var(--edge)); }
   .toast { padding-right: 48px; }
   .toast .toast-label, .toast .hud { white-space: normal; overflow-wrap: anywhere; }
 
-  /* the item sheet clears the bottom bar's space and scrolls its own content */
   .piece-sheet { max-height: calc(100svh - var(--edge) - var(--hud-row) - 24px); }
   .piece-sheet .band-sheet { max-height: min(72svh, calc(100svh - var(--edge) - var(--hud-row) - 24px)); }
 }
 
-/* Mobile fix (2026-10-27): on a phone the bottom sheet is the title card, so a tapped cover never grows the in-canvas
-   card beside it (no .is-open there). It only wears a quiet outline while its sheet is up; closing the sheet clears it. */
 .floor--pieces .cluster.is-picked > .frame--cover { outline: calc(2px * var(--inv, 1)) solid var(--chrome); outline-offset: calc(3px * var(--inv, 1)); }
 @media (min-width: 760px) { .floor--pieces .cluster.is-picked > .frame--cover { outline: none; } }
 
-/* ═══ Lightbox pass (2026-10-27, JC: "those images ... too small ... open full screen, or at least fill up that panel") ═══
-   The card's reel is one big slide at a time (swipe, arrows, "n / total"); a tap or click on it opens the full-screen
-   viewer (lightbox.js). Same HUD mono as the rest, three text styles at most (mono counter, mono caption, the glyphs). */
 .piece-reel { flex: 1 1 0; min-height: 18cqi; margin-top: 2cqi; gap: 1.6cqi; }
 .piece-reel-track { gap: 8px; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; }
 .piece-slide {
@@ -1773,7 +1596,6 @@
 .piece-reel-nav .piece-reel-count { margin-right: auto; font: 400 var(--meta)/1 var(--font-hud); letter-spacing: var(--track-hud); color: var(--chrome-3); font-variant-numeric: tabular-nums; }
 .piece-reel-nav button { min-width: 6cqi; height: 5cqi; }
 
-/* the phone sheet: a big slide, then arrows and the counter on 44 px targets; the sheet scrolls round it */
 .piece-sheet .piece-reel { flex: 0 0 auto; min-height: 0; margin-top: 4px; gap: 6px; }
 .piece-sheet .piece-reel-track { flex: none; }
 .piece-sheet .piece-reel-nav { --meta: 12px; }
@@ -1782,7 +1604,6 @@
   .piece-reel-nav .piece-reel-count { font-size: 12px; }
 }
 
-/* the viewer: above the sheet (26), the card (cluster 5-8), the HUD (20-30), the menu (85-91) and the intro mark (100) */
 html.lb-open, html.lb-open body { overflow: hidden; overscroll-behavior: none; }
 .lb {
   position: fixed; inset: 0; z-index: 1000; background: #06070A; color: var(--chrome);
@@ -1825,8 +1646,6 @@ html.lb-open, html.lb-open body { overflow: hidden; overscroll-behavior: none; }
 video.lb-media { background: #000; touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { .lb { animation: none; } }
 
-/* Button row (JC 2026-10-28): the piece's three ways in sit on ONE line. Short labels (Explore 3D / Case study / Story),
-   auto-sized flexible cells that may shrink, a tighter gap and padding, never wrapping or clipping. */
 .piece-ctas { flex-wrap: nowrap; gap: max(6px, 1.2cqi); }
 .piece-ctas > .btn,
 .piece-card .piece-ctas > .title-card-open {
@@ -1840,27 +1659,16 @@ video.lb-media { background: #000; touch-action: manipulation; }
 }
 
 
-/* ── Task L (2026-10-28): nothing live may trap a vertical swipe ─────────────────────────────────────────────
-   iOS Safari hands touches that start inside a cross-document iframe to the iframe, and its `touch-action` is not the
-   parent's. So the live-3D iframe never takes touches (pointer-events: none above) and the host div over it is the
-   shield: pan-y, so an up-down swipe starting on a cover scrolls the Grid (the horizontal drag still turns the cover). */
 .cover-3d { touch-action: pan-y; }
 .cover-3d iframe, .cover-3d canvas, .cover-3d model-viewer { pointer-events: none; touch-action: pan-y; }
-/* Touch screens in Canvas: the floor's root is touch-action: none and pans/pinches from pointer events, but a live cover's
-   host is data-floor-ui, which makes that pan skip it: a dead zone (iPad). Let the touch fall through to the cover
-   underneath so it pans and pinches like the rest of the floor; the live cover still turns by drag in the Grid. */
 @media (pointer: coarse) {
   .floor--full .cover-3d--embed.belt3d-ready { pointer-events: none; cursor: auto; }
 }
-/* Phone-class screens never show a live cover, even if one mounted before a rotation/resize (canvas.js retires them too). */
 @media (max-width: 759px), (pointer: coarse) and (max-height: 500px) {
   .cover-3d { display: none !important; }
   .frame-poster.belt3d-hidden { opacity: 1 !important; }
 }
 
-/* ── Task M (2026-10-28, JC: "Grid on mobile: 1 item per row, full width") ──────────────────────────────────────────
-   Every phone-class screen (portrait, and a phone on its side) shows ONE cover per row at full width. iPad and desktop
-   keep their columns. The cover keeps its own card ratio (inline aspect-ratio) but never grows past 70% of the screen. */
 @media (max-width: 759px), (pointer: coarse) and (max-height: 500px) and (min-width: 760px) {
   .folio-grid { grid-template-columns: minmax(0, 1fr); column-gap: 0; row-gap: 36px; padding-bottom: 24px; }
   .folio-cover { max-height: 70vh; max-height: 70svh; }
@@ -1871,12 +1679,6 @@ video.lb-media { background: #000; touch-action: manipulation; }
 }
 
 
-/* ═══ Task O (2026-10-28, JC: "it gets covered up by the info panel ... fill the full available space with that panel so
-   I don't have to scroll"): on a phone the item sheet is a FULL-HEIGHT panel. Its top edge sits just under the fixed top
-   bar (logo + menu), its bottom edge at the safe-area bottom, so nothing half-covered shows behind it. Its height is
-   100dvh-based, so Safari's collapsing toolbar can't cut it off. Title, description, media, Year/Role and the buttons all
-   fit on normal phones: the media slide flexes (min 160px, max 45vh) and the facts + buttons are pinned to the bottom. If
-   the screen is too short (iPhone SE) the panel's own content scrolls; the close button stays put. ═══ */
 @media (max-width: 759px), (pointer: coarse) and (max-height: 500px) {
   .piece-sheet {
     --sheet-top: calc(var(--edge) + var(--hud-row) + 8px);
@@ -1903,34 +1705,28 @@ video.lb-media { background: #000; touch-action: manipulation; }
     --pad: 16px; --gap: 12px;
     padding: 6px 16px 16px;
   }
-  /* the close button is always on screen: it floats over the sheet's top-right corner, outside the scrolling box */
   .piece-sheet-x { top: 4px; right: 4px; z-index: 3; width: 44px; height: 44px; min-width: 44px; min-height: 44px; background: var(--void-2); touch-action: manipulation; }
   .piece-sheet .title-card-meta { min-height: 44px; padding-right: 48px; }
-  /* the cover is hidden behind the panel now, so the item's name is shown here (it is visually hidden in the in-canvas card) */
   .piece-sheet .piece-card .title-card-name {
     position: static; width: auto; height: auto; padding: 0; margin: 0; overflow: visible; clip: auto; white-space: normal; border: 0;
     flex: none; --name: 40px; margin-top: -4px;
   }
   .piece-sheet .title-card-desc { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-width: none; }
-  /* the media: one slide that takes the room that is left */
   .piece-sheet .piece-reel { flex: 1 1 auto; min-height: 0; max-height: calc(45vh + 56px); margin-top: 0; gap: 6px; }
   .piece-sheet .piece-reel-track { flex: 1 1 auto; min-height: 160px; max-height: 45vh; height: auto; }
   .piece-sheet .piece-reel-nav { flex: none; }
   .piece-sheet .piece-slide { height: auto; align-self: stretch; }
   .piece-sheet .piece-slide > img, .piece-sheet .piece-slide > video { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* Year / Role and the buttons stay pinned to the bottom of the panel */
   .piece-sheet .title-card-facts { margin-top: auto; flex: none; }
   .piece-sheet .piece-ctas, .piece-sheet .piece-card > .title-card-open { flex: none; }
   .piece-sheet .piece-card > .title-card-open { align-self: stretch; justify-content: center; }
   .piece-sheet .piece-thumbs { margin-top: 0; }
 
-  /* the page behind: covered by an opaque backdrop under the sheet (so no half-covered content shows) and scroll-locked */
   html.piece-sheet-open, html.piece-sheet-open body { overflow: hidden; overscroll-behavior: none; }
   html.piece-sheet-open::after {
     content: ''; position: fixed; inset: 0; z-index: 25; background: var(--void); pointer-events: auto; touch-action: none;
     animation: sheet-backdrop-in 240ms linear both;
   }
-  /* it slides up */
   .piece-sheet.is-open { animation: sheet-up 340ms var(--ease-out) both; }
   .piece-sheet.is-open .band-sheet, .piece-sheet.is-open .title-card { animation: none; }
 }
@@ -1941,13 +1737,7 @@ video.lb-media { background: #000; touch-action: manipulation; }
 }
 
 
-/* ═══ Task P (2026-10-28, JC: "optimize the grid and list ... hate the Open buttons ... native expansion cards per view") ═══
-   LIST  one clickable row per piece (no Open button): a quiet plus that turns to a cross, a hover cover that follows the
-         pointer (mouse only), and the row opens IN PLACE as a drawer with the reel, the line, Year / Role and the buttons.
-   GRID  a card opens as a centred panel that grows out of its own cover (a full-height sheet on a phone).
-   Canvas is untouched. Text styles: Departure Mono (hud), the display face, the sans body. ═══════════════════════════ */
 
-/* the card both views share: media on one side, the line + facts + buttons on the other */
 .fx-card { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: start; min-width: 0; --meta: 11px; }
 .fx-media { min-width: 0; }
 .fx-reel { display: grid; gap: 10px; min-width: 0; }
@@ -1996,7 +1786,6 @@ video.lb-media { background: #000; touch-action: manipulation; }
 .fx-ctas > .btn--ghost:hover, .fx-ctas > .btn--ghost:focus-visible { background: var(--void-3); border-color: var(--chrome-3); }
 .fx-ctas > .btn:focus-visible { outline: 2px solid var(--chrome); outline-offset: 2px; }
 
-/* ── LIST ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 .folio-list { --lcols: 84px minmax(0, 1.8fr) minmax(96px, .7fr) 88px 40px; border-top: 1px solid var(--line-strong); }
 .folio-list-head { grid-template-columns: var(--lcols); gap: 16px; padding: 0 12px 0 0; min-height: 40px; align-items: center; border-bottom: 1px solid var(--line-strong); }
 .folio-list-head > span:nth-child(4) { text-align: right; }
@@ -2025,7 +1814,6 @@ video.lb-media { background: #000; touch-action: manipulation; }
 @media (max-width: 1023px) { .fx-drawer { padding-left: 0; padding-right: 0; } .fx-drawer .fx-card { grid-template-columns: minmax(0, 1fr); } }
 .fx-drawer .fx-facts { margin-top: 0; }
 
-/* the hover cover (mouse only) */
 .fx-peek {
   position: fixed; left: 0; top: 0; z-index: 35; width: 300px; aspect-ratio: 3 / 4; pointer-events: none; opacity: 0; scale: .96;
   background: var(--void-3); outline: 1px solid var(--line-strong); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
@@ -2036,7 +1824,6 @@ video.lb-media { background: #000; touch-action: manipulation; }
 .fx-peek img.is-on { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .fx-peek { display: none; } }
 
-/* phone: compact rows (title, type, year); a tap opens the drawer in place */
 @media (max-width: 700px) {
   .folio-list { --lcols: minmax(0, 1fr) 28px; }
   .folio-entry .folio-row { grid-template-columns: minmax(0, 1fr) 28px; gap: 4px 12px; min-height: 68px; padding: 14px 0; align-items: center; }
@@ -2050,13 +1837,11 @@ video.lb-media { background: #000; touch-action: manipulation; }
   .fx-drawer { padding: 4px 0 28px; }
   .fx-drawer .fx-card { gap: 18px; }
 }
-/* tablet: tighter columns */
 @media (min-width: 701px) and (max-width: 1023px) {
   .folio-list { --lcols: 64px minmax(0, 1.8fr) minmax(84px, .7fr) 84px 32px; }
   .folio-entry .folio-row { gap: 12px; min-height: 76px; }
 }
 
-/* ── GRID ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 @media (min-width: 760px) and (min-height: 501px) {
   .folio-grid { column-gap: clamp(40px, 4.4vw, 72px); row-gap: clamp(56px, 5.6vw, 88px); }
 }
@@ -2094,7 +1879,6 @@ video.lb-media { background: #000; touch-action: manipulation; }
 .fx-ghost { position: fixed; z-index: 41; object-fit: cover; pointer-events: none; background: var(--void-3); }
 html.fx-open, html.fx-open body { overflow: hidden; overscroll-behavior: none; }
 
-/* phone-class: the full-height sheet (Task O's frame) */
 @media (max-width: 759px), (pointer: coarse) and (max-height: 500px) {
   .fx-layer.is-sheet { z-index: 26; display: block; }
   .fx-layer.is-sheet .fx-backdrop { background: var(--void); animation: sheet-backdrop-in 240ms linear both; }
@@ -2119,7 +1903,6 @@ html.fx-open, html.fx-open body { overflow: hidden; overscroll-behavior: none; }
 }
 @media (max-width: 759px) { .fx-nav button { min-width: 44px; height: 44px; } }
 
-/* the stage opened OVER the Grid or List (Explore 3D / Case study): the floor is only the stage's backdrop */
 .floor--over { z-index: 60; }
 .floor--over .world, .floor--over .floor-grid { visibility: hidden; }
 html.stage-over .fx-peek { display: none; }
@@ -2131,9 +1914,6 @@ html.stage-over .fx-peek { display: none; }
 }
 .folio-grid { align-items: start; }
 
-/* ═══ Task Q (2026-10-28, JC: "content on the right should be vertically centered, gap above and below equal") ═══
-   The List drawer and the Grid panel: the text column is centred against the media block (reel + counter row), so the
-   space above the eyebrow equals the space below the buttons. The drawer gets equal top and bottom padding. */
 @media (min-width: 1024px) {
   .fx-drawer .fx-card { align-items: center; }
   .fx-drawer .fx-info { align-self: center; }

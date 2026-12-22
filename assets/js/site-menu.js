@@ -1,14 +1,9 @@
-// Fullscreen site menu — Micasso expand echo (hairline → sheet clip → staggered links).
-// Portals the panel to a body-level layer so it escapes fixed HUD stacking contexts.
-// Escape (capture, before canvas drawer), backdrop click, focus trap, close-on-navigate.
-// No-JS: native <details> dropdown in base.css still works.
 
 import './nav-mark.js';
-import './account.js';                                 // Login / Your queue / Logout: must run before the menu is built
-import './play.js';                                    // the play layer: blocks, the menu's Play section, keycaps, the field
+import './account.js';
+import './play.js';
 import { initSplitFlap } from './splitflap.js';
 
-// The nav's Subscribe flaps on every page, not just where a page script inits it.
 const hudActions = document.querySelector('.hud-actions');
 if (hudActions) initSplitFlap(hudActions);
 
@@ -49,7 +44,6 @@ function buildLayer(menu) {
   const sheet = document.createElement('div');
   sheet.className = 'site-menu-sheet ticks';
 
-  // Move panel into the sheet (details summary stays in chrome).
   panel.removeAttribute('id');
   sheet.appendChild(panel);
   layer.append(rule, sheet);
@@ -70,7 +64,6 @@ function setPageInert(on) {
   for (const el of document.body.children) {
     if (el.classList.contains('site-menu-layer')) continue;
     if (el.matches('script, style, link')) continue;
-    // Keep logo + hamburger chrome interactive for close.
     if (el.matches('header.hud-brand, header.nav, .hud-actions')) continue;
     if (on) {
       if (!el.hasAttribute('data-menu-inert')) {
@@ -92,7 +85,6 @@ function finishClose(state) {
   state.layer.hidden = true;
   document.documentElement.classList.remove('menu-open');
   setPageInert(false);
-  // Clearing open fires `toggle`; guard via closing/is-open checks below.
   if (state.menu.open) state.menu.open = false;
   syncBtn(state.menu, false);
   const restore = state.lastFocus || state.btn;
@@ -143,7 +135,7 @@ function closeMenu(state, { immediate = false } = {}) {
   state.closing = true;
   state.layer.classList.add('is-closing');
   state.layer.classList.remove('is-open');
-  syncBtn(state.menu, true); // still "open" until animation ends
+  syncBtn(state.menu, true);
 
   let settled = false;
   const done = () => {
@@ -170,7 +162,6 @@ for (const state of states) {
       openMenu(state);
       return;
     }
-    // Summary click closed details: run reverse choreography if still visible.
     if (state.layer.classList.contains('is-open') && !state.closing) closeMenu(state);
     else if (!state.closing) syncBtn(state.menu, false);
   });
@@ -179,7 +170,6 @@ for (const state of states) {
     a.addEventListener('click', () => { closeMenu(state); });
   });
 
-  // Backdrop / empty sheet (not a link) closes.
   state.layer.addEventListener('pointerdown', (e) => {
     if (!state.layer.classList.contains('is-open') || state.closing) return;
     if (e.target.closest('a, button, summary')) return;
@@ -187,7 +177,6 @@ for (const state of states) {
   });
 }
 
-// Capture so Escape closes the menu before the canvas treats it as "close drawer".
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const open = states.filter((s) => s.layer.classList.contains('is-open') || s.closing);
@@ -197,7 +186,6 @@ document.addEventListener('keydown', (e) => {
   for (const s of open) closeMenu(s);
 }, true);
 
-// Focus trap: Tab cycles hamburger ↔ layer links.
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab') return;
   const state = states.find((s) => s.layer.classList.contains('is-open'));

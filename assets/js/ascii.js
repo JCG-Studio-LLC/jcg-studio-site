@@ -1,6 +1,3 @@
-// Scope ASCII diagrams "compile" on hover / tap / focus: glyphs resolve from
-// noise in a diagonal sweep, then the status line reports BUILD OK.
-// Reduced motion: the diagram is static and already compiled.
 import { reduced } from './reduce-motion.js';
 
 const NOISE = '░▒▓·-/+:';

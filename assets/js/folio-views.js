@@ -1,13 +1,6 @@
-// Grid + List expansion (Task P, 2026-10-28).
-//   LIST  a row is one button; it opens IN PLACE as an accordion drawer (media reel + line + Year/Role + buttons).
-//         On a mouse, a cover still floats near the cursor while a row is hovered. One row open at a time.
-//   GRID  a card opens as a centred panel (FLIP from the card's cover; a full-height sheet on a phone).
-//   Neither view ever switches to Canvas. The URL hash (#piece) mirrors what is open, so links and Back/Forward work.
-//   Explore 3D / Case study open the project stage OVER the current view (canvas.js openStageOver), never a live
-//   iframe inside the drawer or panel. Canvas keeps its own card and fly-to untouched.
 import { reduced } from './reduce-motion.js';
-import { openLightbox, reelStep, reelGo, reelIndex, wireReel, fullOf, lightboxOpen } from './lightbox.js?v=20261027w';
-import { isPhoneClass } from './canvas.js?v=20261027w';
+import { openLightbox, reelStep, reelGo, reelIndex, wireReel, fullOf, lightboxOpen } from './lightbox.js?v=20261113a';
+import { isPhoneClass } from './canvas.js?v=20261113a';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const VID = /\.(mp4|webm)(\?|$)/i;
@@ -23,7 +16,6 @@ export function initFolioViews({ data, floor, grid, list }) {
   const url = (p) => new URL(p, document.baseURI).href;
   const bare = () => location.pathname + location.search;
 
-  /* ── The shared card: media reel, line, Year/Role, buttons ──────────────────────────────────────────────── */
   const slidesOf = (c) => {
     if (c.highlights?.length) return c.highlights;
     const s = c.phoneCover || c.thumb;
@@ -63,7 +55,6 @@ export function initFolioViews({ data, floor, grid, list }) {
       </div>`;
   }
 
-  // videos play (muted) only for the slide in view, only with a mouse, and never under reduced motion / data saver
   function playMedia(host) {
     const track = host?.querySelector('.fx-track');
     if (!track) return;
@@ -79,7 +70,6 @@ export function initFolioViews({ data, floor, grid, list }) {
   }, { capture: true, passive: true });
   wireReel(document);
 
-  /* in-card clicks (list drawer + grid panel): arrows, enlarge, buttons */
   let lastCta = null;
   function cardClick(e) {
     const card = e.target.closest('.fx-card');
@@ -102,8 +92,7 @@ export function initFolioViews({ data, floor, grid, list }) {
   }
   list.addEventListener('click', cardClick);
 
-  /* ── State + hash ──────────────────────────────────────────────────────────────────────────────────────── */
-  let cur = null;               // { kind, id, trigger, ... }
+  let cur = null;
   const view = () => root.dataset.view;
   const parse = () => {
     const [cid, fid] = decodeURIComponent(location.hash.replace(/^#/, '')).split('/');
@@ -119,7 +108,7 @@ export function initFolioViews({ data, floor, grid, list }) {
   }
   function userClose() {
     if (!cur) return;
-    if (history.state?.fx && location.hash) { history.back(); return; }   // popstate -> sync() closes it, one Back step undone
+    if (history.state?.fx && location.hash) { history.back(); return; }
     history.replaceState(null, '', bare());
     closeCur({});
   }
@@ -139,7 +128,6 @@ export function initFolioViews({ data, floor, grid, list }) {
   }
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
-  // a view switch or a filter: whatever is open closes at once, and the piece hash goes (so a reload restores the view)
   document.addEventListener('jcg:view', (e) => {
     if (cur) closeCur({ instant: true });
     if (location.hash && location.hash !== '#index' && e.detail?.view !== 'index') history.replaceState(null, '', bare());
@@ -160,7 +148,6 @@ export function initFolioViews({ data, floor, grid, list }) {
     if (cur) { e.preventDefault(); userClose(); }
   });
 
-  /* ── LIST ──────────────────────────────────────────────────────────────────────────────────────────────── */
   const entryOf = (id) => list.querySelector(`.folio-entry[data-id="${CSS.escape(id)}"]`);
   function anim(drawer, open, instant) {
     drawer._a?.cancel();
@@ -188,7 +175,6 @@ export function initFolioViews({ data, floor, grid, list }) {
     cur = { kind: 'list', id, entry, row, drawer, trigger: trigger || row };
     anim(drawer, true, instant);
     playMedia(drawer);
-    // bring the whole drawer into view if it would end below the fold (measured on the final layout)
     const scroller = list, h = drawer.scrollHeight, top = entry.getBoundingClientRect().top - above, rowH = row.offsetHeight;
     const over = top + rowH + h - (innerHeight - 24), room = top - (parseFloat(getComputedStyle(root).getPropertyValue('--edge')) || 24) - 64;
     const dy = Math.min(over, room);
@@ -209,7 +195,6 @@ export function initFolioViews({ data, floor, grid, list }) {
     userOpen(row.closest('.folio-entry').dataset.id, row);
   });
 
-  /* hover preview: a cover still near the pointer, easing after it (mouse only) */
   const peek = document.createElement('div');
   peek.className = 'fx-peek'; peek.setAttribute('aria-hidden', 'true');
   document.body.append(peek);
@@ -248,7 +233,6 @@ export function initFolioViews({ data, floor, grid, list }) {
   list.addEventListener('pointerleave', peekHide);
   list.addEventListener('scroll', peekHide, { passive: true });
 
-  /* ── GRID ──────────────────────────────────────────────────────────────────────────────────────────────── */
   const layer = document.createElement('div');
   layer.className = 'fx-layer'; layer.hidden = true;
   layer.innerHTML = `<div class="fx-backdrop"></div>
@@ -342,7 +326,7 @@ export function initFolioViews({ data, floor, grid, list }) {
   grid.addEventListener('click', (e) => {
     const card = e.target.closest('a.folio-card');
     if (!card?.dataset.id || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (!(card.getAttribute('href') || '').startsWith('#')) return;   // a piece with its own page navigates there
+    if (!(card.getAttribute('href') || '').startsWith('#')) return;
     e.preventDefault();
     userOpen(card.dataset.id, card);
   });
@@ -350,7 +334,6 @@ export function initFolioViews({ data, floor, grid, list }) {
     if (e.target.closest('.fx-close') || (!e.target.closest('.fx-panel') && e.target !== panel)) { userClose(); return; }
     cardClick(e);
   });
-  // keep Tab inside the dialog
   layer.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
     const f = [...panel.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter((n) => n.offsetParent !== null && !n.disabled);
@@ -363,7 +346,6 @@ export function initFolioViews({ data, floor, grid, list }) {
     if (cur?.kind === 'grid' && !layer.hidden && !layer.contains(e.target) && !floor.stageOver() && !lightboxOpen() && !e.target.closest?.('.lb')) panel.focus({ preventScroll: true });
   });
 
-  // a hash that was in the URL before this module loaded (a deep link) or a view that booted straight into Grid/List
   sync();
   return { sync };
 }

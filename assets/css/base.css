@@ -1,7 +1,4 @@
-/* JCG Studio — site-v6 base: reset, type, layout, components.
-   Canvas-specific styles live in canvas.css. Tokens in tokens.css. */
 
-/* ── View transitions (home ↔ /work) ────────────────────────────── */
 @view-transition { navigation: auto; }
 
 ::view-transition-group(root) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
@@ -13,7 +10,6 @@
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in  { from { opacity: 0; } }
 
-/* ── Reset ──────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + 16px); }
 body, h1, h2, h3, h4, p, ol, ul, figure, blockquote, dl, dd, pre { margin: 0; }
@@ -39,7 +35,6 @@ body {
   font-feature-settings: "kern", "liga";
 }
 
-/* Static silver grain over the whole void. Never animated. */
 body::after {
   content: "";
   position: fixed;
@@ -69,7 +64,6 @@ body::after {
 }
 .skip:focus { top: 12px; }
 
-/* ── Type ───────────────────────────────────────────────────────── */
 .display, .h2, h3, .price {
   font-family: var(--font-display);
   color: var(--chrome);
@@ -129,7 +123,6 @@ strong { color: var(--chrome); font-weight: 560; }
 }
 .link:hover { text-decoration-color: var(--chrome); }
 
-/* ── Layout ─────────────────────────────────────────────────────── */
 .wrap { width: 100%; max-width: calc(var(--max) + var(--gutter) * 2); margin: 0 auto; padding: 0 var(--gutter); }
 .section { padding: var(--section) 0; position: relative; }
 .section + .section { border-top: 1px solid var(--line); }
@@ -145,7 +138,6 @@ strong { color: var(--chrome); font-weight: 560; }
   .sec-head .lede { justify-self: end; }
 }
 
-/* ── HUD corner ticks (8 hairline gradients on one pseudo) ─────── */
 .ticks { position: relative; }
 .ticks::before {
   --c: var(--line-strong);
@@ -167,7 +159,6 @@ strong { color: var(--chrome); font-weight: 560; }
 .ticks--chrome::before { --c: var(--chrome); }
 .ticks--out::before { inset: -6px; }
 
-/* HUD Label Snap: brackets start loose, overshoot, then seat (hud-snap.js). */
 .js .snap::before { opacity: 0; transform: scale(1.22, 1.9); }
 .js .snap.is-snapped::before {
   opacity: 1; transform: none;
@@ -176,7 +167,6 @@ strong { color: var(--chrome); font-weight: 560; }
 .js .snap.is-snapped { animation: snap-text 360ms steps(3, end) both; }
 @keyframes snap-text { 0% { opacity: .2; } 34% { opacity: 1; } 67% { opacity: .55; } 100% { opacity: 1; } }
 
-/* ── Eyebrow ────────────────────────────────────────────────────── */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -191,7 +181,6 @@ strong { color: var(--chrome); font-weight: 560; }
   box-shadow: 0 0 0 3px var(--signal-glow);
 }
 
-/* ── Chips ──────────────────────────────────────────────────────── */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -208,7 +197,6 @@ strong { color: var(--chrome); font-weight: 560; }
 .chip--signal::before { content: ""; width: 5px; height: 5px; background: var(--signal); }
 .chip--tag { color: var(--chrome); border-color: var(--line-strong); background: var(--void); }
 
-/* ── Buttons (split-flap labels are Departure Mono) ─────────────── */
 .btn {
   --h: 48px;
   position: relative;
@@ -238,7 +226,7 @@ strong { color: var(--chrome); font-weight: 560; }
 .btn--ghost:hover { background: var(--void-3); border-color: var(--chrome-3); }
 
 .btn--sm { --h: 36px; padding: 0 14px; }
-.btn--sm::after { content: ""; position: absolute; inset: -4px; } /* 44px hit floor */
+.btn--sm::after { content: ""; position: absolute; inset: -4px; }
 
 .btn--xl {
   --h: 72px;
@@ -252,7 +240,6 @@ strong { color: var(--chrome); font-weight: 560; }
 .btn--ghost-light { background: transparent; color: var(--on-chrome); border-color: rgba(11,12,14,.28); }
 .btn--ghost-light:hover { border-color: var(--on-chrome); background: rgba(11,12,14,.04); }
 
-/* Split-flap characters (splitflap.js wraps each glyph). */
 .flap { display: inline-flex; }
 .flap-ch {
   position: relative;
@@ -270,7 +257,6 @@ strong { color: var(--chrome); font-weight: 560; }
 }
 @keyframes flap { 0% { transform: scaleY(.55); } 100% { transform: none; } }
 
-/* Signal Confirm (confirm.js) */
 .btn .lamp {
   width: 6px; height: 6px; flex: none;
   background: currentColor; opacity: .35;
@@ -288,14 +274,8 @@ strong { color: var(--chrome); font-weight: 560; }
 }
 .confirm-chip.is-on { opacity: 1; translate: -50% calc(-100% - 2px); transition: opacity var(--dur-1) linear, translate var(--dur-2) var(--ease-snap); }
 
-/* Keycap press (press.js keycaps(), play layer 2026-10-05): a held button sits one pixel down, like a key, by mouse,
-   finger or pen (.is-pressed is set on pointerdown, so it shows on iOS too). */
 :is(.btn, .hud-btn, .hud-subscribe, .site-menu-btn, .toast-action, .notice-action, .seg, .stepper-btn, .affix-btn, .play-menu-btn).is-pressed { transform: translateY(1px); }
 
-/* Bracket fuse: hold to confirm (press.js fuse()). While held, corner brackets close in from 14 px to 5 px and the lamp
-   fills with the signal from the bottom (--fuse, 0..1, set by script); let go early and they spring open on the HUD
-   overshoot. A quick tap raises a "Hold" chip where Signal Confirm's chip rises. Reduced motion: the brackets sit at
-   5 px while held and the lamp fills in three steps. */
 [data-fuse] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .fuse-ticks.ticks { position: absolute; inset: calc(-14px + 9px * var(--fuse, 0)); opacity: 0; pointer-events: none; }
 .fuse-ticks.ticks::before { --t: 6px; --c: var(--chrome); }
@@ -315,7 +295,6 @@ strong { color: var(--chrome); font-weight: 560; }
   .fuse-hint.is-on { animation: none; opacity: 1; }
 }
 
-/* ── Reveal (baseline, not a section effect) ────────────────────── */
 .js [data-reveal] { opacity: 0; translate: 0 10px; }
 .js [data-reveal].in {
   opacity: 1; translate: 0 0;
@@ -323,10 +302,6 @@ strong { color: var(--chrome); font-weight: 560; }
   transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 
-/* ── Nav: HUD corner panels, the same on every page (2026-10-01) ───
-   Logo top-left; Subscribe + menu top-right. They float (fixed), so content
-   pages keep the room the old sticky bar took (.has-hud-nav main). The
-   bottom HUD (zoom, views) lives in canvas.css. */
 .hud-panel {
   position: relative;
   display: flex; align-items: center;
@@ -334,18 +309,15 @@ strong { color: var(--chrome); font-weight: 560; }
   border: 1px solid var(--line);
 }
 .hud-panel::before { inset: -5px; --t: 6px; }
-/* Logo only, top-left. Compound selector beats .hud-panel { position: relative }. */
 .hud-brand.hud-panel {
   position: fixed; z-index: 30;
   top: var(--edge); left: var(--edge);
   width: max-content;
   max-width: calc(100vw - 2 * var(--edge));
 }
-.hud-brand .brand { padding: 0 16px 0 14px; } /* ink sits 19 px from both edges: SVG padding on the left, label tracking on the right */
-/* Panel is portaled to body by site-menu.js — no dropdown offset needed. */
+.hud-brand .brand { padding: 0 16px 0 14px; }
 .hud-title { display: none; }
 
-/* Top-right cluster: Subscribe | hamburger (one panel). */
 .hud-actions.hud-panel {
   position: fixed; z-index: 30;
   top: var(--edge); right: var(--edge); left: auto;
@@ -398,14 +370,10 @@ html.menu-open .hud-actions .site-menu-btn {
   view-transition-name: brand;
 }
 .brand-mark { display: inline-grid; place-items: center; line-height: 0; }
-/* Legacy four-square i-grid kept for leftover markup; floor glyph uses mark-floor.css */
 .brand-mark:not(.mark-floor) { grid-template-columns: repeat(2, 6px); gap: 2px; }
 .brand-mark:not(.mark-floor) i { width: 6px; height: 6px; background: var(--chrome); }
 .brand-mark:not(.mark-floor) i:nth-child(4) { background: transparent; box-shadow: inset 0 0 0 1px var(--chrome); }
 
-/* Site menu — dropdown without JS; fullscreen Micasso-echo overlay with JS.
-   Open beats (mirror portfolio expand): hairline scaleX → sheet clip-path from
-   centre → links fan in with --stagger. Close reverses, fast. */
 .site-menu { position: relative; margin-left: auto; }
 .site-menu-btn {
   display: grid; place-items: center;
@@ -436,7 +404,6 @@ html.menu-open .burger i:nth-child(2) { opacity: 0; }
 .site-menu[open] .burger i:nth-child(3),
 html.menu-open .burger i:nth-child(3) { top: 5px; transform: rotate(-45deg); }
 
-/* No-JS / pre-upgrade: compact dropdown under the hamburger */
 .site-menu-panel {
   position: absolute; z-index: 2;
   top: calc(100% + 8px); right: 0;
@@ -472,7 +439,6 @@ html.menu-open .burger i:nth-child(3) { top: 5px; transform: rotate(-45deg); }
 .site-menu-status .lamp-dot { animation: lamp-idle 2.8s steps(1, end) infinite; }
 @keyframes lamp-idle { 0%, 92% { opacity: 1; } 93%, 100% { opacity: .25; } }
 
-/* JS upgrade: panel leaves <details> for a body-level layer (escapes fixed HUD). */
 html.js .site-menu > .site-menu-panel { display: none !important; }
 
 .site-menu-layer {
@@ -489,7 +455,6 @@ html.js .site-menu > .site-menu-panel { display: none !important; }
   visibility: visible;
 }
 
-/* Beat 1 — hairline along the viewport centre (band-rule echo). */
 .site-menu-rule {
   position: absolute;
   left: 0; right: 0; top: 50%;
@@ -512,7 +477,6 @@ html.js .site-menu > .site-menu-panel { display: none !important; }
   transition: transform 180ms var(--ease-in-out), opacity 80ms linear;
 }
 
-/* Beat 2 — sheet opens off the hairline via clip-path (band-sheet echo). */
 .site-menu-sheet {
   position: absolute;
   inset: 0;
@@ -537,7 +501,6 @@ html.js .site-menu > .site-menu-panel { display: none !important; }
   transition: clip-path 220ms var(--ease-in-out) 60ms;
 }
 
-/* Panel inside the sheet — fullscreen type, not the compact dropdown. */
 .site-menu-layer .site-menu-panel {
   position: relative;
   display: grid;
@@ -557,7 +520,6 @@ html.js .site-menu > .site-menu-panel { display: none !important; }
   font: 400 clamp(1.5rem, 1.1rem + 2.2vw, 2.75rem)/1.05 var(--font-hud);
   letter-spacing: var(--track-hud);
   color: var(--chrome-3);
-  /* Beat 3 — fan-in like frame--kid */
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 140ms linear, transform 200ms var(--ease-in-out), color var(--dur-1) linear, visibility 0s linear 200ms;
@@ -600,7 +562,6 @@ html.js .site-menu > .site-menu-panel { display: none !important; }
   text-transform: uppercase;
 }
 
-/* Keep chrome (logo + burger) above the overlay so close stays reachable. */
 html.menu-open .hud-brand.hud-panel,
 html.menu-open .hud-actions.hud-panel { z-index: 90; }
 html.menu-open .site-menu-btn { position: relative; z-index: 91; }
@@ -633,7 +594,6 @@ html.menu-open body { overflow: hidden; }
   }
 }
 
-/* ── Hero ───────────────────────────────────────────────────────── */
 .hero { padding: clamp(48px, 8vw, 112px) 0 var(--section); }
 .hero-grid { display: grid; gap: clamp(48px, 6vw, 72px); align-items: center; }
 @media (min-width: 1000px) { .hero-grid { grid-template-columns: 1.2fr .95fr; } }
@@ -651,7 +611,6 @@ html.menu-open body { overflow: hidden; }
 .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
 .hero-meta span::before { content: ""; width: 3px; height: 3px; background: var(--chrome-3); }
 
-/* ── Queue board (hero proof object) ────────────────────────────── */
 .board {
   background: var(--void-2);
   border: 1px solid var(--line);
@@ -687,7 +646,6 @@ html.menu-open body { overflow: hidden; }
 .q-row.is-entering { opacity: 0; }
 .q-id { color: var(--chrome-3); }
 
-/* Thumb: no ghost slot — only mounts visually when Delivered */
 .q-thumb {
   display: none;
   width: 36px; height: 36px;
@@ -720,7 +678,6 @@ html.menu-open body { overflow: hidden; }
   transform: scale(1) translateY(0);
 }
 
-/* Stage: larger deliverable showcase above the rotating rows */
 .board-stage {
   display: grid;
   grid-template-columns: 112px 1fr;
@@ -812,7 +769,6 @@ html.menu-open body { overflow: hidden; }
   .q-status .q-label { display: none; }
 }
 
-/* ── How it works: steps + pipe ─────────────────────────────────── */
 .steps { position: relative; display: grid; gap: 0; }
 .step {
   position: relative;
@@ -843,14 +799,13 @@ html.menu-open body { overflow: hidden; }
   .pipe-node { left: 28px; top: 27px; }
 }
 
-/* Separator ruler (pipe.js, one on the page) */
 .sep { position: relative; height: 40px; color: var(--chrome-3); }
 .sep svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sep-label { position: absolute; right: 0; top: 0; background: var(--void); padding-left: 12px; }
 
-/* ── Scope ──────────────────────────────────────────────────────── */
 .scope { display: grid; gap: 16px; }
 @media (min-width: 900px) { .scope { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .scope--4 { grid-template-columns: repeat(2, 1fr); } }
 .scope-card {
   display: flex; flex-direction: column;
   border: 1px solid var(--line);
@@ -890,7 +845,6 @@ html.menu-open body { overflow: hidden; }
 .ascii[data-state="ok"] .ascii-status .st { color: var(--chrome); }
 .scope-note { margin-top: var(--s-6); color: var(--chrome-3); max-width: 70ch; }
 
-/* ── Work teaser (window styles in canvas.css) ──────────────────── */
 .work-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   margin-top: var(--s-5);
@@ -911,7 +865,6 @@ html.menu-open body { overflow: hidden; }
 .work-index .k { color: var(--chrome-3); }
 .work-note { margin-top: var(--s-6); max-width: 72ch; color: var(--chrome-3); font-size: var(--t-small); }
 
-/* ── Plans ──────────────────────────────────────────────────────── */
 .plans { display: grid; gap: 16px; }
 @media (min-width: 860px) { .plans { grid-template-columns: 1fr 1fr; gap: 24px; } }
 .plan {
@@ -957,7 +910,6 @@ html.menu-open body { overflow: hidden; }
 .plan-fine li { display: inline-flex; align-items: center; gap: 8px; }
 .plan-fine li::before { content: ""; width: 3px; height: 3px; background: var(--chrome-3); }
 
-/* ── FAQ ────────────────────────────────────────────────────────── */
 .faq-grid { display: grid; gap: var(--s-7); }
 @media (min-width: 960px) {
   .faq-grid { grid-template-columns: .8fr 1.4fr; gap: var(--s-9); }
@@ -988,7 +940,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 .answer { padding: 0 28px 28px 56px; display: grid; gap: 12px; max-width: 68ch; color: var(--chrome-2); }
 @media (max-width: 560px) { .faq-list summary { grid-template-columns: 40px 1fr 16px; } .answer { padding-left: 48px; padding-right: 0; } }
 
-/* ── Close (light band — the one light moment) ───────────────────── */
 .close {
   background: var(--chrome);
   color: var(--on-chrome-2);
@@ -1005,7 +956,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 .close ::selection { background: var(--on-chrome); color: var(--chrome); }
 .close :focus-visible { outline-color: var(--on-chrome); }
 
-/* ── Lanes footer ───────────────────────────────────────────────── */
 .lanes { display: grid; border-bottom: 1px solid var(--line); }
 @media (min-width: 860px) { .lanes { grid-template-columns: repeat(3, 1fr); } }
 .lane { padding: 40px 0 44px; display: grid; gap: 12px; align-content: start; border-top: 1px solid var(--line); }
@@ -1022,7 +972,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 .lane .arr { transition: transform var(--dur-2) var(--ease-out); }
 .foot .brand { view-transition-name: none; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 0 40px; color: var(--chrome-3); }
-/* The creed (JC, 2026-10-13): the footer's tagline, typed by the orange cursor (assets/js/creed.js). */
 .foot-creed { margin: 0; color: var(--chrome-3); }
 .foot-creed-word { color: var(--chrome); }
 .foot-creed-caret { display: inline-block; width: .6em; height: 1em; margin-left: .15em; background: var(--signal); vertical-align: -.15em; animation: creed-blink 1s steps(1) infinite; }
@@ -1030,7 +979,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 @keyframes creed-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .foot-creed-caret { animation: none; } }
 
-/* ── Placeholder shimmer (Libraries.dev-style; frame load only) ──── */
 .is-loading { position: relative; overflow: hidden; }
 .is-loading > * { visibility: hidden; }
 .is-loading::after {
@@ -1043,7 +991,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 }
 @keyframes shimmer { from { background-position: 130% 0, 0 0; } to { background-position: -30% 0, 0 0; } }
 
-/* ── Scanline Reveal ────────────────────────────────────────────── */
 .scan { position: relative; overflow: hidden; }
 .scan-band {
   position: absolute; left: 0; right: 0; top: 0;
@@ -1075,7 +1022,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 }
 .scan.is-tagged .scan-tag { opacity: 1; translate: 0 0; }
 
-/* ── Reduced motion: neutralize everything ──────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   .js [data-reveal] { opacity: 1; translate: none; }
@@ -1084,12 +1030,7 @@ details[open] .pm::after { transform: rotate(0deg); }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   DREAM PASS (2026-09-29) — components restored from COMPONENT-INSPO.
-   Documented in ../../../site-v6-DESIGN.md → "Dream pass components".
-   ════════════════════════════════════════════════════════════════════ */
 
-/* ── Border beam (Libraries.dev): Subscribe only, on hover/focus; dies on blur ── */
 @property --beam { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .btn--beam::before, .hud-actions .hud-subscribe::before {
   content: "";
@@ -1108,12 +1049,9 @@ details[open] .pm::after { transform: rotate(0deg); }
 .hud-actions .hud-subscribe:hover::before, .hud-actions .hud-subscribe:focus-visible::before { opacity: 1; animation: beam 1.8s linear infinite; }
 .btn--beam:focus-visible { outline-offset: 6px; }
 @keyframes beam { to { --beam: 360deg; } }
-/* The nav's Subscribe carries it again (2026-10-05, JC): it was lost when Subscribe moved into the HUD panel (09-30, 10-01).
-   Square, like the panel, and on the cell's own edge, so it traces Subscribe between the panel border and the menu's divider. */
 .hud-actions .hud-subscribe { position: relative; }
 .hud-actions .hud-subscribe::before { inset: -1px; border-radius: 0; }
 
-/* ── Queue: thinking orb on the active row + status language ────── */
 .q-row[data-state="active"] .q-mark {
   position: relative; overflow: hidden;
   width: 9px; height: 9px;
@@ -1128,10 +1066,8 @@ details[open] .pm::after { transform: rotate(0deg); }
 @keyframes orb { to { transform: rotate(1turn); } }
 .q-title .q-verb { display: inline; color: var(--signal); }
 
-/* ── Pipe readout (DAY 0 → DAY 2 rides the packet) ──────────────── */
 .pipe-readout { font: 11px var(--font-hud); letter-spacing: .08em; fill: var(--signal); }
 
-/* ── Type choreography: glyph decode on the muted clause ────────── */
 .js .dc-wait { color: transparent !important; }
 .dc { position: relative; -webkit-text-fill-color: transparent; }
 .dc::after {
@@ -1145,11 +1081,9 @@ details[open] .pm::after { transform: rotate(0deg); }
 }
 .dc.is-front::after { -webkit-text-fill-color: var(--signal); }
 
-/* ── Generative mark (hover) ─────────────────────────────────────── */
 .brand-mark i.is-off { background: transparent; box-shadow: inset 0 0 0 1px var(--chrome); }
 .brand.is-gen .brand-mark i:nth-child(4):not(.is-off) { background: var(--signal); box-shadow: none; }
 
-/* ── OBJ-00 interlude: chrome mark (WebGL) ───────────────────────── */
 .section.interlude { padding: clamp(72px, 9vw, 128px) 0; }
 .interlude-grid { display: grid; gap: clamp(40px, 5vw, 64px); align-items: center; }
 @media (min-width: 900px) { .interlude-grid { grid-template-columns: .9fr 1.1fr; } }
@@ -1177,7 +1111,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 .obj-cv > span { position: absolute; left: -1px; bottom: calc(100% + 6px); white-space: nowrap; }
 .obj-cap { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; gap: 12px; color: var(--chrome-3); pointer-events: none; z-index: 1; }
 
-/* ── Palette / tune type specimen (#scope) — the one gravity surface ── */
 .specimen { margin-top: var(--s-7); border: 1px solid var(--line); background: var(--void); }
 .spec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--chrome-3); }
 .spec-head > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
@@ -1298,7 +1231,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 }
 .spec-tokens b { font-weight: 400; color: var(--signal); }
 
-/* ── Infinite FAQ ────────────────────────────────────────────────── */
 .ifaq { display: grid; gap: var(--s-5); min-width: 0; }
 .ifaq-hint { margin-top: var(--s-5); max-width: 32ch; line-height: 1.8; color: var(--chrome-3); }
 .ifaq-drift { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -1389,7 +1321,6 @@ details[open] .pm::after { transform: rotate(0deg); }
   .ifaq-branch { grid-template-columns: 48px 1fr auto; }
 }
 
-/* ── Live X strip (curated cards, static JSON) ───────────────────── */
 .xstrip { padding: clamp(56px, 7vw, 96px) 0 clamp(48px, 6vw, 72px); border-bottom: 1px solid var(--line); }
 .xstrip-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; }
 .xstrip-title {
@@ -1452,7 +1383,6 @@ details[open] .pm::after { transform: rotate(0deg); }
 .xcard-foot a:hover .arr { transform: translateX(3px); }
 .xcard-foot .arr { transition: transform var(--dur-2) var(--ease-out); }
 
-/* ── Reduced motion (dream pass) ─────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .btn--beam:hover::before, .btn--beam:focus-visible::before,
   .hud-actions .hud-subscribe:hover::before, .hud-actions .hud-subscribe:focus-visible::before { animation: none; background: var(--line-strong); }
@@ -1462,12 +1392,10 @@ details[open] .pm::after { transform: rotate(0deg); }
   .q-row[data-state="done"] .q-thumb .q-art { opacity: 1; transform: none; }
   .specimen:focus-within .spec-word::after { animation: none; }
   .ifaq-track { animation: none; }
-  /* fit() measures synchronously; the global 1ms transition would hand it stale widths */
   .spec-stage .spec-word, .spec-stage .spec-word .g { transition-duration: 0s !important; }
 }
 
 
-/* Typography wordmark — Departure Mono pixel treatment site-wide */
 .brand-word {
   font-family: var(--font-hud);
   font-stretch: normal;
@@ -1480,14 +1408,10 @@ details[open] .pm::after { transform: rotate(0deg); }
   opacity: .92;
 }
 
-/* HUD panels, one height (JC 2026-10-22: "remove the corner brackets from the 4 widget areas ... make them all the
-   same height ... meet in the middle because JCG Studio is already a bit too big"): every panel is 40 px with its
-   border (38 inside), the logo mark and word run at 84%, and the panels lose their corner ticks. */
 .hud-panel.ticks::before { content: none; }
 .hud-brand .brand { min-height: 38px; }
 .hud-brand .brand > .brand-mark, .hud-brand .brand > .brand-word { zoom: .84; }
 .hud-actions.hud-panel, .hud-actions .hud-subscribe { min-height: 38px; }
 .hud-actions .site-menu-btn { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
 
-/* Signed in on a phone: the bar keeps "Dashboard"; Logout is in the menu, so the buttons never cover the logo. */
 @media (max-width: 520px) { .hud-actions .hud-logout { display: none; } }

@@ -1,6 +1,3 @@
-// Code-drawn pipe for #how and one ruler separator. Draws once in view:
-// a hairline with a measured tick track, a signal packet at the head, and
-// nodes that light as the head passes. Reduced motion: drawn complete.
 import { reduced, onceInView } from './reduce-motion.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -39,7 +36,6 @@ export function initPipe(steps) {
   g.append(base, ticks);
   const trail = svgEl('rect', { style: 'fill: var(--signal)', opacity: 0 });
   const head = svgEl('rect', { style: 'fill: var(--signal)', width: 5, height: 5, opacity: 0 });
-  // Elapsed-time readout riding the packet: the pipe explains "about every two business days".
   const readout = svgEl('text', { class: 'pipe-readout', opacity: 0 });
   svg.append(defs, g, trail, head, readout);
   steps.prepend(svg);
@@ -129,7 +125,6 @@ export function initPipe(steps) {
   });
 }
 
-// Ruler separator: one on the page (before #membership).
 export function initSeparator(el) {
   if (!el) return;
   const id = `sep-${++uid}`;

@@ -1,8 +1,3 @@
-// Type choreography (Departure Mono–style): the muted second clause of each
-// heading decodes from pixel noise the first time it enters view. The final
-// text is laid out from the start (each glyph is transparent under a 22px
-// Departure Mono noise glyph), so nothing reflows or rewraps. Triggered once
-// by visibility, never tied to scroll position. Reduced motion: plain text.
 import { reduced, onceInView } from './reduce-motion.js';
 
 const NOISE = '░▒▓/+-:·';
@@ -45,7 +40,6 @@ function decode(el) {
 export function initTypeChoreo(root = document) {
   if (reduced()) return;
   root.querySelectorAll('.h2 .mute, .display .mute').forEach((el) => {
-    // Hide until triggered so the clause doesn't flash in finished, then decode.
     el.classList.add('dc-wait');
     onceInView(el, () => setTimeout(() => { el.classList.remove('dc-wait'); decode(el); }, 260), '0px 0px -10% 0px');
   });

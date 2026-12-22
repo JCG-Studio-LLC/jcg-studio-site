@@ -4,25 +4,23 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { warmBackdrop, paintBackdrop } from '../3d/surfaces.js?v=20261015-world';   // shared with Etherea (read-only)
+import { warmBackdrop, paintBackdrop } from '../3d/surfaces.js?v=20261015-world';
 import { finishSolaris, windowBackdrop } from './finishes.js?v=20261019-2';
 import { addPendants } from './pendants.js?v=20261019-2';
 import { dressSolaris } from './set-dressing.js?v=20261019-2';
 
-// Solaris Loft 3D (2026-10-19). The Etherea viewer's renderer, light rig, presets, controls and on-demand rendering,
-// fitted to Solaris's 12.2 x 6.1 m footprint, its south and east window walls, and its own fixtures from the Blender file.
 const HERE = new URL('./', import.meta.url).href;
 const params = new URLSearchParams(location.search);
 const startedAt = performance.now(), debug = params.has('debug');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 760px)').matches;
-const cover = params.has('cover');   // ?cover: a live grid cover (no UI, transparent, slow turn while on screen)
+const cover = params.has('cover');
 if (cover) document.documentElement.classList.add('is-cover');
-const B = (x, y, z) => new THREE.Vector3(x, z, -y);   // Blender (x, y, z) -> three
+const B = (x, y, z) => new THREE.Vector3(x, z, -y);
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: cover, powerPreference: cover ? 'default' : 'high-performance' });
-const coarse = matchMedia('(pointer: coarse)').matches;   // phones and iPads: cap the pixel ratio (a hero cover at 1.5 looks the same and costs ~half the fill of a 2x iPad)
+const coarse = matchMedia('(pointer: coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio, phone || (cover && coarse) ? 1.5 : 1.75));
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -39,12 +37,9 @@ controls.rotateSpeed = 0.7;
 let coverSeen = false;
 if (cover) { controls.enabled = false; controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6; }
 
-// Light rig (as Etherea): sky + one shadowed sun through the windows. Solaris's windows face south and east, so the sun
-// comes in from there. The four practicals are the Blender file's own lights: three ceiling area lights over the long
-// axis and the vanity mirror's light, unshadowed.
 const hemi = new THREE.HemisphereLight('#f4f1ec', '#6b5f55', 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffd9b3', 2.6); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(phone || cover ? 1024 : 2048, phone || cover ? 1024 : 2048);   // a cover is small: half the shadow detail
+sun.castShadow = true; sun.shadow.mapSize.set(phone || cover ? 1024 : 2048, phone || cover ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.025;
 const sunSweep = cover && !reduce ? coverSun(sun, camera, controls.target, renderer) : null;
 if (cover) coverTurn(camera, controls, invalidate, { reduce });
@@ -62,12 +57,8 @@ function invalidate(duration = 1500) { renderUntil = Math.max(renderUntil, perfo
 controls.addEventListener('change', () => invalidate(180));
 controls.addEventListener('start', () => { invalidate(); intro = null; });
 
-// Fit: back the camera off along its view direction until the whole loft (slab included) is inside the frame.
-// fitted on the walls (12.2 x 6.1 m, 3.5 m tall), as Etherea fits its 14 m width; the slab's outer lip may crop a little
 const LOFT = new THREE.Box3(B(-6.1, -3.05, 0.15).min(B(6.1, 3.05, 3.5)), B(-6.1, -3.05, 0.15).max(B(6.1, 3.05, 3.5)));
 const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? LOFT.max.x : LOFT.min.x, i & 2 ? LOFT.max.y : LOFT.min.y, i & 4 ? LOFT.max.z : LOFT.min.z));
-// desktop: from the south (through the window wall, which hides), a little east; phone: a steeper three-quarter view
-// from the south-east, so the long room runs corner to corner on a tall screen
 const START_DIR = (phone ? B(7.2, -5.6, 8.6) : B(2.2, -12, 7.4)).normalize();
 function fitDistance(dir, margin = phone ? 0.92 : 1.03) {
   const cam = camera.clone(), tmp = new THREE.Vector3();
@@ -79,7 +70,7 @@ function fitDistance(dir, margin = phone ? 0.92 : 1.03) {
 }
 let home = null, intro = null;
 function setHome() {
-  const d = fitDistance(START_DIR) * (cover ? (camera.aspect < 1 ? 1.11 : 1.25) : 1);   // a tall grid card: a little bigger
+  const d = fitDistance(START_DIR) * (cover ? (camera.aspect < 1 ? 1.11 : 1.25) : 1);
   home = TARGET.clone().addScaledVector(START_DIR, d);
   controls.maxDistance = Math.max(30, d * 1.2);
 }
@@ -95,7 +86,6 @@ function applyIntro(now) {
   if (k >= 1) intro = null;
 }
 
-// Load the model only once the canvas is on screen (a cover iframe below the fold loads nothing).
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const fill = document.getElementById('fill'), load = document.getElementById('load');
@@ -107,25 +97,22 @@ function startLoad() {
     const root = gltf.scene; scene.add(root); rootObj = root; root.updateMatrixWorld(true);
     glowMats = finishSolaris(root, renderer, HERE + 'assets/solaris-floor-contact.png?v=20261019-1', invalidate);
     glowMats.forEach((m) => { m.userData.nightOnly = true; });
-    dressSolaris(root, scene, invalidate);   // the pieces from the studio photos that the Blender file lacks
-    glowMats.push(...addPendants(scene, lamps));   // the two wabi-sabi pendants over the sofa (not in the Blender file)
+    dressSolaris(root, scene, invalidate);
+    glowMats.push(...addPendants(scene, lamps));
     const box = new THREE.Box3();
     root.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = true;
-      [].concat(o.material || []).forEach((m) => { m.dithering = true; m.needsUpdate = true; });   // no banded rings where a lamp fades across the floor (JC 2026-10-22)
+      [].concat(o.material || []).forEach((m) => { m.dithering = true; m.needsUpdate = true; });
       box.setFromObject(o); const sz = box.getSize(new THREE.Vector3());
-      if (Math.min(sz.x, sz.y, sz.z) < 0.03 || /^Furniture_i2k/.test(o.name) || o.material?.transparent) o.castShadow = false;   // thin strips, curtains and glass only made shadow acne
-      // perimeter walls and what stands against them (curtains, the vanity, the slatted feature wall) hide with that side
-      // when it faces the camera; Solaris is 12.2 x 6.1 m, so the edge bands are 35 cm inside each wall
+      if (Math.min(sz.x, sz.y, sz.z) < 0.03 || /^Furniture_i2k/.test(o.name) || o.material?.transparent) o.castShadow = false;
       const c = box.getCenter(new THREE.Vector3());
       if (Math.abs(c.x) > 5.75) walls.push({ o, n: new THREE.Vector3(Math.sign(c.x), 0, 0) });
       else if (Math.abs(c.z) > 2.75) walls.push({ o, n: new THREE.Vector3(0, 0, Math.sign(c.z)) });
     });
     load.style.opacity = 0; load.removeAttribute('aria-busy'); setTimeout(() => load.remove(), 600);
-    // in cover mode inside another page (the 719 hero), say when the model is on screen, so the still in front can fade
     performance.mark('loft-ready');
-  if (cover) setTimeout(() => document.documentElement.classList.add('is-ready'), 400);   // fade the canvas up with the model on it
+  if (cover) setTimeout(() => document.documentElement.classList.add('is-ready'), 400);
   if (cover && window.parent !== window) setTimeout(() => window.parent.postMessage({ type: 'viewer:ready' }, location.origin), 400);
     document.getElementById('overview').disabled = false;
     setMode('golden', true); flyHome(!reduce && !cover); invalidate();
@@ -143,7 +130,6 @@ new IntersectionObserver((entries) => {
   if (coverSeen) (window.requestIdleCallback || setTimeout)(startLoad, { timeout: 300 });
 }).observe(canvas);
 
-// The same three lighting presets as Etherea; the sun swings to Solaris's south / east windows.
 const LIGHTING = {
   day: { hemi: .65, sun: 2.5, lamp: .45, glow: 1.4, env: .48, exp: 1.0, color: '#fff1df', sky: '#dbe9ef', ground: '#8a7865', pos: B(5, -9, 10), window: '#ffffff', backdrop: ['#afc4ce', '#e3e4dc', '#b7b9ae'] },
   golden: { hemi: .4, sun: 3.3, lamp: .7, glow: 1.8, env: .3, exp: 1.02, color: '#ffb96c', sky: '#ead7c0', ground: '#715140', pos: B(9, -6, 4), window: '#ffd6ad', backdrop: ['#b58978', '#ecd0ac', '#a98970'] },
@@ -176,7 +162,6 @@ document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('clic
 document.getElementById('overview').addEventListener('click', () => { intro = { from: camera.position.clone(), fromT: controls.target.clone(), t0: performance.now(), dur: reduce ? 0 : 1100 }; invalidate(1300); });
 canvas.addEventListener('pointerdown', () => { const h = document.getElementById('hint'); if (h) h.style.opacity = 0; }, { once: true });
 
-// debug: tap a part to see its name (?debug)
 if (debug) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   canvas.addEventListener('click', (e) => {
@@ -185,7 +170,6 @@ if (debug) {
   });
 }
 
-// Finishing effects stay opt-in (?post), exactly as on Etherea, until the tone-mapped backdrop issue is solved there.
 let post = null;
 if (!cover && params.has('post')) import('../3d/post.js?v=5').then(({ createPost }) => { post = createPost(renderer, scene, camera, { phone }); resize(); invalidate(); });
 
@@ -194,7 +178,7 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; post?.setSize(w, h);
-  if (cover && h > w) camera.setViewOffset(w, h, 0, -h * 0.06, w, h); else camera.clearViewOffset();   // raised a bit on the tall card (JC 2026-10-22)
+  if (cover && h > w) camera.setViewOffset(w, h, 0, -h * 0.06, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   const wasHome = home && camera.position.distanceTo(home) < 0.01;
   setHome();
@@ -213,7 +197,7 @@ function frame(now) {
     if (w.o.visible !== visible) renderer.shadowMap.needsUpdate = true;
     w.o.visible = visible; w.o.castShadow = visible && w.castsShadow;
   });
-  if (sunSweep) sunSweep(now);   // covers: the sun turns with the camera (3d/cover-sun.js)
+  if (sunSweep) sunSweep(now);
   if (post) post.render(); else renderer.render(scene, camera);
 }
 renderer.setAnimationLoop((now) => {

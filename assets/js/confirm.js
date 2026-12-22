@@ -1,7 +1,3 @@
-// Signal Confirm — plan buttons blink the status lamp twice and raise a mono
-// QUEUED chip, then hand off to Stripe. Modified clicks (new tab) pass through.
-// Play layer (2026-10-05): you hold a plan button to confirm (press.js fuse: the brackets close in while the lamp fills;
-// a quick tap says "Hold"), so a stray tap never sends anyone to checkout. Enter and Space confirm at once.
 import { reduced } from './reduce-motion.js';
 import { fuse } from './press.js';
 
@@ -26,7 +22,6 @@ export function initConfirm(root = document) {
     };
     fuse(btn, { onConfirm: go });
 
-    // bfcache restore: reset so the button works again after Back.
     window.addEventListener('pageshow', () => {
       btn.classList.remove('is-confirming');
       chip.classList.remove('is-on');

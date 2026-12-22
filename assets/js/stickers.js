@@ -1,14 +1,8 @@
-// The sticker sheet (play layer: a reward for all nine blocks, PLAY-BREAKDOWN.md, JC, 2026-10-05): the mark, STUDIO, the
-// lamp, a corner bracket and "24 px", drawn from the real geometry (jcg-bud.js) and the live colour tokens, each on its own
-// die-cut backing over the dot grid. download('svg' | 'png') makes the sheet on this device and hands it to the browser's
-// download; nothing is sent anywhere. Text is Departure Mono's own pixels, read from the font at 11 px and drawn as squares,
-// so the SVG needs no font.
 import { FINAL_D, MARK_W, MARK_H, wordSVG } from './jcg-bud.js';
 
 const SW = 1200, SH = 720;
 const tok = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
-// A word as pixel squares: the font at 11 px, one square per lit pixel, each `px` units wide.
 function pixelText(text, x0, y0, px, fill) {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   g.font = '11px "Departure Mono"';
@@ -27,25 +21,19 @@ async function sheet() {
   const VOID = tok('--void', '#0B0C0E'), VOID2 = tok('--void-2', '#111418'), CHROME = tok('--chrome', '#E6E9ED'), SIGNAL = tok('--signal', '#FF5B35');
   const cut = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${VOID2}" stroke="${CHROME}" stroke-opacity=".24" stroke-width="2"/>`;
   const parts = [];
-  // 1 · the mark
   const mk = 0.84, mw = MARK_W * mk, mh = MARK_H * mk;
   parts.push(cut(60, 60, 520, 260), `<path transform="translate(${60 + (520 - mw) / 2} ${60 + (260 - mh) / 2}) scale(${mk})" fill="${CHROME}" d="${FINAL_D}"/>`);
-  // 2 · STUDIO
   const unit = 7, sw = 45 * unit, sh = 8 * unit;
   parts.push(cut(60, 360, 520, 160), `<g transform="translate(${60 + (520 - sw) / 2} ${360 + (160 - sh) / 2})" color="${CHROME}">${wordSVG('STUDIO', unit).replace('<svg ', '<svg overflow="visible" ')}</g>`);
-  // 3 · the lamp: the signal square in its halo, as .lamp-dot draws it, eight times over
   parts.push(cut(640, 60, 220, 220), `<rect x="${750 - 48}" y="${170 - 48}" width="96" height="96" fill="${SIGNAL}" fill-opacity=".22"/>`, `<rect x="${750 - 24}" y="${170 - 24}" width="48" height="48" fill="${SIGNAL}"/>`);
-  // 4 · a corner bracket: four arms around nothing, the frame the interface puts on what matters
   const bx = 920, by = 80, bw = 180, a = 44, t = 5;
   parts.push(cut(900, 60, 220, 220), `<g fill="${CHROME}">` +
     `<rect x="${bx}" y="${by}" width="${a}" height="${t}"/><rect x="${bx}" y="${by}" width="${t}" height="${a}"/>` +
     `<rect x="${bx + bw - a}" y="${by}" width="${a}" height="${t}"/><rect x="${bx + bw - t}" y="${by}" width="${t}" height="${a}"/>` +
     `<rect x="${bx}" y="${by + bw - t}" width="${a}" height="${t}"/><rect x="${bx}" y="${by + bw - a}" width="${t}" height="${a}"/>` +
     `<rect x="${bx + bw - a}" y="${by + bw - t}" width="${a}" height="${t}"/><rect x="${bx + bw - t}" y="${by + bw - a}" width="${t}" height="${a}"/></g>`);
-  // 5 · "24 PX", in the font's pixels
   const px = pixelText('24 PX', 0, 0, 10, CHROME);
   parts.push(cut(640, 320, 480, 200), `<g transform="translate(${640 + (480 - px.w) / 2} ${320 + (200 - px.h) / 2})">${px.svg}</g>`);
-  // the sheet's caption
   const cap = pixelText('JCG STUDIO STICKERS', 0, 0, 3, CHROME);
   parts.push(`<g transform="translate(60 ${SH - 60 - cap.h})" opacity=".55">${cap.svg}</g>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}">` +
@@ -75,5 +63,4 @@ export async function download(kind = 'png') {
   await new Promise((resolve) => c.toBlob((b) => { if (b) save(b, 'jcg-studio-stickers.png'); resolve(); }, 'image/png'));
 }
 
-/** The sheet's SVG text, for tests and the brand page. */
 export const stickerSheet = sheet;

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 
-// Reuse the existing leaf silhouettes; vary their surfaces without adding polygons.
 export function finishFoliage(root, renderer) {
   const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#b8b8b8';ctx.fillRect(0,0,256,256);
