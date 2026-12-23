@@ -1,0 +1,59 @@
+# JCG Studio
+
+> JC Griffith runs a one-person design studio in Colorado Springs. Monthly memberships cover brand and product design and AI automation.
+
+JCG Studio is a one-person design studio in Colorado Springs, Colorado, run by JC Griffith. Griffith works directly with teams on brand identity, website design, product interfaces, prototypes and AI automation. He sets up automations for tasks such as qualifying sales leads, answering return questions and reordering inventory. Monthly membership costs $2,500 for Essentials, $5,000 for Standard and $7,500 for Pro. Essentials and Standard cover one active request at a time. Pro covers two. All plans include an unlimited request queue and unlimited revisions. Teams can pause membership at any time and pay their AI provider separately.
+
+## Services
+
+- Brand identity design: JC designs logos, wordmarks, color palettes and typography for print and digital use.
+- Product and app design: JC designs interfaces, builds interactive prototypes and creates design systems for digital products.
+- Website design: JC designs websites for businesses and nonprofits, including online shops, booking pages and fundraising sites.
+- Packaging and print design: JC designs product packaging, labels, catalogs, manuals and other printed materials.
+- Campaign design: JC designs launch campaigns across posters, billboards, social media and digital banners.
+- Event graphics: JC adapts event branding for stages, signs, floor decals and uniforms and prepares print-ready artwork.
+- AI automation: JC sets up AI to check sales inquiries, answer customer questions, reorder stock and schedule marketing posts.
+
+## Pages
+
+- [JCG Studio | Brand, product design and AI automation](https://jcg.studio/): JC Griffith runs a one-person design studio in Colorado Springs. Monthly memberships cover brand and product design and AI automation.
+- [JC Griffith: brand and product designer](https://jcg.studio/about/): JC Griffith runs JCG Studio in Colorado Springs. He designs brands and products and sets up AI automations for teams.
+- [Work: brand, product and AI automation projects](https://jcg.studio/work/all/): The JCG Studio portfolio includes brand identities, packaging, websites, apps, event graphics and AI automations.
+
+## Work
+
+- [719 Studios: production lofts and brand design](https://jcg.studio/work/719-studios/deck.html): JC Griffith designed the brand and modeled three downtown Los Angeles production lofts in 3D. He and Kristi built and ran the studios for five years.
+- [Ethos Therapy: website design and films](https://jcg.studio/work/ethos-therapy/): Diane Clark’s therapy room inspired the website design and gentle motion for her therapy and life coaching practice. The project included two short films.
+- [e2k: live event graphics and signage](https://jcg.studio/work/events/): As a contract production designer for e2k, JC Griffith adapted existing event branding for stages, signs, floor decals and uniforms.
+- [Käme: brand and website for a local fund](https://jcg.studio/work/kame/): Käme is a fund that backs local builders in one valley. The work includes naming the fund and designing its logo, color palette and website.
+- [Kolossal: ocean nonprofit brand and website](https://jcg.studio/work/kolossal/): A coral orange squid anchors the logo and fundraising website for Kolossal, a nonprofit focused on ocean exploration and conservation.
+- [Poppy: fragrance bottle and packaging design](https://jcg.studio/work/poppy/): Photos of California poppies inspired the design of Poppy, a fragrance brand. The work includes the logo, bottle, packaging and launch materials.
+- [Acre: robot mower brand and app design](https://jcg.studio/work/studies/acre/): Acre is a robot mower for lawns and paths through tall grass. A continuous path links the logo, packaging and route controls in the app.
+- [Atelier: custom jacket brand and app design](https://jcg.studio/work/studies/atelier/): Atelier offers made-to-measure jackets online. The brand, packaging and app draw on a fitting sheet where customers mark changes to the fit.
+- [Baffle: acoustic panel branding and packaging](https://jcg.studio/work/studies/baffle/): Baffle makes oak and felt acoustic panels. A cross section of the panel inspired the logo, printed materials and packaging.
+- [Casa Alba: hotel branding and booking website](https://jcg.studio/work/studies/casa-alba/): Casa Alba is an eight-room hotel in Oaxaca de Juárez. The design includes a booking website and a rising sun logo adapted for signs and key tags.
+- [Drift: logo and booking form for airport rides](https://jcg.studio/work/studies/drift/): Drift is an electric car service to Denver International Airport. The design pairs a roof-inspired logo with a booking form that starts with the flight.
+- [Fathom: sea temperature app and brand design](https://jcg.studio/work/studies/fathom/): Fathom maps sea temperatures reported by crews. The app design groups readings into squares, and the print design borrows type from nautical charts.
+- [First Edition: family book and brand design](https://jcg.studio/work/studies/first-edition/): First Edition turns family conversations into books. An editor’s proof marks inspired the visual identity for the books, question cards and website.
+- [Formwork: backyard office brand and planner](https://jcg.studio/work/studies/formwork/): Formwork makes prefab backyard offices in Los Angeles. The design includes a yard planner and a brand identity based on the width of a wall panel.
+- [Haven: home cinema brand and packaging design](https://jcg.studio/work/studies/haven/): Haven hides a projector and screen in the living room ceiling. The design repeats the ceiling slot in the logo, the box seam and a fold in the guide.
+- [Hearth: furniture shop branding and catalog](https://jcg.studio/work/studies/hearth/): Hearth is a solid wood furniture shop in Kansas City, Missouri. The design includes a maker’s stamp, a catalog, packaging and delivery materials.
+- [In Bloom: photo exhibition graphics and tickets](https://jcg.studio/work/studies/in-bloom/): In Bloom is an exhibition of contemporary flower photography. The design covers gallery labels, posters, a catalog and a timed ticketing website.
+- [Lyceum: AI tutor interface and brand design](https://jcg.studio/work/studies/lyceum/): Lyceum is an AI tutor for the classics. The interface puts questions beside marked lines in the margin, and the logo echoes a printed page.
+- [Maré: tinned fish shop branding and packaging](https://jcg.studio/work/studies/mare/): Maré is a tinned fish shop and counter in Matosinhos, Portugal. The tin lid inspired the visual identity, packaging and shop signage.
+- [Morrow: business banking product design](https://jcg.studio/work/studies/morrow/): Morrow organizes banking by job for small creative studios. The design uses a job bag for each subaccount and its string closure for the logo.
+- [Night Miles: 10K race kit and outdoor campaign](https://jcg.studio/work/studies/night-miles/): Night Miles is a nighttime 10K in downtown Los Angeles. The design uses reflective ink on race bibs, shirts and posters placed at headlight height.
+- [Onda: smart pendant brand and app design](https://jcg.studio/work/studies/onda/): Onda is a gold pendant with microphones. Its amber lights inspired the brand identity, and the app design includes controls for saving sounds.
+- [Paleside: sun care brand and product design](https://jcg.studio/work/studies/paleside/): Paleside is a sun care brand for fair and freckled skin. Its orange SPF 50+ sun milk inspired the color palette for the product and social graphics.
+- [Phase: audio delay plug-in interface and logo](https://jcg.studio/work/studies/phase/): Phase is an audio delay plug-in. The interface uses a movable wall to set the delay, and the logo shows a clap and two fading echoes.
+- [Playdate: art supplies and packaging design](https://jcg.studio/work/studies/playdate/): Playdate pairs art supplies for adults and children. The design includes the name, a pencil mascot, packaging and tools sized for big and small hands.
+- [Presence: holographic calling app and branding](https://jcg.studio/work/studies/presence/): Presence uses a phone and glasses for holographic calls. The design includes a phone stand, an app and packaging based on the camera’s field of view.
+- [Solway: solar heat battery brand and display](https://jcg.studio/work/studies/solway/): Solway makes solar heat batteries for small towns. The design includes a brand identity and a tower display that shows how much heat remains.
+- [Sprig: plant care app and brand design](https://jcg.studio/work/studies/sprig/): Sprig tracks watering, light and feeding for each plant. The design includes a four-leaf logo, an app icon and individual care reminders.
+- [Sunday: Bible layout, maps and app design](https://jcg.studio/work/studies/sunday/): Sunday is a reader’s Bible with maps in the margins. The print and app layouts keep the route alongside the passage it illustrates.
+- [Supper: meal packaging and planner app design](https://jcg.studio/work/studies/supper/): Supper makes dinners for four. The design includes a meal planner app and color-coded tray sleeves with stripes that wrap around each package.
+
+## Contact
+
+- Email: hello@jcg.studio
+- LinkedIn: https://www.linkedin.com/company/jcg-studio
