@@ -176,5 +176,8 @@
 })();
 (() => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' }); document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el)); })();
 </script>
+<style>.is-embed jcg-nav { display: none !important; }</style>
+<script type="module" src="../../assets/js/study-nav.js" data-replaces="header.top"></script>
+<script type="module" src="../../assets/js/menu.js?v=d74f94c3"></script>
 </body>
 </html>
